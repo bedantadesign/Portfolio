@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Draftsman — Archive_Vol.01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* light theme (default) */
+    --paper: #e8e8e5;
+    --ink: #1f2bc4;
+    --ink-soft: rgba(31, 43, 196, 0.55);
+    --line: rgba(31, 43, 196, 0.22);
+    --line-soft: rgba(31, 43, 196, 0.10);
+    --invert: #e8e8e5;
+    --invert-soft: rgba(232, 232, 229, 0.7);
+    --grid: 44px;
+
+    /* spacing scale */
+    --pad-x: clamp(20px, 4vw, 56px);
+    --pad-y: clamp(18px, 2.4vw, 30px);
+    --gap: clamp(16px, 2vw, 32px);
+  }
+
+  [data-theme="dark"] {
+    --paper: #0a0e2a;
+    --ink: #5b6cff;
+    --ink-soft: rgba(125, 138, 255, 0.6);
+    --line: rgba(91, 108, 255, 0.26);
+    --line-soft: rgba(91, 108, 255, 0.10);
+    --invert: #0a0e2a;
+    --invert-soft: rgba(10, 14, 42, 0.72);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "JetBrains Mono", monospace;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+  @media (hover: hover) {
+    body { cursor: none; }
+    body a, body button, .index .row:not(.head) { cursor: none; }
+  }
+
+  .sheet {
+    position: relative;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
+      repeating-linear-gradient(45deg, var(--line-soft) 0 1px, transparent 1px 14px);
+    background-size: var(--grid) var(--grid), var(--grid) var(--grid), 100% 100%;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- top navigation ---------- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+    padding: var(--pad-y) var(--pad-x);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    transition: background 0.35s ease;
+    backdrop-filter: blur(0px);
+  }
+  .nav a {
+    font-family: "JetBrains Mono", monospace;
+    font-size: clamp(13px, 1.4vw, 20px);
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 2px;
+    transition: opacity 0.18s ease;
+  }
+  .nav a::after {
+    content: "";
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
+  }
+  .nav a:hover { opacity: 1; }
+  .nav a:hover::after,
+  .nav a.active::after { transform: scaleX(1); }
+  .nav a.active { opacity: 1; }
+  .nav a:not(.active) { opacity: 0.55; }
+
+  /* theme toggle inside nav */
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: "JetBrains Mono", monospace;
+    font-size: clamp(11px, 1.1vw, 16px);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .nav-toggle:hover { background: var(--ink); color: var(--invert); border-color: var(--ink); }
+  .nav-toggle .toggle-icon {
+    width: 28px; height: 16px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    position: relative;
+    flex-shrink: 0;
+    transition: inherit;
+  }
+  .nav-toggle .toggle-icon::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    transition: transform 0.25s ease;
+  }
+  [data-theme="dark"] .nav-toggle .toggle-icon::after {
+    transform: translateX(12px);
+  }
+
+  /* ---------- ruler ---------- */
+  .ruler {
+    position: relative;
+    height: 26px;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    font-size: 9px;
+  }
+  .ruler-track {
+    display: flex;
+    height: 100%;
+  }
+  .ruler .tick {
+    flex: 1 0 100px;
+    border-left: 1px solid var(--line);
+    padding: 8px 0 0 8px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(40px, 6vw, 80px) var(--pad-x) clamp(20px, 2.4vw, 32px);
+  }
+  /* baseline row: wordmark (left) + portfolio (right) */
+  .hero-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--gap);
+  }
+  .wordmark {
+    font-family: "Spectral", serif;
+    font-weight: 500;
+    font-size: clamp(76px, 17vw, 242px);
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+  }
+  .hero-main .vol {
+    font-family: "JetBrains Mono", monospace;
+    font-size: clamp(20px, 2.6vw, 38px);
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  /* caption row */
+  .hero-footline {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gap);
+    margin-top: clamp(12px, 1.6vw, 20px);
+  }
+  .hero-footline span {
+    font-family: "JetBrains Mono", monospace;
+    font-size: clamp(12px, 1.1vw, 16px);
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  /* crosshair cursor (follows mouse) */
+  .crosshair {
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .crosshair.active { opacity: 1; }
+  .crosshair .h-line,
+  .crosshair .v-line {
+    position: fixed;
+    background: var(--ink);
+  }
+  .crosshair .h-line { left: 0; right: 0; height: 1px; }
+  .crosshair .v-line { top: 0; bottom: 0; width: 1px; }
+  .coord {
+    position: absolute;
+    top: 3px; left: 3px;
+    background: var(--ink);
+    color: var(--invert);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 3px 6px;
+    white-space: nowrap;
+  }
+  @media (hover: none) { .crosshair { display: none; } }
+
+  /* ---------- lower section ---------- */
+  .lower {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) 1fr;
+    border-top: 1px solid var(--line);
+  }
+  .info-col {
+    padding: clamp(24px, 3vw, 40px) var(--pad-x);
+    border-right: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .info-col .mission { max-width: 300px; margin-bottom: clamp(40px, 6vw, 72px); }
+  .info-col h4 {
+    font-size: 10px;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    letter-spacing: 0.12em;
+  }
+  .tools { color: var(--ink); line-height: 1.9; }
+
+  /* ---------- index table ---------- */
+  .index { position: relative; }
+  .index .row {
+    display: grid;
+    grid-template-columns: 80px 1fr 240px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding: 0 var(--pad-x);
+    height: clamp(56px, 6.2vw, 68px);
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+  }
+  .index .row.head {
+    height: 50px;
+    background: var(--line-soft);
+    cursor: default;
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+  .index .row:not(.head):hover {
+    background: var(--ink);
+    color: var(--invert);
+    padding-left: calc(var(--pad-x) + 10px);
+  }
+  .index .row .id { font-size: 12px; }
+  .index .row .name {
+    font-weight: 700;
+    font-size: clamp(13px, 1.4vw, 15px);
+    letter-spacing: 0.02em;
+  }
+  .index .row.head .name { font-weight: 500; }
+  .index .row .cat {
+    text-align: right;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .index .row:not(.head):hover .cat { color: var(--invert-soft); }
+  /* vertical divider through table like the reference */
+  .index::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    left: calc(100% - 240px);
+    width: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px var(--pad-x);
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+
+
+  @media (max-width: 820px) {
+    .nav { flex-wrap: wrap; gap: 12px; }
+    .lower { grid-template-columns: 1fr; }
+    .info-col { border-right: none; border-bottom: 1px solid var(--line); }
+    .index .row { grid-template-columns: 44px 1fr 100px; }
+    .index .row:not(.head):hover { padding-left: calc(var(--pad-x) + 6px); }
+    .index::after { left: calc(100% - 100px); }
+    .crosshair { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="crosshair" id="crosshair">
+  <span class="h-line"></span>
+  <span class="v-line"></span>
+  <span class="coord mono" id="coord">X:0000 Y:0000</span>
+</div>
+<main class="sheet">
+
+  <!-- top navigation -->
+  <header class="nav">
+    <a href="#" class="active" data-section="home">Home</a>
+    <a href="#work" data-section="work">Work</a>
+    <a href="#lab" data-section="lab">Interaction Lab</a>
+    <a href="#contact" data-section="contact">Contact Me</a>
+    <button class="nav-toggle" id="themeToggle" aria-label="Toggle theme">
+      <span class="toggle-icon"></span>
+      <span id="themeLabel">Light</span>
+    </button>
+  </header>
+
+  <!-- ruler -->
+  <div class="ruler mono">
+    <div class="ruler-track" id="ruler"></div>
+  </div>
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="hero-main">
+      <h1 class="wordmark">Draftsman</h1>
+      <span class="vol">Protfolio_vol.01</span>
+    </div>
+    <div class="hero-footline">
+      <span>Grid unit: 8 px</span>
+      <span>Material: Brain + AI</span>
+    </div>
+  </section>
+
+  <!-- lower -->
+  <div class="lower">
+    <aside class="info-col mono">
+      <p class="mission">Our mission is to help brands build a future where design and code are integral to their success. Together, we create work that is distinctive, divergent and competitive in a digital landscape forever in flux.</p>
+      <h4>Tools &amp; Apparatus</h4>
+      <div class="tools">
+        Cutting Mat A1<br>
+        Rotary Blade 45mm<br>
+        Steel Rule 600mm<br>
+        Masking Tape 12mm
+      </div>
+    </aside>
+
+    <section class="index mono">
+      <div class="row head">
+        <div class="id">ID</div>
+        <div class="name">Project Nomenclature</div>
+        <div class="cat">Category</div>
+      </div>
+      <div class="row"><div class="id">01</div><div class="name">Hyper-Industrial Identity</div><div class="cat">Branding</div></div>
+      <div class="row"><div class="id">02</div><div class="name">Kinetic Typographic Engine</div><div class="cat">Development</div></div>
+      <div class="row"><div class="id">03</div><div class="name">Archival Catalog Design</div><div class="cat">Editorial</div></div>
+      <div class="row"><div class="id">04</div><div class="name">Systemic UI Framework</div><div class="cat">Product</div></div>
+      <div class="row"><div class="id">05</div><div class="name">Coordinate Spatial Study</div><div class="cat">Experiment</div></div>
+      <div class="row"><div class="id">06</div><div class="name">Monolithic Web Presence</div><div class="cat">Interactive</div></div>
+      <div class="row"><div class="id">07</div><div class="name">Procedural Grid Generator</div><div class="cat">Tooling</div></div>
+      <div class="row"><div class="id">08</div><div class="name">Brutalist Form Research</div><div class="cat">Theory</div></div>
+      <div class="row"><div class="id">09</div><div class="name">Tactile Interface Prototype</div><div class="cat">Hardware</div></div>
+      <div class="row"><div class="id">10</div><div class="name">Vector Precision Module</div><div class="cat">Motion</div></div>
+    </section>
+  </div>
+
+  <footer class="foot mono">
+    <span>&copy; 2024 Draftsman_Labs</span>
+    <span>End_Of_Index</span>
+  </footer>
+
+</main>
+
+<script>
+  // build ruler ticks
+  const ruler = document.getElementById('ruler');
+  for (let mm = 0; mm <= 2000; mm += 100) {
+    const t = document.createElement('div');
+    t.className = 'tick';
+    t.textContent = mm + 'MM';
+    ruler.appendChild(t);
+  }
+
+  // theme
+  const root = document.documentElement;
+  const label = document.getElementById('themeLabel');
+  const saved = localStorage.getItem('draftsman-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+  function applyTheme(mode) {
+    if (mode === 'dark') root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+    label.textContent = mode === 'dark' ? 'Light' : 'Dark';
+  }
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('draftsman-theme', next);
+  });
+
+  // active nav link on scroll
+  const navLinks = document.querySelectorAll('.nav a[data-section]');
+  const sections = ['home', 'work', 'lab', 'contact'];
+
+  function setActive(id) {
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.dataset.section === id);
+    });
+  }
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + 80;
+    let current = 'home';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= y) current = id;
+    });
+    setActive(current);
+  }, { passive: true });
+
+  // crosshair cursor
+  const cross = document.getElementById('crosshair');
+  const hLine = cross.querySelector('.h-line');
+  const vLine = cross.querySelector('.v-line');
+  const coord = document.getElementById('coord');
+  const pad = (n) => String(n).padStart(4, '0');
+  let raf = null;
+
+  window.addEventListener('mousemove', (e) => {
+    const x = e.clientX, y = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      hLine.style.top = y + 'px';
+      vLine.style.left = x + 'px';
+      coord.style.transform = `translate(${x}px, ${y}px)`;
+      coord.textContent = `X:${pad(x)} Y:${pad(y)}`;
+      cross.classList.add('active');
+      raf = null;
+    });
+  });
+
+  document.addEventListener('mouseleave', () => cross.classList.remove('active'));
+</script>
+</body>
+</html>
