@@ -1,0 +1,144 @@
+/* Card container */
+.card {
+  width: 380px;
+  max-width: 90vw;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 14px;
+}
+
+/* Header */
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+.title {
+  font-size: 1rem;
+}
+.status {
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #555;
+}
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+/* Subheader */
+.subheaderRow {
+  display: flex;
+  justify-content: space-between;
+  color: #777;
+  font-size: 0.9rem;
+}
+
+/* PTZ Area */
+.ptzArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #fafafa;
+  padding: 12px;
+  border-radius: 12px;
+}
+.ptzBtn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.ptzBtn:active {
+  background: #e0e0e0;
+}
+.ptzCluster {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+}
+.ptzCenterBtn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.ptzCenterBtn:active {
+  background: #e0e0e0;
+}
+
+/* Controls row */
+.controlsRow {
+  display: flex;
+  gap: 12px;
+}
+.controlColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.controlLabel {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.controlBtn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.controlBtn:active {
+  background: #e0e0e0;
+}
+
+/* Footer */
+.footerRow {
+  display: flex;
+  justify-content: space-between;
+}
+.secondaryBtn {
+  flex: 1;
+  margin-right: 8px;
+  padding: 8px 12px;
+  border: 1px solid #888;
+  border-radius: 8px;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
+}
+.secondaryBtn:active {
+  background: #eaeaea;
+}
+.primaryBtn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #333;
+  color: white;
+  cursor: pointer;
+}
+.primaryBtn:active {
+  background: #555;
+}

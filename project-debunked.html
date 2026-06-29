@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeBunKeD · Draftsman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --paper: #e8e8e5;
+  --ink: #1f2bc4;
+  --ink-soft: rgba(31, 43, 196, 0.55);
+  --line: rgba(31, 43, 196, 0.22);
+  --line-soft: rgba(31, 43, 196, 0.10);
+  --invert: #e8e8e5;
+  --invert-soft: rgba(232, 232, 229, 0.7);
+  --grid: 44px;
+  --pad-x: clamp(20px, 4vw, 56px);
+  --pad-y: clamp(18px, 2.4vw, 30px);
+  --gap: clamp(16px, 2vw, 32px);
+}
+[data-theme="dark"] {
+  --paper: #0a0e2a;
+  --ink: #5b6cff;
+  --ink-soft: rgba(125, 138, 255, 0.6);
+  --line: rgba(91, 108, 255, 0.26);
+  --line-soft: rgba(91, 108, 255, 0.10);
+  --invert: #0a0e2a;
+  --invert-soft: rgba(10, 14, 42, 0.72);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+@media (hover: hover) {
+  body { cursor: none; }
+  body a, body button { cursor: none; }
+}
+.sheet {
+  min-height: 100vh;
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
+    repeating-linear-gradient(45deg, var(--line-soft) 0 1px, transparent 1px 14px);
+  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 100% 100%;
+}
+.mono { font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── Caliper Nav ── */
+.caliper-nav { position: sticky; top: 0; z-index: 10; height: 66px; overflow: visible; background: var(--paper); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); display: flex; flex-direction: column; transition: background 0.35s ease, border-color 0.35s ease; }
+.cal-scale { height: 14px; flex-shrink: 0; position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
+.cal-scale::before { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 9px); background-size: 10px 5px; background-position: 0 100%; background-repeat: repeat-x; }
+.cal-scale::after { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 49px); background-size: 50px 10px; background-position: 0 100%; background-repeat: repeat-x; }
+.cal-links { flex: 1; display: flex; justify-content: space-evenly; align-items: center; padding: 0 var(--pad-x); }
+.cal-links a { font-family: "JetBrains Mono", monospace; font-size: clamp(12px, 1.3vw, 17px); font-weight: 500; color: var(--ink); text-decoration: none; position: relative; padding-bottom: 2px; transition: opacity 0.18s ease; }
+.cal-links a::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.22s ease; }
+.cal-links a:not(.active) { opacity: 0.5; }
+.cal-links a.active::after, .cal-links a:hover::after { transform: scaleX(1); }
+#themeToggle { width: 100px; height: 40px; display: block; cursor: pointer; }
+.jaw-slide { position: absolute; top: calc(100% - 5px); left: 0; transform: translateX(var(--jaw-x, 0px)) translateX(-50%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 5; }
+.jaw-window { display: flex; align-items: baseline; gap: 3px; background: var(--paper); border: 1px solid var(--ink); padding: 2px 6px 2px 5px; white-space: nowrap; transition: background 0.35s ease, border-color 0.35s ease; }
+.jaw-mm { font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 700; color: var(--ink); letter-spacing: 0.04em; transition: color 0.35s ease; }
+.jaw-unit { font-family: "JetBrains Mono", monospace; font-size: 7px; color: var(--ink-soft); letter-spacing: 0.1em; transition: color 0.35s ease; }
+.jaw-tooth { width: 14px; height: 24px; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); background: var(--paper); transform: scaleY(0); transform-origin: top; transition: transform 0.22s ease, border-color 0.35s ease, background 0.35s ease; }
+.jaw-slide.open .jaw-tooth { transform: scaleY(1); }
+.jaw-fixed { position: absolute; bottom: 0; width: 2px; height: 5px; background: var(--ink); pointer-events: none; z-index: 4; transition: background 0.35s ease; }
+
+/* ── Crosshair ── */
+.crosshair { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+.crosshair.active { opacity: 1; }
+.crosshair .h-line, .crosshair .v-line { position: fixed; background: var(--ink); }
+.crosshair .h-line { left: 0; right: 0; height: 1px; }
+.crosshair .v-line { top: 0; bottom: 0; width: 1px; }
+.coord { position: absolute; top: 3px; left: 3px; background: var(--ink); color: var(--invert); font-size: 9px; letter-spacing: 0.08em; padding: 3px 6px; white-space: nowrap; }
+@media (hover: none) { .crosshair { display: none; } }
+
+/* ── Back strip ── */
+.back-strip { padding: clamp(10px, 1.2vw, 16px) var(--pad-x); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.back-strip a { color: var(--ink-soft); text-decoration: none; transition: color 0.18s ease; }
+.back-strip a:hover { color: var(--ink); }
+.back-strip .sep { color: var(--line); }
+.back-strip .crumb { color: var(--ink-soft); }
+
+/* ── Project Header ── */
+.proj-header { padding: clamp(48px, 7vw, 96px) var(--pad-x) 0; border-bottom: 2px solid var(--ink); }
+.proj-eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(20px, 2.5vw, 32px); }
+.proj-eyebrow .eid { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
+.proj-eyebrow .divider { width: 32px; height: 1px; background: var(--line); }
+.proj-eyebrow .ecat { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
+.proj-title { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(56px, 10vw, 160px); line-height: 0.88; letter-spacing: -0.02em; margin-bottom: 12px; }
+.proj-subtitle { font-size: clamp(13px, 1.4vw, 16px); color: var(--ink-soft); line-height: 1.5; margin-bottom: clamp(40px, 5vw, 72px); max-width: 560px; }
+.proj-meta-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.meta-cell { padding: clamp(14px, 1.8vw, 22px) clamp(16px, 2vw, 28px); border-right: 1px solid var(--line); }
+.meta-cell:first-child { padding-left: 0; }
+.meta-cell:last-child { border-right: none; }
+.meta-label { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 7px; }
+.meta-value { font-size: clamp(11px, 1.2vw, 13px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ── Hero image (MacBook mockup full-bleed) ── */
+.proj-hero-img { width: 100%; border-bottom: 1px solid var(--line); overflow: hidden; background: #c8c4b8; }
+.proj-hero-img img { width: 100%; height: auto; display: block; }
+[data-theme="dark"] .proj-hero-img { background: #080c20; }
+
+/* ── Body grid ── */
+.proj-body { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; }
+.section-label { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: sticky; top: 66px; align-self: start; }
+.section-label .sec-num { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 10px; }
+.section-label .sec-name { font-size: clamp(11px, 1.3vw, 14px); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.section-content { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 1px solid var(--line); }
+
+/* ── Text ── */
+.body-text { font-size: clamp(13px, 1.4vw, 15px); line-height: 1.75; max-width: 640px; }
+.sub-label { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+
+/* ── Tags ── */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { font-size: 10px; font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; border: 1px solid var(--line); padding: 5px 12px; color: var(--ink-soft); transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
+.tag:hover { background: var(--ink); color: var(--invert); border-color: var(--ink); }
+
+/* ── Pull quote ── */
+.pull-quote { border-left: 2px solid var(--ink); padding: clamp(16px, 2vw, 24px) clamp(20px, 2.5vw, 32px); margin: clamp(20px, 2.5vw, 32px) 0; font-size: clamp(14px, 1.5vw, 17px); line-height: 1.65; font-style: italic; }
+.pull-quote cite { display: block; margin-top: 12px; font-size: 10px; font-style: normal; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* ── Stat grid ── */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); margin-bottom: clamp(24px, 3vw, 40px); }
+.stat-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.stat-cell { background: var(--paper); padding: clamp(20px, 2.5vw, 32px) clamp(14px, 1.8vw, 22px); transition: background 0.35s ease; }
+.stat-val { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(32px, 4vw, 56px); line-height: 1; margin-bottom: 8px; }
+.stat-label { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.5; }
+
+/* ── Image primitives ── */
+.img-wrap { margin-bottom: 1px; overflow: hidden; }
+.img-wrap img { width: 100%; height: auto; display: block; }
+.img-wrap.cover { position: relative; overflow: hidden; }
+.img-wrap.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-wrap.h-400 { height: clamp(220px, 28vw, 400px); }
+.img-wrap.h-280 { height: clamp(160px, 20vw, 280px); }
+
+/* registration-mark frame variant */
+.img-frame { position: relative; border: 1px solid var(--line); overflow: hidden; }
+.img-frame img { width: 100%; height: auto; display: block; }
+.img-frame.cover img { height: 100%; object-fit: cover; }
+.img-frame .reg-mark { position: absolute; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--line); pointer-events: none; line-height: 1; z-index: 1; }
+.img-frame .reg-mark.tl { top: 10px; left: 14px; }
+.img-frame .reg-mark.tr { top: 10px; right: 14px; }
+.img-frame .reg-mark.bl { bottom: 10px; left: 14px; }
+.img-frame .reg-mark.br { bottom: 10px; right: 14px; }
+.img-caption { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); padding: 7px 0; border-top: 1px dashed var(--line); margin-bottom: clamp(16px, 2vw, 28px); }
+
+/* phone grid (portrait screenshots) */
+.phone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); margin-bottom: 1px; }
+.phone-grid .img-frame { background: var(--line-soft); }
+.phone-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+/* 2-col image grid */
+.img-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-bottom: 1px; }
+
+/* ── Findings list ── */
+.findings { display: flex; flex-direction: column; }
+.finding { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: clamp(14px, 1.8vw, 22px) 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.7; }
+.finding:last-child { border-bottom: none; }
+.finding-num { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.1em; padding-top: 2px; }
+.finding-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+
+/* ── Persona cards ── */
+.persona-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); margin-bottom: clamp(24px, 3vw, 36px); }
+.persona-card { background: var(--paper); padding: clamp(20px, 2.5vw, 32px) clamp(16px, 2vw, 24px); transition: background 0.35s ease; }
+.persona-name { font-size: clamp(14px, 1.6vw, 18px); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+.persona-role { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.persona-section-title { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; margin-top: 14px; }
+.persona-list { font-size: 11px; line-height: 1.7; list-style: none; }
+.persona-list li::before { content: '— '; color: var(--ink-soft); }
+.persona-quote { font-size: 11px; font-style: italic; color: var(--ink-soft); line-height: 1.6; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ── HMW ── */
+.hmw-list { display: flex; flex-direction: column; }
+.hmw-item { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.6; }
+.hmw-item:last-child { border-bottom: none; }
+.hmw-num { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.08em; padding-top: 2px; }
+
+/* ── Feature blocks ── */
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); margin-bottom: 1px; }
+.feature-cell { background: var(--paper); padding: clamp(18px, 2.2vw, 28px) clamp(16px, 2vw, 24px); transition: background 0.35s ease; }
+.feature-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+.feature-desc { font-size: 11px; line-height: 1.7; color: var(--ink-soft); }
+
+/* ── Project footer nav ── */
+.proj-nav { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); }
+.pnav-item { padding: clamp(20px, 3vw, 40px) var(--pad-x); text-decoration: none; color: var(--ink); display: block; transition: background 0.18s ease, color 0.18s ease; }
+.pnav-item:hover { background: var(--ink); color: var(--invert); }
+.pnav-item:first-child { border-right: 1px solid var(--line); }
+.pnav-item.next { text-align: right; }
+.pnav-dir { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; transition: color 0.18s ease; }
+.pnav-item:hover .pnav-dir { color: var(--invert-soft); }
+.pnav-title { font-size: clamp(12px, 1.4vw, 16px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ── Footer ── */
+.foot { display: flex; justify-content: space-between; padding: 18px var(--pad-x); border-top: 1px solid var(--line); font-size: 10px; color: var(--ink-soft); font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── Responsive ── */
+@media (max-width: 820px) {
+  .caliper-nav { overflow: hidden; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cal-scale, .jaw-slide, .jaw-fixed { display: none; }
+  .cal-links { justify-content: flex-start; flex-wrap: wrap; gap: 10px 20px; padding: 0; }
+  .proj-meta-bar { grid-template-columns: 1fr 1fr; }
+  .meta-cell:nth-child(2) { border-right: none; }
+  .meta-cell:nth-child(3) { border-right: 1px solid var(--line); }
+  .proj-body { grid-template-columns: 1fr; }
+  .section-label { position: static; border-right: none; border-bottom: none; padding-bottom: 0; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .stat-row.cols-3 { grid-template-columns: 1fr; }
+  .persona-grid { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .img-grid-2 { grid-template-columns: 1fr; }
+  .phone-grid { grid-template-columns: 1fr; }
+  .phone-grid.cols-2 { grid-template-columns: 1fr; }
+  .crosshair { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="crosshair" id="crosshair">
+  <span class="h-line"></span>
+  <span class="v-line"></span>
+  <span class="coord mono" id="coord">X:0000 Y:0000</span>
+</div>
+
+<div class="sheet">
+
+  <!-- Caliper Nav -->
+  <header class="caliper-nav" id="caliperNav">
+    <div class="cal-scale"></div>
+    <nav class="cal-links">
+      <a href="index.html" data-section="home">Home</a>
+      <a href="index.html#work" class="active" data-section="work">Work</a>
+      <a href="index.html#lab" data-section="lab">Interaction Lab</a>
+      <a href="index.html#contact" data-section="contact">Contact Me</a>
+      <canvas id="themeToggle" aria-label="Toggle theme"></canvas>
+    </nav>
+    <div class="jaw-slide" id="jawSlide">
+      <div class="jaw-window">
+        <span class="jaw-mm" id="jawMm">000.0</span>
+        <span class="jaw-unit">MM</span>
+      </div>
+      <div class="jaw-tooth"></div>
+    </div>
+    <div class="jaw-fixed" id="jawFixed"></div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <div class="back-strip mono">
+    <a href="index.html">← Index</a>
+    <span class="sep">/</span>
+    <span class="crumb">DeBunKeD</span>
+  </div>
+
+  <!-- Project Header -->
+  <section class="proj-header">
+    <div class="proj-eyebrow mono">
+      <span class="eid">UX Research + Product Design</span>
+      <div class="divider"></div>
+      <span class="ecat">Monsoon 2024</span>
+    </div>
+    <h1 class="proj-title">DeBunKeD</h1>
+    <p class="proj-subtitle">Misinformation awareness and debunking fake news service — a platform that analyzes articles, gathers relevant information, and assesses data to verify or refute claims.</p>
+    <div class="proj-meta-bar mono">
+      <div class="meta-cell">
+        <div class="meta-label">Duration</div>
+        <div class="meta-value">10 Weeks</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Period</div>
+        <div class="meta-value">Jul – Sep 2024</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Role</div>
+        <div class="meta-value">UX + Research</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Semester</div>
+        <div class="meta-value">Monsoon 2024</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero MacBook mockup -->
+  <div class="proj-hero-img">
+    <img src="assets/debunked/3.png" alt="DeBunKeD platform on MacBook" />
+  </div>
+
+  <div class="proj-body">
+
+    <!-- §01 Overview -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 01</div>
+      <div class="sec-name">Overview</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">Platform similar to Google News that analyzes articles, gathers relevant information, and assesses data to verify or refute claims. Mission: provide content that guides readers toward verified, de-sensationalized news.</p>
+      <div class="pull-quote">"Provide content that guides readers toward verified, de-sensationalized news."</div>
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,44px);">Disciplines</div>
+      <div class="tags">
+        <span class="tag">Desk Research</span>
+        <span class="tag">Literature Review</span>
+        <span class="tag">User Interview</span>
+        <span class="tag">Interface Design</span>
+        <span class="tag">Design Thinking</span>
+      </div>
+    </div>
+
+    <!-- §02 Problem -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 02</div>
+      <div class="sec-name">Problem</div>
+    </div>
+    <div class="section-content">
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-val">40%</div>
+          <div class="stat-label mono">People who trust the news they consume</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">10×</div>
+          <div class="stat-label mono">Faster fake news spreads vs true news</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">6×</div>
+          <div class="stat-label mono">Longer truth takes to reach 1,500 people</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">63%</div>
+          <div class="stat-label mono">Indian respondents who encountered misinformation</div>
+        </div>
+      </div>
+
+      <div class="img-frame" style="margin-bottom: 1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/4.png" alt="Protest crowd — misinformation in society" />
+      </div>
+      <div class="img-caption mono">FIG_01 · Misinformation in Society</div>
+
+      <div class="img-grid-2" style="margin-top: clamp(8px,1vw,16px);">
+        <div class="img-frame">
+          <img src="assets/debunked/5.png" alt="WEF Figure 1.5 — Misinformation ranked #1 risk" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/debunked/6.png" alt="World map — global misinformation spread" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_02 · Misinformation ranked #1 global risk (WEF 2023–24) · FIG_03 · Geographic spread heatmap</div>
+
+      <p class="body-text" style="margin-top: clamp(16px,2vw,28px);">Exposure to antivaccine content on Twitter led approximately 750,000 individuals in the U.S. to refuse vaccination, resulting in 29,000 additional cases and 430 deaths.</p>
+      <div class="pull-quote">
+        "The brain often pulls out the misinformation over the corrective information. Since the misinformation is often highly emotional…"
+        <cite>Psychology of Fake News — Lit Review 1.3</cite>
+      </div>
+    </div>
+
+    <!-- §03 Research -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 03</div>
+      <div class="sec-name">Research</div>
+    </div>
+    <div class="section-content">
+      <div class="sub-label mono">Literature Review</div>
+      <div class="findings">
+        <div class="finding">
+          <span class="finding-num mono">1.1</span>
+          <div>
+            <div class="finding-title mono">Spread of True and False News Online</div>
+            <p>Misinformation ranked #1 risk 2023–24. 58% of Indian voters believed misinformation affected voting decisions. Top news platforms: YouTube (31%), WhatsApp (21%), Twitter/X (10%).</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">1.3</span>
+          <div>
+            <div class="finding-title mono">Psychology of Fake News</div>
+            <p>Illusory truth: people believe repeatedly exposed information even if false. Continued influence effect: original false beliefs persist despite corrections. Social judgements strongly determined by emotional valence — not source trustworthiness.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">1.4</span>
+          <div>
+            <div class="finding-title mono">Three Models of Misinformation Storage</div>
+            <p>Competition of Information, Layered Encoding, Associative Links — all three suggest the same fix: increasing the association between misinformation and corrective information.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">1.5</span>
+          <div>
+            <div class="finding-title mono">Prebunking + Inoculation Theory</div>
+            <p>Effective: factual accounts with alternative explanations, pointing out logical fallacies. Ineffective: repeating the misinformation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-label mono" style="margin-top: clamp(32px,4vw,52px);">Stakeholder Mapping (ERAF)</div>
+      <div class="img-frame" style="margin-bottom: 1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/7.png" alt="ERAF stakeholder relationship diagram" />
+      </div>
+      <div class="img-caption mono">FIG_04 · ERAF — Sensationalism feedback loop between Readers, Social Media, Advertisers, News Media, Government</div>
+
+      <div class="sub-label mono" style="margin-top: clamp(32px,4vw,52px);">PESTEL Analysis</div>
+      <div class="img-frame" style="margin-bottom: 1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/8.png" alt="PESTEL analysis board" />
+      </div>
+      <div class="img-caption mono">FIG_05 · PESTEL — Political / Economic / Social / Tech / Legal / Environmental factors</div>
+
+      <div class="sub-label mono" style="margin-top: clamp(32px,4vw,52px);">User Interviews — 5 Key Insights</div>
+      <div class="findings">
+        <div class="finding">
+          <span class="finding-num mono">I.01</span>
+          <div>
+            <div class="finding-title mono">News from Social Media</div>
+            <p>Users primarily get news from reposts and shares on social media, shaping opinions based on these sources.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">I.02</span>
+          <div>
+            <div class="finding-title mono">Missed Corrections</div>
+            <p>News topics evolve over months, but users often miss updates or corrections as they quickly lose interest in ongoing stories.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">I.03</span>
+          <div>
+            <div class="finding-title mono">Verifying News</div>
+            <p>Users check multiple sources but may have skewed credibility perceptions — familiarity ≠ trustworthiness.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">I.04</span>
+          <div>
+            <div class="finding-title mono">Debunking Challenges</div>
+            <p>Refuting misinformation is difficult, often leading to unproductive arguments that damage relationships.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">I.05</span>
+          <div>
+            <div class="finding-title mono">Limited Awareness</div>
+            <p>Users largely unaware of debunking sites like Factly or Snopes; these platforms have poor UX and low reach.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §04 Define -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 04</div>
+      <div class="sec-name">Define</div>
+    </div>
+    <div class="section-content">
+      <div class="sub-label mono">User Personas</div>
+      <div class="persona-grid">
+        <div class="persona-card">
+          <div class="persona-name mono">Santhoshi</div>
+          <div class="persona-role mono">28 · Software Engineer · Concerned Parent</div>
+          <div class="persona-section-title mono">Goals</div>
+          <ul class="persona-list">
+            <li>Stay informed on child education</li>
+            <li>Verify information credibility</li>
+            <li>Evidence-based parenting</li>
+          </ul>
+          <div class="persona-section-title mono">Frustrations</div>
+          <ul class="persona-list">
+            <li>Conflicting parenting articles</li>
+            <li>Untrusted media misinformation</li>
+          </ul>
+          <div class="persona-quote">"I really don't know what to believe when it comes to raising my kid"</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-name mono">Himavanth</div>
+          <div class="persona-role mono">47 · Boutique Owner · WhatsApp Warrior</div>
+          <div class="persona-section-title mono">Goals</div>
+          <ul class="persona-list">
+            <li>Stay well-informed on current affairs</li>
+            <li>Correct misinformation non-confrontationally</li>
+            <li>Confident in what he shares</li>
+          </ul>
+          <div class="persona-section-title mono">Frustrations</div>
+          <ul class="persona-list">
+            <li>Correcting friends sounds confrontational</li>
+            <li>Multiple conflicting sources</li>
+          </ul>
+          <div class="persona-quote">"I just want to get along with my friends and have mature conversations"</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-name mono">Akshaya</div>
+          <div class="persona-role mono">32 · VP Logistics · Industry Expert</div>
+          <div class="persona-section-title mono">Goals</div>
+          <ul class="persona-list">
+            <li>Stay updated on industry</li>
+            <li>Gain competitive advantage via information</li>
+            <li>Monetize timely intelligence</li>
+          </ul>
+          <div class="persona-section-title mono">Frustrations</div>
+          <ul class="persona-list">
+            <li>Parsing signal from noise</li>
+            <li>Overwhelmed by information deluge</li>
+          </ul>
+          <div class="persona-quote">"I need to be on top of so many things. I wish I could easily stay updated"</div>
+        </div>
+      </div>
+
+      <div class="sub-label mono" style="margin-top: clamp(32px,4vw,52px);">How Might We</div>
+      <div class="hmw-list">
+        <div class="hmw-item"><span class="hmw-num mono">01</span><span>Ensure users get the full picture as a story evolves?</span></div>
+        <div class="hmw-item"><span class="hmw-num mono">02</span><span>Make comparing sources easier to reach mental consensus?</span></div>
+        <div class="hmw-item"><span class="hmw-num mono">03</span><span>De-sensationalize news users see?</span></div>
+        <div class="hmw-item"><span class="hmw-num mono">04</span><span>Make users more proactive and analytical about news read?</span></div>
+        <div class="hmw-item"><span class="hmw-num mono">05</span><span>Make productive misinformation discussions easier?</span></div>
+        <div class="hmw-item"><span class="hmw-num mono">06</span><span>Tackle the misinformation sharing problem at source?</span></div>
+      </div>
+
+      <div class="sub-label mono" style="margin-top: clamp(32px,4vw,52px);">Ideation Board</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/9.png" alt="FigJam ideation board — features, MoSCoW, business canvas, ideas" />
+      </div>
+      <div class="img-caption mono">FIG_06 · FigJam — Features · MoSCoW · PESTEL · Business Canvas · Ideas</div>
+    </div>
+
+    <!-- §05 Design -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 05</div>
+      <div class="sec-name">Design</div>
+    </div>
+    <div class="section-content">
+      <div class="pull-quote" style="margin-top:0;">"The main reason for the lack of innovation in news debunking platforms is inefficient business models that don't generate enough revenue and fail to deliver sufficient value to users."</div>
+
+      <!-- Homepage -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">Homepage</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/11.png" alt="DeBunKeD homepage — verified news feed, detective mode CTA, article categories" />
+      </div>
+      <div class="img-caption mono">FIG_07 · Homepage — Verified news feed · Detective Mode CTA · Category nav</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/12.png" alt="DeBunKeD homepage scrolled — Fake News Exposed section, fallacy game" />
+      </div>
+      <div class="img-caption mono">FIG_08 · Homepage scrolled — Fake News Exposed · Find the Fallacy widget</div>
+
+      <!-- Detective Mode -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">Detective Mode</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/13.png" alt="Detective Mode — article verification with WhatsApp share panel and fallacy identification" />
+      </div>
+      <div class="img-caption mono">FIG_09 · Detective Mode — Fake article flagged · Fallacy: Hasty generalization · WhatsApp share panel</div>
+      <div class="img-grid-2" style="margin-top: clamp(8px,1vw,16px);">
+        <div class="img-frame">
+          <img src="assets/debunked/20.png" alt="Detective mode — upload interface, drag and drop" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/debunked/21.png" alt="Detective mode — search results with fake news highlighted" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_10 · Upload interface · FIG_11 · Search results — fake news highlighted yellow</div>
+
+      <!-- News Analysis -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">News Analysis</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/15.png" alt="News analysis modal — story timeline, source coverage" />
+      </div>
+      <div class="img-caption mono">FIG_12 · News Analysis Modal — Story timeline · Source coverage · Trustability ratings</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <img src="assets/debunked/14.png" alt="News analysis — source credibility comparison, originality scores" />
+      </div>
+      <div class="img-caption mono">FIG_13 · Source credibility comparison — Trustable / Untrustworthy · Originality %</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <img src="assets/debunked/28.png" alt="News analysis full page with footer" />
+      </div>
+      <div class="img-caption mono">FIG_14 · News Analysis — Full timeline view + "Search topics to get context behind a big news topic"</div>
+
+      <!-- Browser Extension -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">Browser Extension</div>
+      <div class="img-frame" style="margin-bottom:1px;">
+        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
+        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/debunked/16.png" alt="Browser extension — DeBunKeD popup on The Guardian article flagging fake news" />
+      </div>
+      <div class="img-caption mono">FIG_15 · Browser Extension — Inline popup flags outdated / unverified claim on live article</div>
+
+      <!-- WhatsApp Integration -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">WhatsApp Integration</div>
+      <div class="phone-grid cols-2" style="margin-bottom:1px;">
+        <div class="img-frame">
+          <img src="assets/debunked/18.png" alt="WhatsApp group chat — fake news article being forwarded" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/debunked/24.png" alt="DBNKD WhatsApp bot — verified reply with explanation" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_16 · User forwards fake article in group · FIG_17 · DBNKD bot replies with verification + explanation</div>
+      <div class="img-frame" style="max-width: 420px; margin-bottom:1px;">
+        <img src="assets/debunked/25.png" alt="WhatsApp — Unverified News message with request verification CTA" />
+      </div>
+      <div class="img-caption mono">FIG_18 · Unverified state — Request Verification CTA inline in chat</div>
+
+      <!-- Voice -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">Voice-Assisted Debunking (Premium)</div>
+      <div class="phone-grid cols-2" style="margin-bottom:1px;">
+        <div class="img-frame">
+          <img src="assets/debunked/26.png" alt="Google Assistant — Debunk the following article for me" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/debunked/27.png" alt="Google Assistant — DeBunKeD result: article verified with originality score" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_19 · Voice trigger — "Debunk the following article for me" · FIG_20 · Verified result via Assistant</div>
+
+      <!-- Feature summary -->
+      <div class="sub-label mono" style="margin-top: clamp(28px,3.5vw,48px);">Feature Summary</div>
+      <div class="feature-grid">
+        <div class="feature-cell">
+          <div class="feature-title mono">Verified News Feed</div>
+          <div class="feature-desc">Trustability ratings, originality %, least-sensationalized sources. Broad topic context, not just single articles. "Find the Fallacy" daily game for inoculation.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-title mono">Detective Mode</div>
+          <div class="feature-desc">Paste link or upload screenshot. AI flags fake claims, names the logical fallacy used, shows corrective explanation. Share as WhatsApp/social message with AI tone adjustment.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-title mono">WhatsApp Bot</div>
+          <div class="feature-desc">Forward article to DBNKD business account. Automated verification + debunking reply. "Unverified" state triggers Request Verification flow. Share explanation back to group.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-title mono">News Analysis</div>
+          <div class="feature-desc">Timeline of how a story evolved across sources. Coverage graph, source credibility comparison. Highlights fake nodes in the story progression with corrections.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-title mono">Browser Extension</div>
+          <div class="feature-desc">Reads any article you open. Flags outdated/unverified claims inline. Detects AI-generated images and deepfakes. Works across all sites without leaving the page.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-title mono">Voice Debunking</div>
+          <div class="feature-desc">Premium. "Debunk this article" via Google Assistant. Returns verified/fake verdict + originality score. Targets high-volume users (Akshaya persona) — hands-free intelligence.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §06 Outcome -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 06</div>
+      <div class="sec-name">Outcome</div>
+    </div>
+    <div class="section-content">
+      <div class="stat-row cols-3">
+        <div class="stat-cell">
+          <div class="stat-val">3</div>
+          <div class="stat-label mono">User Personas Validated</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">6</div>
+          <div class="stat-label mono">Platform Features Designed</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">10</div>
+          <div class="stat-label mono">Weeks End-to-End</div>
+        </div>
+      </div>
+      <p class="body-text">Revenue model built around social media channels, professional debunking services, and subscriptions — explicitly free of ads to break the sensationalism feedback loop. News aggregator market valued at $2.15B USD (2023), forecasted 11.2% CAGR. Future scope: mobile app, algorithm bias mitigation, government funding.</p>
+    </div>
+
+  </div>
+
+  <!-- Project nav -->
+  <nav class="proj-nav mono">
+    <a href="index.html" class="pnav-item prev">
+      <div class="pnav-dir">← Back</div>
+      <div class="pnav-title">Index</div>
+    </a>
+    <a href="index.html#work" class="pnav-item next">
+      <div class="pnav-dir">All Work →</div>
+      <div class="pnav-title">View All Projects</div>
+    </a>
+  </nav>
+
+  <footer class="foot">
+    <span>© <span id="year"></span> Draftsman_Labs</span>
+    <span>DeBunKeD / End_Of_Sheet</span>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const root = document.documentElement;
+  function applyTheme(mode) {
+    if (mode === 'dark') root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+  }
+  const cross = document.getElementById('crosshair');
+  const hLine = cross.querySelector('.h-line');
+  const vLine = cross.querySelector('.v-line');
+  const coord = document.getElementById('coord');
+  const padNum = n => String(n).padStart(4, '0');
+  let raf = null;
+  window.addEventListener('mousemove', e => {
+    const x = e.clientX, y = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      hLine.style.top  = y + 'px';
+      vLine.style.left = x + 'px';
+      coord.style.transform = `translate(${x}px,${y}px)`;
+      coord.textContent = `X:${padNum(x)} Y:${padNum(y)}`;
+      cross.classList.add('active');
+      raf = null;
+    });
+  });
+  document.addEventListener('mouseleave', () => cross.classList.remove('active'));
+  const caliperNav = document.getElementById('caliperNav');
+  const jawSlide   = document.getElementById('jawSlide');
+  const jawFixed   = document.getElementById('jawFixed');
+  const jawMmEl    = document.getElementById('jawMm');
+  let fixedJawX = 0, maxJawX = 0, isNavHovered = false;
+  function getCenter(el) { const nr = caliperNav.getBoundingClientRect(), er = el.getBoundingClientRect(); return er.left + er.width / 2 - nr.left; }
+  function fmtMm(val) { const c = Math.max(0,Math.min(140,val)), s = c.toFixed(1).split('.'); return s[0].padStart(3,'0')+'.'+s[1]; }
+  function setJawTo(el, open) { const x = getCenter(el); jawSlide.style.setProperty('--jaw-x', x+'px'); jawSlide.classList.toggle('open', open); const span = maxJawX-fixedJawX; jawMmEl.textContent = fmtMm(span>0?((x-fixedJawX)/span)*140:0); }
+  function initJaw() {
+    const homeEl = document.querySelector('.cal-links a[data-section="home"]');
+    const themeEl = document.getElementById('themeToggle');
+    if (!homeEl || !themeEl) return;
+    fixedJawX = getCenter(homeEl); maxJawX = getCenter(themeEl);
+    jawFixed.style.left = (fixedJawX-1)+'px';
+    const activeEl = document.querySelector('.cal-links a.active') || homeEl;
+    jawSlide.style.transition = 'none'; setJawTo(activeEl, false);
+    requestAnimationFrame(() => { jawSlide.style.transition = ''; });
+  }
+  [...document.querySelectorAll('.cal-links a, #themeToggle')].forEach(el => { el.addEventListener('mouseenter', () => setJawTo(el, true)); });
+  caliperNav.addEventListener('mouseenter', () => { isNavHovered = true; });
+  caliperNav.addEventListener('mouseleave', () => { isNavHovered = false; const active = document.querySelector('.cal-links a.active'); if (active) setJawTo(active, false); else jawSlide.classList.remove('open'); });
+  initJaw(); window.addEventListener('resize', initJaw);
+  (function() {
+    const canvas = document.getElementById('themeToggle');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100); camera.position.set(0,1.4,9); camera.lookAt(0,0,0);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55); scene.add(ambient);
+    const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-4,7,6); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.camera.near=1; key.shadow.camera.far=30; key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=8; key.shadow.camera.bottom=-8; key.shadow.bias=-0.0004; key.shadow.radius=6; scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffe6d8, 0.5); rim.position.set(5,2,-4); scene.add(rim);
+    const glow = new THREE.PointLight(0xff5a2c, 2.2, 7, 2); glow.position.set(0,0,1.2); scene.add(glow);
+    function roundedRect(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+    const group=new THREE.Group(); scene.add(group);
+    const TRACK_W=5.0,TRACK_H=2.0,TRACK_R=0.98;
+    const trackGeo=new THREE.ExtrudeGeometry(roundedRect(TRACK_W,TRACK_H,TRACK_R),{depth:0.45,bevelEnabled:true,bevelThickness:0.16,bevelSize:0.16,bevelSegments:12,curveSegments:48}); trackGeo.center();
+    const trackMat=new THREE.MeshStandardMaterial({color:0x0d1235,roughness:0.42,metalness:0.15});
+    const track=new THREE.Mesh(trackGeo,trackMat); track.castShadow=true; track.receiveShadow=true; group.add(track);
+    const edgePoints=roundedRect(TRACK_W,TRACK_H,TRACK_R).getPoints(160); const edgeGeo=new THREE.BufferGeometry().setFromPoints(edgePoints);
+    const edgeMat=new THREE.LineBasicMaterial({color:0x5b6cff,transparent:true,opacity:0.55}); const edge=new THREE.LineLoop(edgeGeo,edgeMat); edge.position.z=0.31; group.add(edge);
+    const KNOB_W=2.45,KNOB_H=1.74,KNOB_R=0.85;
+    const knobGeo=new THREE.ExtrudeGeometry(roundedRect(KNOB_W,KNOB_H,KNOB_R),{depth:0.5,bevelEnabled:true,bevelThickness:0.18,bevelSize:0.18,bevelSegments:14,curveSegments:48}); knobGeo.center();
+    const knobMat=new THREE.MeshStandardMaterial({color:0x1a2060,roughness:0.22,metalness:0.3});
+    const knob=new THREE.Mesh(knobGeo,knobMat); knob.castShadow=true; knob.receiveShadow=true; knob.position.z=0.36; group.add(knob);
+    const sliverGeo=new THREE.ExtrudeGeometry(roundedRect(KNOB_W+0.18,KNOB_H+0.18,KNOB_R+0.09),{depth:0.1,bevelEnabled:false,curveSegments:48}); sliverGeo.center();
+    const sliverMat=new THREE.MeshBasicMaterial({color:0xff5a2c,transparent:true,opacity:0.9}); const sliver=new THREE.Mesh(sliverGeo,sliverMat); sliver.position.z=0.16; group.add(sliver);
+    const LEFT_X=-(TRACK_W/2-KNOB_W/2-0.06), RIGHT_X=(TRACK_W/2-KNOB_W/2-0.06);
+    const C={track:[0x0d1235,0xd8d8d5],knob:[0x1a2060,0xffffff],edge:[0x5b6cff,0x1f2bc4],ambient:[0.55,0.9],glow:[2.2,1.1]};
+    function lerpColor(a,b,t){return new THREE.Color(a).lerp(new THREE.Color(b),t);}
+    function lerp(a,b,t){return a+(b-a)*t;}
+    function applyToggleColors(t){trackMat.color.copy(lerpColor(C.track[0],C.track[1],t));knobMat.color.copy(lerpColor(C.knob[0],C.knob[1],t));edgeMat.color.copy(lerpColor(C.edge[0],C.edge[1],t));ambient.intensity=lerp(C.ambient[0],C.ambient[1],t);glow.intensity=lerp(C.glow[0],C.glow[1],t);glow.color.copy(lerpColor(0xff4a1e,0xff8a5a,t));sliverMat.color.copy(lerpColor(0xff4a1e,0xff7a4a,t));}
+    const initSaved=localStorage.getItem('draftsman-theme'), initPrefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+    let on=(initSaved||(initPrefersDark?'dark':'light'))==='light', target=on?1:0, pos=target, dragging=false, dragMoved=false;
+    applyTheme(on?'light':'dark');
+    function doToggle(){on=!on;target=on?1:0;applyTheme(on?'light':'dark');localStorage.setItem('draftsman-theme',on?'light':'dark');}
+    const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+    function pointerNDC(e){const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;}
+    function hitToggle(){ray.setFromCamera(ptr,camera);return ray.intersectObjects([track,knob],false).length>0;}
+    canvas.addEventListener('pointerdown',e=>{pointerNDC(e);if(hitToggle()){dragging=true;dragMoved=false;canvas.setPointerCapture(e.pointerId);}});
+    canvas.addEventListener('pointermove',e=>{pointerNDC(e);tiltX=ptr.y*0.18;tiltY=ptr.x*0.28;if(dragging){ray.setFromCamera(ptr,camera);const p=new THREE.Vector3();ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-0.36),p);if(p){const tn=(p.x-LEFT_X)/(RIGHT_X-LEFT_X);target=Math.max(0,Math.min(1,tn));pos=target;dragMoved=true;}}});
+    function endDrag(){if(!dragging)return;dragging=false;if(dragMoved){on=pos>0.5;target=on?1:0;applyTheme(on?'light':'dark');localStorage.setItem('draftsman-theme',on?'light':'dark');}else{doToggle();}}
+    canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
+    let tiltX=0, tiltY=0;
+    function resizeToggle(){const w=canvas.offsetWidth,h=canvas.offsetHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+    resizeToggle(); window.addEventListener('resize',resizeToggle);
+    let press=0;
+    function animateToggle(){requestAnimationFrame(animateToggle);if(!dragging)pos+=(target-pos)*0.16;const x=lerp(LEFT_X,RIGHT_X,pos);knob.position.x=x;sliver.position.x=x;glow.position.set(x,0,1.3);const targetPress=dragging?1:0;press+=(targetPress-press)*0.2;knob.scale.set(1-press*0.04,1-press*0.04,1);applyToggleColors(pos);group.rotation.x+=(tiltX-group.rotation.x)*0.08;group.rotation.y+=(tiltY-group.rotation.y)*0.08;group.position.y=Math.sin(performance.now()*0.0012)*0.04;renderer.render(scene,camera);}
+    animateToggle();
+  })();
+</script>
+</body>
+</html>
