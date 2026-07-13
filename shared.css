@@ -26,7 +26,14 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--ink-soft) var(--line-soft); }
+
+/* ── Scrollbar (WebKit) — squared-off, ink-on-paper, matches theme tokens ── */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--line-soft); }
+::-webkit-scrollbar-thumb { background: var(--ink-soft); border: 3px solid var(--line-soft); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+::-webkit-scrollbar-corner { background: var(--line-soft); }
 body {
   background: var(--paper);
   color: var(--ink);
