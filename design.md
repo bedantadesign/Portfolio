@@ -1,4 +1,4 @@
-# Design System — Draftsman Protfolio_vol.01
+# Design System — Bedanta.m Portfolio_vol.01
 
 ## Concept
 
@@ -43,7 +43,7 @@ Display use only.
 
 | Element | Size | Weight | Tracking | Leading |
 |---|---|---|---|---|
-| Wordmark "Draftsman" | `clamp(76px, 22vw, 380px)` | 500 | `-0.02em` | `0.82` |
+| Wordmark "Bedanta.m" | `clamp(76px, 22vw, 380px)` | 500 | `-0.02em` | `0.82` |
 
 ### JetBrains Mono
 Everything else.

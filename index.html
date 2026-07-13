@@ -8,12 +8,12 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Bedanta Mandal — Product & Brand Designer. Blueprint-precision portfolio: UX research, product design, branding." />
-<meta property="og:title" content="Draftsman — Design Portfolio" />
+<meta property="og:title" content="Bedanta.m — Design Portfolio" />
 <meta property="og:description" content="Bedanta Mandal — Product & Brand Designer. Blueprint-precision portfolio: UX research, product design, branding." />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bc4'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23e8e8e5' stroke-width='2'/%3E%3C/svg%3E" />
-<title>Draftsman — Archive_Vol.01</title>
+<title>Bedanta.m — Archive_Vol.01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -238,6 +238,7 @@
     letter-spacing: 0.12em;
   }
 .tools { color: var(--ink); line-height: 1.9; margin-bottom: clamp(32px, 5vw, 56px); }
+.tools:has(+ .frame) { margin-bottom: 14px; }
 .work-list { color: var(--ink); line-height: 1.9; margin-bottom: clamp(32px, 5vw, 56px); }
 .work-row { display: flex; justify-content: space-between; gap: var(--gap); }
 .work-row span:last-child { color: var(--ink-soft); white-space: nowrap; }
@@ -392,7 +393,7 @@
     <svg class="dim-layer" id="dimLayer" aria-hidden="true"></svg>
     <div class="hero-tool mono" id="heroTool">✚ Tool: Dimension — Drag anywhere to measure</div>
     <div class="hero-main">
-      <h1 class="wordmark">Draftsman</h1>
+      <h1 class="wordmark">Bedanta.m</h1>
       <span class="vol">Portfolio_vol.01</span>
     </div>
     <div class="hero-footline">
@@ -425,6 +426,9 @@
       </div>
       <h4>Where</h4>
       <div class="tools">Bangalore, India</div>
+      <div class="frame">
+        <video class="img-fluid" src="assets/where-loop.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Bangalore — location loop"></video>
+      </div>
     </aside>
 
     <section class="index mono">
@@ -513,7 +517,7 @@
   </section>
 
   <footer class="foot mono">
-    <span>&copy; <span id="year"></span> Draftsman_Labs</span>
+    <span>&copy; <span id="year"></span> Bedanta.m_Labs</span>
     <span>End_Of_Index</span>
   </footer>
 
@@ -708,7 +712,7 @@
         live.remove(); // treat as a stray click
       } else {
         userDims.push(live);
-        if (userDims.length > 5) {
+        if (userDims.length > 10) {
           var old = userDims.shift();
           old.classList.add('out');
           setTimeout(function () { old.remove(); }, 500);

@@ -1,4 +1,4 @@
-# Draftsman — Portfolio_vol.01
+# Bedanta.m — Portfolio_vol.01
 
 Design portfolio landing page built on a drafting/blueprint aesthetic. Grid paper, crosshair cursor, technical metadata — reads like a precision drawing sheet.
 
