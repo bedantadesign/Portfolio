@@ -5,6 +5,7 @@ Design portfolio landing page built on a drafting/blueprint aesthetic. Grid pape
 ## Stack
 
 - Plain HTML + CSS + vanilla JS — zero dependencies, zero build step
+- Shared infra in `shared.css` / `shared.js`; page-specific styles inline per page
 - **Spectral** (serif) — display only: wordmark
 - **JetBrains Mono** — all UI, metadata, labels, table
 
@@ -22,9 +23,20 @@ Design portfolio landing page built on a drafting/blueprint aesthetic. Grid pape
 
 ```
 portoflio1 copy/
-├── index.html       # everything — markup, styles, scripts (single-file)
-├── design.md        # token reference, typography scale, layout spec
-└── src/             # assets (if any)
+├── index.html               # landing page — markup, styles, scripts
+├── project-debunked.html    # DeBunKeD — UX Research
+├── project-clear.html       # Clear — Work Compilation (product design)
+├── project-cadance.html     # Cadance Run Club — branding
+├── project-medlock.html     # Medlock+ — healthcare product design
+├── project-01.html          # Hyper-Industrial Identity
+├── assets/
+│   ├── debunked/            # project screenshots (3.png–29.png)
+│   ├── cadance/             # brand images
+│   └── medlock/             # UI screenshots
+├── shared.css               # shared tokens, nav, crosshair, utilities, print
+├── shared.js                # shared theme, crosshair, jaw, 3D toggle runtime
+├── design.md                # token reference, typography scale, layout spec
+└── src/                     # unrelated React/TS prototype (CameraControlCard)
 ```
 
 ## Running locally
@@ -47,7 +59,7 @@ Loaded via Google Fonts:
 | Link | Anchor | Status |
 |---|---|---|
 | Home | `#` (top) | Done |
-| Work | `#work` | Placeholder |
+| Work | `#work` | Section placeholder; 5 project pages live |
 | Interaction Lab | `#lab` | Placeholder |
 | Contact Me | `#contact` | Placeholder |
 

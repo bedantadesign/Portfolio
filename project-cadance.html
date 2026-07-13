@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  /* Apply saved theme before first paint — prevents light flash for dark-mode users */
+  (function () { try { var t = localStorage.getItem('draftsman-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Cadance Run Club — naming, brand identity, and community operations for a Bengaluru run club." />
+<meta property="og:title" content="Cadance Run Club · Draftsman" />
+<meta property="og:description" content="Cadance Run Club — naming, brand identity, and community operations for a Bengaluru run club." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/cadance/32.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bc4'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23e8e8e5' stroke-width='2'/%3E%3C/svg%3E" />
+<title>Cadance Run Club · Draftsman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="shared.js" defer></script>
+<link rel="stylesheet" href="shared.css" />
+<style>
+/* Page-specific styles — shared infra lives in shared.css */
+/* ── Caliper Nav ── */
+.caliper-nav { position:sticky; top:0; z-index:10; height:66px; overflow:visible; background:var(--paper); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); display:flex; flex-direction:column; transition:background .35s ease,border-color .35s ease; }
+/* ── Crosshair ── */
+.crosshair { position:fixed; top:0; left:0; z-index:30; pointer-events:none; opacity:0; transition:opacity .2s ease; }
+/* ── Back strip ── */
+.back-strip { padding:clamp(10px,1.2vw,16px) var(--pad-x); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+/* ── Project header ── */
+.proj-header { padding:clamp(48px,7vw,96px) var(--pad-x) 0; border-bottom:2px solid var(--ink); }
+.proj-eyebrow { display:flex; align-items:center; gap:16px; margin-bottom:clamp(20px,2.5vw,32px); }
+.proj-eyebrow .eid { font-size:10px; letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase; }
+.proj-eyebrow .divider { width:32px; height:1px; background:var(--line); }
+.proj-eyebrow .ecat { font-size:10px; letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase; }
+.proj-title { font-family:"Spectral",serif; font-weight:500; font-size:clamp(52px,10vw,160px); line-height:.88; letter-spacing:-.02em; margin-bottom:16px; }
+.proj-subtitle { font-size:clamp(15px,1.7vw,18px); color:var(--ink-soft); line-height:1.65; margin-bottom:clamp(40px,5vw,72px); max-width:600px; }
+.proj-meta-bar { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); }
+.meta-cell { padding:clamp(14px,1.8vw,22px) clamp(16px,2vw,28px); border-right:1px solid var(--line); }
+.meta-cell:first-child { padding-left:0; }
+.meta-cell:last-child { border-right:none; }
+.meta-label { font-size:10px; color:var(--ink-soft); letter-spacing:.14em; text-transform:uppercase; margin-bottom:8px; }
+.meta-value { font-size:clamp(13px,1.4vw,15px); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+/* ── Hero image ── */
+.proj-hero { width:100%; border-bottom:1px solid var(--line); overflow:hidden; }
+.proj-hero img { width:100%; height:auto; display:block; }
+/* ── Body grid ── */
+.proj-body { display:grid; grid-template-columns:minmax(240px,300px) 1fr; }
+.section-label { padding:clamp(28px,3.5vw,48px) var(--pad-x); border-right:1px solid var(--line); border-bottom:1px solid var(--line); position:sticky; top:66px; align-self:start; z-index:2; background:var(--paper); transition:background .35s ease; }
+.section-label .sec-num { font-size:10px; color:var(--ink-soft); letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
+.section-label .sec-name { font-size:clamp(13px,1.4vw,15px); font-weight:700; letter-spacing:.1em; text-transform:uppercase; line-height:1.5; }
+.section-content { padding:clamp(28px,3.5vw,48px) var(--pad-x); border-bottom:1px solid var(--line); }
+/* ── Typography ── */
+.body-text { font-size:clamp(15px,1.7vw,17px); line-height:1.8; max-width:640px; }
+.body-text + .body-text { margin-top:1em; }
+.sub-label { font-size:10px; color:var(--ink-soft); letter-spacing:.14em; text-transform:uppercase; padding-bottom:10px; margin-bottom:20px; border-bottom:1px solid var(--line); margin-top:clamp(28px,3.5vw,44px); }
+.sub-label:first-child { margin-top:0; }
+.pull-quote { border-left:2px solid var(--ink); padding:clamp(16px,2vw,24px) clamp(20px,2.5vw,32px); margin:clamp(24px,3vw,40px) 0; font-size:clamp(17px,2vw,22px); line-height:1.6; font-style:italic; font-family:"Spectral",serif; }
+/* ── Tags ── */
+.tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:clamp(16px,2vw,24px); }
+.tag { font-size:10px; font-family:"JetBrains Mono",monospace; text-transform:uppercase; letter-spacing:.1em; border:1px solid var(--line); padding:5px 12px; color:var(--ink-soft); }
+/* ── Image frames ── */
+.img-frame { position:relative; border:1px solid var(--line); overflow:hidden; margin-bottom:1px; }
+.img-frame img { width:100%; height:auto; display:block; }
+.img-frame.cover img { height:100%; object-fit:cover; }
+.img-frame .reg { position:absolute; font-size:13px; color:var(--line); line-height:1; pointer-events:none; }
+.img-frame .reg.tl { top:10px; left:14px; }
+.img-frame .reg.tr { top:10px; right:14px; }
+.img-frame .reg.bl { bottom:10px; left:14px; }
+.img-frame .reg.br { bottom:10px; right:14px; }
+.img-caption { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft); padding:8px 0; border-top:1px dashed var(--line); margin-bottom:clamp(20px,2.5vw,36px); }
+.img-2col { display:grid; grid-template-columns:1fr 1fr; gap:1px; margin-bottom:1px; }
+.img-swatch { height:clamp(120px,14vw,200px); }
+.img-swatch img { width:100%; height:100%; object-fit:cover; display:block; }
+/* ── Naming block ── */
+.name-breakdown { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); margin:clamp(20px,2.5vw,32px) 0; }
+.name-half { background:var(--paper); padding:clamp(20px,2.5vw,32px) clamp(16px,2vw,24px); transition:background .35s ease; }
+.name-word { font-family:"Spectral",serif; font-weight:500; font-size:clamp(28px,4vw,56px); line-height:1; letter-spacing:-.01em; margin-bottom:10px; }
+.name-meaning { font-size:clamp(13px,1.4vw,15px); color:var(--ink-soft); line-height:1.7; }
+.name-combined { background:var(--ink); padding:clamp(20px,2.5vw,32px) clamp(16px,2vw,24px); grid-column:1/-1; }
+.name-combined .name-word { color:var(--invert); }
+.name-combined .name-meaning { color:var(--invert-soft); }
+/* ── Deliverable list ── */
+.deliverable-list { display:flex; flex-direction:column; }
+.deliverable { display:grid; grid-template-columns:28px 1fr; gap:14px; padding:clamp(12px,1.5vw,18px) 0; border-bottom:1px solid var(--line); font-size:clamp(14px,1.5vw,16px); line-height:1.75; }
+.deliverable:first-child { border-top:1px solid var(--line); }
+.deliverable:last-child { border-bottom:none; }
+.del-num { font-size:10px; color:var(--ink-soft); letter-spacing:.08em; padding-top:3px; }
+.del-title { font-size:clamp(12px,1.3vw,14px); font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+/* ── Stat row ── */
+.stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); margin-bottom:clamp(24px,3vw,40px); }
+.stat-cell { background:var(--paper); padding:clamp(20px,2.5vw,32px) clamp(14px,1.8vw,22px); transition:background .35s ease; }
+.stat-val { font-family:"Spectral",serif; font-weight:500; font-size:clamp(32px,4vw,52px); line-height:1; margin-bottom:8px; }
+.stat-label { font-size:10px; color:var(--ink-soft); letter-spacing:.1em; text-transform:uppercase; line-height:1.6; }
+/* ── Project nav ── */
+.proj-nav { display:grid; grid-template-columns:1fr 1fr; border-top:2px solid var(--ink); }
+.pnav-item { padding:clamp(20px,3vw,40px) var(--pad-x); text-decoration:none; color:var(--ink); display:block; transition:background .18s ease,color .18s ease; }
+.pnav-item:hover { background:var(--ink); color:var(--invert); }
+.pnav-item:first-child { border-right:1px solid var(--line); }
+.pnav-item.next { text-align:right; }
+.pnav-dir { font-size:10px; color:var(--ink-soft); letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px; transition:color .18s ease; }
+.pnav-item:hover .pnav-dir { color:var(--invert-soft); }
+.pnav-title { font-size:clamp(13px,1.4vw,16px); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+/* ── Footer ── */
+.foot { display:flex; justify-content:space-between; padding:18px var(--pad-x); border-top:1px solid var(--line); font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em; }
+/* ── Responsive ── */
+@media (max-width:820px) {
+  .caliper-nav { overflow:hidden; height:auto; padding:var(--pad-y) var(--pad-x); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal-scale, .jaw-slide, .jaw-fixed { display:none; }
+  .cal-links { justify-content:flex-start; flex-wrap:wrap; gap:10px 20px; padding:0; }
+  .proj-meta-bar { grid-template-columns:1fr 1fr; }
+  .meta-cell:nth-child(2) { border-right:none; }
+  .meta-cell:nth-child(3) { border-right:1px solid var(--line); }
+  .proj-body { grid-template-columns:1fr; }
+  .section-label { position:static; border-right:none; border-bottom:none; padding-bottom:0; }
+  .img-2col { grid-template-columns:1fr; }
+  .name-breakdown { grid-template-columns:1fr; }
+  .name-combined { grid-column:1; }
+  .stat-row { grid-template-columns:1fr; }
+  .crosshair { display:none; }
+}
+</style>
+</head>
+<body>
+
+
+<a class="skip-link mono" href="#main">Skip to content</a>
+<div class="crosshair" id="crosshair">
+  <span class="h-line"></span>
+  <span class="v-line"></span>
+  <span class="coord mono" id="coord">X:0000 Y:0000</span>
+</div>
+
+<div class="sheet">
+
+  <header class="caliper-nav" id="caliperNav">
+    <div class="cal-scale"></div>
+    <nav class="cal-links">
+      <a href="index.html" data-section="home">Home</a>
+      <a href="index.html#work" class="active" aria-current="page" data-section="work">Work</a>
+      <a href="index.html#about" data-section="about">About</a>
+      <a href="index.html#lab" data-section="lab">Interaction Lab</a>
+      <a href="index.html#contact" data-section="contact">Contact Me</a>
+      <canvas id="themeToggle" aria-label="Toggle theme"></canvas>
+    </nav>
+    <div class="jaw-slide" id="jawSlide">
+      <div class="jaw-window">
+        <span class="jaw-mm" id="jawMm">000.0</span>
+        <span class="jaw-unit">MM</span>
+      </div>
+      <div class="jaw-tooth"></div>
+    </div>
+    <div class="jaw-fixed" id="jawFixed"></div>
+  </header>
+
+  <div class="back-strip mono">
+    <a href="index.html">← Index</a>
+    <span class="sep">/</span>
+    <span class="crumb">Cadance Run Club</span>
+  </div>
+
+  <section class="proj-header" id="main">
+    <div class="proj-eyebrow mono">
+      <span class="eid">Personal Project · Bengaluru</span>
+      <div class="divider"></div>
+      <span class="ecat">Naming · Brand Identity</span>
+    </div>
+    <h1 class="proj-title">Cadance<br>Run Club</h1>
+    <p class="proj-subtitle">Named, designed, and operated from the ground up — a run club brand built to hold up at 6am on a start line, at midnight on an Instagram grid, and everywhere in between.</p>
+    <div class="proj-meta-bar mono">
+      <div class="meta-cell">
+        <div class="meta-label">Role</div>
+        <div class="meta-value">Founder + Brand Designer</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Location</div>
+        <div class="meta-value">Bengaluru</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Scope</div>
+        <div class="meta-value">Naming · Identity · Collateral</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Type</div>
+        <div class="meta-value">Personal Project</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero -->
+  <div class="proj-hero">
+    <img src="assets/cadance/32.webp" alt="Cadance Run Club — primary logo on red" fetchpriority="high" decoding="async" />
+  </div>
+
+  <div class="proj-body">
+
+    <!-- §01 Overview -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 01</div>
+      <div class="sec-name">Overview</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">Cadance is a run club I started, named, and designed from scratch in Bengaluru. No client brief — I was founder, designer, and the person showing up at 6am to run the route myself.</p>
+      <p class="body-text">That dual role shaped every decision. The brand had to work as hard on an Instagram grid at midnight as it did on a printed poster or a stranger's first glance at a QR code. Designing something you also have to operate closes a loop most identity projects never let you close — I could see immediately whether a decision worked.</p>
+      <div class="pull-quote">"The brand had to feel energetic and a little irreverent — not another sterile wellness brand."</div>
+      <div class="tags">
+        <span class="tag">Naming</span>
+        <span class="tag">Visual Identity</span>
+        <span class="tag">Logo System</span>
+        <span class="tag">Event Collateral</span>
+        <span class="tag">Social Content</span>
+        <span class="tag">Community</span>
+      </div>
+    </div>
+
+    <!-- §02 Naming -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 02</div>
+      <div class="sec-name">Naming</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">The name needed to work on two levels simultaneously — immediately legible to runners, but not just another fitness metric.</p>
+
+      <div class="name-breakdown">
+        <div class="name-half">
+          <div class="name-word">Cadence</div>
+          <div class="name-meaning mono">The rhythm of a stride. The thing every runner is chasing — steps per minute, consistency, flow. Instantly familiar vocabulary in running culture.</div>
+        </div>
+        <div class="name-half">
+          <div class="name-word">Dance</div>
+          <div class="name-meaning mono">Social, loose, party-adjacent energy. The vibe the club runs on — not pure performance training, but something you'd actually want to show up for.</div>
+        </div>
+        <div class="name-combined">
+          <div class="name-word">Cadance</div>
+          <div class="name-meaning mono">A deliberate collision. Reads instantly to runners while sounding like a name, not a fitness metric. The spelling change is the idea — it earns a second look.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §03 Visual Identity -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 03</div>
+      <div class="sec-name">Visual<br>Identity</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">The wordmark is the core asset. The lowercase 'a' in "Cadance" is drawn as a runner mid-stride — two angled strokes reading simultaneously as a running figure and as the letterform itself. It rewards a second look without getting in the way of legibility at first glance.</p>
+      <p class="body-text">Built on a strict underlying grid — keeping the custom letterforms consistent across weight and color changes rather than feeling hand-drawn or arbitrary.</p>
+
+      <div class="sub-label mono">Logo Variants</div>
+      <div class="img-2col">
+        <div class="img-frame">
+          <span class="reg tl">+</span><span class="reg br">+</span>
+          <img src="assets/cadance/32.webp" alt="Primary — yellow on red" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <span class="reg tl">+</span><span class="reg br">+</span>
+          <img src="assets/cadance/33.webp" alt="Secondary — black and red on white" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_01 · Primary — Yellow on Red · FIG_02 · Secondary — Black/Red on White</div>
+
+      <div class="sub-label mono">Brand Color</div>
+      <div class="img-frame img-swatch mb-hair">
+        <img class="img-cover" src="assets/cadance/36.webp" alt="Cadance brand orange" loading="lazy" decoding="async" />
+      </div>
+      <div class="img-caption mono">FIG_03 · Primary brand orange — high-energy, uncompromising</div>
+
+      <div class="sub-label mono">Color & Lockup System</div>
+      <div class="deliverable-list">
+        <div class="deliverable">
+          <span class="del-num mono">A</span>
+          <div>
+            <div class="del-title mono">Red + Yellow — Primary</div>
+            High-energy primary expression. Used for hero moments, event hero graphics, and merch.
+          </div>
+        </div>
+        <div class="deliverable">
+          <span class="del-num mono">B</span>
+          <div>
+            <div class="del-title mono">Black + Red — Secondary</div>
+            Reversed for quieter, editorial contexts — announcements, weekly posts, partner co-branding.
+          </div>
+        </div>
+        <div class="deliverable">
+          <span class="del-num mono">C</span>
+          <div>
+            <div class="del-title mono">Horizontal Lockup with "RUN · CLUB"</div>
+            "RUN · CLUB" set in small tracked-out caps beneath the wordmark, anchoring the mark without competing with it. Works at avatar scale and poster scale alike.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §04 Collateral -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 04</div>
+      <div class="sec-name">Collateral</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">Once the core identity locked, the real test was applying it consistently across everything a run club produces week to week — event banners, posters, social posts, and partner co-branding with venues.</p>
+
+      <div class="sub-label mono">Run.Rave — Event Banner</div>
+      <div class="img-frame mb-hair">
+        <span class="reg tl">+</span><span class="reg br">+</span>
+        <img src="assets/cadance/34.webp" alt="Run.Rave event banner — dark, high-energy" loading="lazy" decoding="async" />
+      </div>
+      <div class="img-caption mono">FIG_04 · Run.Rave co-branded event banner — PX × Cadance Run Club · SC#OCIAL</div>
+
+      <div class="img-frame mb-hair mt-sm">
+        <span class="reg tl">+</span><span class="reg br">+</span>
+        <img src="assets/cadance/35.webp" alt="Run.Rave event banner — variant" loading="lazy" decoding="async" />
+      </div>
+      <div class="img-caption mono">FIG_05 · Run.Rave alternate — same event, secondary placement</div>
+
+      <div class="sub-label mono">Bollywood Week — Event Poster</div>
+      <div class="img-frame mb-hair w-narrow">
+        <span class="reg tl">+</span><span class="reg br">+</span>
+        <img src="assets/cadance/38.webp" alt="Bollywood Week 23 — Run aur Rave poster" loading="lazy" decoding="async" />
+      </div>
+      <div class="img-caption mono">FIG_06 · Week 23 — Bollywood "Run aur Rave" event poster · Stories Bar & Kitchen, HSR Layout</div>
+
+      <p class="body-text">The Bollywood event poster is a deliberate departure in texture from the cleaner brand system — zine / screen-print aesthetic, bilingual type (English + Devanagari), made to feel hand-made and community-run rather than corporate. The Cadance mark holds in the corner without needing to compete with the editorial headline.</p>
+
+      <div class="sub-label mono">Deliverables</div>
+      <div class="deliverable-list">
+        <div class="deliverable">
+          <span class="del-num mono">01</span>
+          <div>
+            <div class="del-title mono">Logo System</div>
+            Primary wordmark, secondary variant, circular avatar mark, single-color merch-ready version. Tested at avatar size (44×44px) through large-format print.
+          </div>
+        </div>
+        <div class="deliverable">
+          <span class="del-num mono">02</span>
+          <div>
+            <div class="del-title mono">Event Collateral</div>
+            Per-event posters, co-branded banners, digital assets for venue partners. Weekly cadence of themed drops — Bollywood, Run.Rave, Pace & Bass.
+          </div>
+        </div>
+        <div class="deliverable">
+          <span class="del-num mono">03</span>
+          <div>
+            <div class="del-title mono">Social Content System</div>
+            A running grid cadence of posts that stayed visually tied to the mark while feeling native to Instagram — not just repurposed print assets.
+          </div>
+        </div>
+        <div class="deliverable">
+          <span class="del-num mono">04</span>
+          <div>
+            <div class="del-title mono">QR + UTM Tracking</div>
+            Built into the club's web presence to measure which physical touchpoints (posters, wristbands, word of mouth) were actually converting into sign-ups.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §05 Reflection -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 05</div>
+      <div class="sec-name">Reflection</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">Designing and operating the same brand closes a loop most identity projects never let you close. I got to see immediately whether a design decision worked — because I was the one printing the poster, posting the content, and standing at the start line watching people show up (or not).</p>
+      <p class="body-text">The constraint of being the only person running the brand forced economy of means. Every asset had to be producible quickly, at low cost, without losing the energy that made people want to join. That's a different brief from any client project.</p>
+
+      <div class="pull-quote">"I was the one printing the poster, posting the content, and standing at the start line watching people show up — or not."</div>
+    </div>
+
+  </div>
+
+  <nav class="proj-nav mono">
+    <a href="project-clear.html" class="pnav-item">
+      <div class="pnav-dir">← Previous</div>
+      <div class="pnav-title">Clear — Work Compilation</div>
+    </a>
+    <a href="project-medlock.html" class="pnav-item next">
+      <div class="pnav-dir">Next →</div>
+      <div class="pnav-title">Medlock+</div>
+    </a>
+  </nav>
+
+  <footer class="foot">
+    <span>© <span id="year"></span> Draftsman_Labs</span>
+    <span>Cadance_Run_Club / End_Of_Sheet</span>
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -4,9 +4,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Single-file design portfolio. Blueprint/drafting sheet aesthetic. Everything lives in `index.html` — markup, styles, scripts in one file. `design.md` is the canonical token/typography/layout reference.
+Multi-page design portfolio. Blueprint/drafting sheet aesthetic. No build step, no frameworks, no dependencies.
+
+**Shared infrastructure lives in `shared.css` + `shared.js`** — tokens, caliper nav, crosshair, jaw, 3D toggle, theme, utilities, print styles, a11y. Every page loads both. Page-specific layout stays in each page's inline `<style>`. Edit nav/toggle/crosshair behavior ONCE in shared files, never per-page. Each page also carries a tiny inline head script that applies the saved theme before first paint (do not remove — prevents dark-mode flash).
+
+- `index.html` — landing page (wordmark hero + project index table)
+- `project-debunked.html` — DeBunKeD UX Research case study
+- `project-clear.html` — Clear Work Compilation (7 product design case studies)
+- `project-cadance.html` — Cadance Run Club branding
+- `project-medlock.html` — Medlock+ healthcare product design
+- `project-01.html` — Hyper-Industrial Identity (UNLINKED — placeholder content)
+
+`design.md` is the canonical token/typography/layout reference.
 
 **`src/` is unrelated.** It contains a React/TypeScript `CameraControlCard` prototype — no build tooling exists for it, no connection to the portfolio. Ignore unless explicitly asked about it.
+
+**`assets/` contains project images — WebP only, max 2000px longest edge, quality 80.** Subdirs: `assets/debunked/`, `assets/cadance/`, `assets/medlock/`. Add new projects as `assets/<project-slug>/`. Convert with `cwebp -q 80 -resize 2000 0 in.png -o out.webp`. Original PNGs archived in `assets/_originals/` (delete when quality confirmed). All non-hero imgs get `loading="lazy" decoding="async"`; heroes get `fetchpriority="high" decoding="async"`.
+
+**No inline `style=""` attributes.** Utility classes exist in shared.css: `.img-fluid`, `.img-cover`, `.frame`, `.clip`, `.grid-lined`, `.span-full`, `.mb-hair`, `.mt-hair/.mt-0/.mt-14/.mt-sm/.mt-md/.mt-lg/.mt-xl`, `.w-slim`, `.w-narrow`.
 
 ## Running
 
@@ -42,6 +57,8 @@ Three.js `r128` is loaded from cdnjs CDN — used exclusively for the 3D theme t
 
 ## CSS architecture
 
+### index.html
+
 ```
 :root               — tokens (light theme)
 [data-theme="dark"] — dark theme token overrides
@@ -69,6 +86,27 @@ body                — base type, cursor:none on hover devices
 
 Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks to 1 col, index columns tighten to `44px · 1fr · 100px`, crosshair hidden.
 
+### Project pages (shared pattern across all project-*.html)
+
+Each project page loads `shared.css` + `shared.js` for infrastructure and keeps only layout CSS inline. Shared structure:
+
+```
+.back-strip         — breadcrumb bar (← Index / Project Name)
+.proj-header        — large title block
+  .proj-eyebrow     — client · year · category metadata
+  .proj-title       — Spectral serif, large display
+  .proj-subtitle    — body-sized descriptor
+  .proj-meta-bar    — 4-col grid: Role · Team · Timeline · Status
+.proj-hero-media    — full-bleed hero image/video zone (min-height via clamp)
+.proj-body          — 2-col grid: section-label (sticky) + section-content
+  .section-label    — sticky sidebar label (§ 01, § 02 …); z-index:2, background:var(--paper) — REQUIRED to prevent overlap with content below
+  .section-content  — main content column
+.proj-nav           — 2-col ← prev / next → footer nav
+.foot               — copyright + project slug
+```
+
+**Overlap gotcha on project pages:** `.section-label` must have `position:sticky; top:66px; z-index:2; background:var(--paper)` — the background prevents hero placeholders or images from scrolling under the label. Already set in all pages; do not remove.
+
 ## JS responsibilities
 
 1. **Theme** — reads `localStorage` key `draftsman-theme`, detects `prefers-color-scheme` on first load, applies via `applyTheme(mode)`. Theme state is driven by the 3D toggle animation loop.
@@ -92,6 +130,20 @@ Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks t
 | Link | `data-section` | Markup ID | Status |
 |---|---|---|---|
 | Home | `home` | `#` (top) | Done |
-| Work | `work` | `<section id="work">` | Placeholder |
+| Work | `work` | `<section id="work">` | Placeholder section; linked project rows are live |
 | Interaction Lab | `lab` | `<section id="lab">` | Placeholder |
 | Contact Me | `contact` | `<section id="contact">` | Placeholder |
+
+## Project index (current state)
+
+| ID | Name | File | Category |
+|---|---|---|---|
+| 01 | DeBunKeD | `project-debunked.html` | UX Research |
+| 02 | Clear — Work Compilation | `project-clear.html` | Product Design |
+| 03 | Cadance Run Club | `project-cadance.html` | Branding |
+| 04 | Medlock+ | `project-medlock.html` | Product Design |
+| 05–12 | Placeholder rows (non-clickable, dimmed) | — | — |
+
+`project-01.html` (Hyper-Industrial Identity) exists but is unlinked — fake placeholder content. Row 05 reserves its slot; relink when real content lands. `project-clear.html` has 7 commented `IMAGE SLOT` markers — restore `.case-img` frames when screenshots arrive.
+
+When adding a new project: (1) create `project-<slug>.html`, (2) add `assets/<slug>/` for images, (3) add `<a href="project-<slug>.html" class="row">` in `index.html` with the next sequential ID, (4) bump placeholder IDs if needed.
