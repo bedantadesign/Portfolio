@@ -56,9 +56,21 @@
 .media-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; flex:1; color:var(--ink-soft); }
 .ph-label { font-size:clamp(13px,1.4vw,15px); font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .ph-dim { font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+/* ── Section index table ── */
+.index { position:relative; }
+.index a.row { text-decoration:none; color:inherit; }
+.index .row { display:grid; grid-template-columns:80px 1fr 240px; align-items:center; border-bottom:1px solid var(--line); padding:0 var(--pad-x); height:clamp(56px,6.2vw,68px); cursor:pointer; transition:background .18s ease,color .18s ease,padding-left .18s ease; }
+.index .row.head { height:50px; background:var(--line-soft); cursor:default; font-size:10px; color:var(--ink-soft); }
+.index a.row:hover { background:var(--ink); color:var(--invert); padding-left:calc(var(--pad-x) + 10px); }
+.index .row .id { font-size:13px; }
+.index .row .name { font-weight:700; font-size:clamp(14px,1.6vw,17px); letter-spacing:.02em; }
+.index .row.head .name { font-weight:500; }
+.index .row .cat { text-align:right; font-size:13px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.index a.row:hover .cat { color:var(--invert-soft); }
+.index::after { content:''; position:absolute; top:0; bottom:0; left:calc(100% - 240px); width:1px; background:var(--line); pointer-events:none; }
 /* ── Body grid ── */
 .proj-body { display:grid; grid-template-columns:minmax(240px,300px) 1fr; }
-.section-label { padding:clamp(28px,3.5vw,48px) var(--pad-x); border-right:1px solid var(--line); border-bottom:1px solid var(--line); position:sticky; top:66px; align-self:start; z-index:2; background:var(--paper); transition:background .35s ease; }
+.section-label { padding:clamp(28px,3.5vw,48px) var(--pad-x); border-right:1px solid var(--line); border-bottom:1px solid var(--line); position:sticky; top:66px; align-self:start; z-index:2; background:var(--paper); transition:background .35s ease; scroll-margin-top:66px; }
 .section-label .sec-num { font-size:10px; color:var(--ink-soft); letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
 .section-label .sec-name { font-size:clamp(13px,1.4vw,15px); font-weight:700; letter-spacing:.1em; text-transform:uppercase; line-height:1.5; }
 .section-content { padding:clamp(28px,3.5vw,48px) var(--pad-x); border-bottom:1px solid var(--line); }
@@ -142,6 +154,9 @@
   .pain-grid { grid-template-columns:1fr; }
   .stat-row { grid-template-columns:1fr; }
   .feature-grid { grid-template-columns:1fr; }
+  .index .row { grid-template-columns:44px 1fr 100px; }
+  .index a.row:hover { padding-left:calc(var(--pad-x) + 6px); }
+  .index::after { left:calc(100% - 100px); }
   .crosshair { display:none; }
 }
 </style>
@@ -212,14 +227,25 @@
     </div>
   </section>
 
-  <div class="proj-hero-media hero-img-only">
-    <img class="img-fluid" src="assets/medlock/40.webp" alt="Medlock+ — Doctor dashboard on MacBook" fetchpriority="high" decoding="async" />
-  </div>
+  <!-- Section index -->
+  <section class="index mono">
+    <div class="row head">
+      <div class="id">ID</div>
+      <div class="name">Section</div>
+      <div class="cat">Category</div>
+    </div>
+    <a href="#s01" class="row"><div class="id">01</div><div class="name">Problem</div><div class="cat">Research</div></a>
+    <a href="#s02" class="row"><div class="id">02</div><div class="name">Research</div><div class="cat">Research</div></a>
+    <a href="#s03" class="row"><div class="id">03</div><div class="name">Personas</div><div class="cat">Research</div></a>
+    <a href="#s04" class="row"><div class="id">04</div><div class="name">Design</div><div class="cat">Design</div></a>
+    <a href="#s05" class="row"><div class="id">05</div><div class="name">Features</div><div class="cat">Product</div></a>
+    <a href="#s06" class="row"><div class="id">06</div><div class="name">Reflection</div><div class="cat">Retrospective</div></a>
+  </section>
 
   <div class="proj-body">
 
     <!-- §01 Problem -->
-    <div class="section-label mono">
+    <div class="section-label mono" id="s01">
       <div class="sec-num">§ 01</div>
       <div class="sec-name">Problem</div>
     </div>
@@ -268,7 +294,7 @@
     </div>
 
     <!-- §02 Research -->
-    <div class="section-label mono">
+    <div class="section-label mono" id="s02">
       <div class="sec-num">§ 02</div>
       <div class="sec-name">Research</div>
     </div>
@@ -319,7 +345,7 @@
     </div>
 
     <!-- §03 Personas -->
-    <div class="section-label mono">
+    <div class="section-label mono" id="s03">
       <div class="sec-num">§ 03</div>
       <div class="sec-name">Personas</div>
     </div>
@@ -380,7 +406,7 @@
     </div>
 
     <!-- §04 Design -->
-    <div class="section-label mono">
+    <div class="section-label mono" id="s04">
       <div class="sec-num">§ 04</div>
       <div class="sec-name">Design</div>
     </div>
@@ -443,7 +469,7 @@
     </div>
 
     <!-- §05 Features -->
-    <div class="section-label mono">
+    <div class="section-label mono" id="s05">
       <div class="sec-num">§ 05</div>
       <div class="sec-name">Features</div>
     </div>
@@ -493,7 +519,7 @@
     </div>
 
     <!-- §06 Reflection -->
-    <div class="section-label mono">
+    <div class="section-label mono" id="s06">
       <div class="sec-num">§ 06</div>
       <div class="sec-name">Reflection</div>
     </div>
