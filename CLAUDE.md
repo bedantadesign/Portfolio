@@ -8,18 +8,18 @@ Multi-page design portfolio. Blueprint/drafting sheet aesthetic. No build step, 
 
 **Shared infrastructure lives in `shared.css` + `shared.js`** — tokens, caliper nav, crosshair, jaw, 3D toggle, theme, utilities, print styles, a11y. Every page loads both. Page-specific layout stays in each page's inline `<style>`. Edit nav/toggle/crosshair behavior ONCE in shared files, never per-page. Each page also carries a tiny inline head script that applies the saved theme before first paint (do not remove — prevents dark-mode flash).
 
-- `index.html` — landing page (wordmark hero + project index table)
+- `index.html` — landing page (wordmark hero + Clear/Medlock overview cards + project index table)
 - `project-debunked.html` — DeBunKeD UX Research case study
-- `project-clear.html` — Clear Work Compilation (7 product design case studies)
+- `project-clear.html` — Clear Work Compilation (7 product design case studies; sub-project index in place of hero)
 - `project-cadance.html` — Cadance Run Club branding
-- `project-medlock.html` — Medlock+ healthcare product design
+- `project-medlock.html` — Medlock+ healthcare product design (section index in place of hero)
 - `project-01.html` — Hyper-Industrial Identity (UNLINKED — placeholder content)
 
 `design.md` is the canonical token/typography/layout reference.
 
 **`src/` is unrelated.** It contains a React/TypeScript `CameraControlCard` prototype — no build tooling exists for it, no connection to the portfolio. Ignore unless explicitly asked about it.
 
-**`assets/` contains project images — WebP only, max 2000px longest edge, quality 80.** Subdirs: `assets/debunked/`, `assets/cadance/`, `assets/medlock/`. Add new projects as `assets/<project-slug>/`. Convert with `cwebp -q 80 -resize 2000 0 in.png -o out.webp`. Original PNGs archived in `assets/_originals/` (delete when quality confirmed). All non-hero imgs get `loading="lazy" decoding="async"`; heroes get `fetchpriority="high" decoding="async"`.
+**`assets/` contains project images — WebP only, max 2000px longest edge, quality 80.** Subdirs: `assets/debunked/`, `assets/cadance/`, `assets/medlock/`, `assets/clear/`. Add new projects as `assets/<project-slug>/`. Convert with `cwebp -q 80 -resize 2000 0 in.png -o out.webp`. Original PNGs archived in `assets/_originals/` (delete when quality confirmed). All non-hero imgs get `loading="lazy" decoding="async"`; heroes get `fetchpriority="high" decoding="async"`.
 
 **No inline `style=""` attributes.** Utility classes exist in shared.css: `.img-fluid`, `.img-cover`, `.frame`, `.clip`, `.grid-lined`, `.span-full`, `.mb-hair`, `.mt-hair/.mt-0/.mt-14/.mt-sm/.mt-md/.mt-lg/.mt-xl`, `.w-slim`, `.w-narrow`.
 
@@ -55,6 +55,12 @@ Three.js `r128` is loaded from cdnjs CDN — used exclusively for the 3D theme t
 
 **3D toggle is a canvas:** `#themeToggle` is a `<canvas>` rendered by Three.js — not a CSS pill. Do not replace with HTML/CSS. It has pointer drag support (drag knob left/right) and click-to-toggle. `on = true` → light mode (knob right), `on = false` → dark mode (knob left).
 
+**`.mono` uppercase cascades — don't wrap prose containers in it.** `.mono` sets `text-transform: uppercase` and inherits down to every descendant. It's correct on short label elements (nav links, tags, pills, captions, eyebrows) but wrong on a wrapper around a paragraph or headline — it force-uppercases body copy that should read in normal sentence case. Scope `.mono`/explicit `text-transform: uppercase` to the label elements themselves, not their container. (Bug hit on the `.ov-card` sections below — fixed by dropping `mono` from the `<section class="ov-card">` wrapper and keeping uppercase only on `.ov-pill`, `.ov-meta`, `.ov-ticker-track`, `.ov-flabel`, `.ov-cap-title`, `.ov-cta`.)
+
+**Mobile nav height is variable — don't hardcode scroll offsets.** Under `820px` `.caliper-nav` drops its fixed 66px height and wraps its 5 links + theme toggle across multiple rows (`height: auto`), so its real height varies by viewport width and can exceed 150px. Anything assuming a fixed nav height breaks on mobile:
+- Anchor targets (`#work`, `#about`, `#lab`, `#contact`) need a larger `scroll-margin-top` under the `820px` breakpoint (currently `180px` in `index.html`), not the desktop `80px`.
+- The landing page's scroll-spy JS reads `caliperNav.offsetHeight` at scroll time instead of a hardcoded `+80` — keep it that way if you touch that script.
+
 ## CSS architecture
 
 ### index.html
@@ -78,13 +84,24 @@ body                — base type, cursor:none on hover devices
 .crosshair          — cursor overlay (fixed, pointer-events:none, transform-free)
   .h-line / .v-line — position:fixed lines (NOT children of transformed ancestor)
   .coord            — coordinate chip (translated via JS inline style)
-.lower              — 2-col grid (info-col + index)
+.lower              — 2-col grid (info-col + work-main)
 .info-col           — mission text + tools list
-.index              — project table (80px · 1fr · 240px columns); vertical rule via ::after
+.work-main          — right column: ov-card (Clear) + ov-card (Medlock) + index table, stacked;
+                      padding-left:var(--gap) on desktop (breathing room off the info-col divider), 0 on mobile
+  .ov-card          — project overview card (Clear Inc. / Medlock+); do NOT add `mono` class to this
+                      wrapper — see ".mono uppercase cascades" gotcha above
+    .ov-topbar      — dark pill (company name) + role/date meta strip
+    .ov-ticker      — scrolling marquee of tags (CSS keyframe translateX, seamless via duplicated content)
+    .ov-body        — Spectral headline + body paragraph + role/focus-area fields (normal case)
+    .ov-imgs        — two .ov-row flex rows, each with a .small (38%) + .large (flex:1) .ov-cell —
+                      reproduces the source Figma's asymmetric 2x2 image grid
+    .ov-cta         — "View Full Case Study →" link to the project page
+.index              — project table (80px · 1fr · 240px columns); vertical rule via ::after;
+                      trimmed to non-compilation projects only — Clear/Medlock live as .ov-card above it, not as rows
 .foot               — footer
 ```
 
-Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks to 1 col, index columns tighten to `44px · 1fr · 100px`, crosshair hidden.
+Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks to 1 col, index columns tighten to `44px · 1fr · 100px` (rows switch to `height:auto`+`min-height` so wrapped long titles don't overflow the row box), ov-card rows/fields stack to 1 col, crosshair hidden.
 
 ### Project pages (shared pattern across all project-*.html)
 
@@ -97,9 +114,13 @@ Each project page loads `shared.css` + `shared.js` for infrastructure and keeps 
   .proj-title       — Spectral serif, large display
   .proj-subtitle    — body-sized descriptor
   .proj-meta-bar    — 4-col grid: Role · Team · Timeline · Status
-.proj-hero-media    — full-bleed hero image/video zone (min-height via clamp)
+.proj-hero-media    — full-bleed hero zone. On project-clear.html / project-medlock.html this is now a
+                      sub-project/section index table (reuses the .index/.row pattern from index.html)
+                      instead of an image — one row per §-section, linking to `#s01`, `#s02`, … below.
+                      Other project pages (debunked, cadance) still use a real image/video hero here.
 .proj-body          — 2-col grid: section-label (sticky) + section-content
-  .section-label    — sticky sidebar label (§ 01, § 02 …); z-index:2, background:var(--paper) — REQUIRED to prevent overlap with content below
+  .section-label    — sticky sidebar label (§ 01, § 02 …); z-index:2, background:var(--paper) — REQUIRED to prevent overlap with content below;
+                      also carries id="s01"/"s02"/… + scroll-margin-top:66px as the jump target for the index table above
   .section-content  — main content column
 .proj-nav           — 2-col ← prev / next → footer nav
 .foot               — copyright + project slug
@@ -134,16 +155,22 @@ Each project page loads `shared.css` + `shared.js` for infrastructure and keeps 
 | Interaction Lab | `lab` | `<section id="lab">` | Placeholder |
 | Contact Me | `contact` | `<section id="contact">` | Placeholder |
 
+## Landing page overview cards (Clear / Medlock)
+
+Clear and Medlock are no longer plain rows in the `.index` table — they're "work compilation" projects (multiple sub-projects/sections each), so they get an expanded `.ov-card` overview block instead (see CSS architecture above), stacked above the trimmed `.index` table inside `.work-main`. Content in these cards must be pulled from that project's existing page copy (headline/subtitle, meta-bar values, tag lists, case-entry titles+taglines) — don't invent new claims. Image cells: use real shipped assets when they exist and match the caption's title (both cards are fully real now — Medlock's 4 cells use existing `assets/medlock/*.webp` screenshots, Clear's 4 cells use `assets/clear/*.webp`, product screenshots picked to match each case-entry title); fall back to a dashed placeholder frame (`.ov-cell-img` with no `<img>`) only for sub-projects that don't have a matching screenshot yet.
+
+If a new project is a single case study (not a multi-project compilation), it stays a plain `.index` row — the `.ov-card` treatment is only for compilation-style projects.
+
 ## Project index (current state)
+
+`.index` table (trimmed — Clear and Medlock live as `.ov-card` overview blocks above it, not rows):
 
 | ID | Name | File | Category |
 |---|---|---|---|
 | 01 | DeBunKeD | `project-debunked.html` | UX Research |
-| 02 | Clear — Work Compilation | `project-clear.html` | Product Design |
-| 03 | Cadance Run Club | `project-cadance.html` | Branding |
-| 04 | Medlock+ | `project-medlock.html` | Product Design |
-| 05–12 | Placeholder rows (non-clickable, dimmed) | — | — |
+| 02 | Cadance Run Club | `project-cadance.html` | Branding |
+| 03–10 | Placeholder rows (non-clickable, dimmed) | — | — |
 
-`project-01.html` (Hyper-Industrial Identity) exists but is unlinked — fake placeholder content. Row 05 reserves its slot; relink when real content lands. `project-clear.html` has 7 commented `IMAGE SLOT` markers — restore `.case-img` frames when screenshots arrive.
+`project-01.html` (Hyper-Industrial Identity) exists but is unlinked — fake placeholder content. Row 03 reserves its slot; relink when real content lands. `project-clear.html` has 7 commented `IMAGE SLOT` markers — restore `.case-img` frames when screenshots arrive.
 
-When adding a new project: (1) create `project-<slug>.html`, (2) add `assets/<slug>/` for images, (3) add `<a href="project-<slug>.html" class="row">` in `index.html` with the next sequential ID, (4) bump placeholder IDs if needed.
+When adding a new single-case-study project: (1) create `project-<slug>.html`, (2) add `assets/<slug>/` for images, (3) add `<a href="project-<slug>.html" class="row">` in `index.html`'s `.index` table with the next sequential ID, (4) bump placeholder IDs if needed. When adding a new compilation-style project (multiple sub-projects, like Clear/Medlock), give it an `.ov-card` overview block in `.work-main` instead of an `.index` row.

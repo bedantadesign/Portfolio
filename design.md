@@ -88,7 +88,10 @@ Hero (full-height, bottom-anchored content)
   └─ Caption row: Grid unit (left) · Material (right)
 Lower section (2-col grid)
   ├─ Info col: Mission text + Tools list
-  └─ Index table: 10 projects
+  └─ Work main (right column, padded off the divider)
+       ├─ Overview card: Clear Inc. (ticker, headline, fields, asymmetric image grid, CTA)
+       ├─ Overview card: Medlock+ (same structure, real screenshots)
+       └─ Index table: remaining projects (10 rows)
 Footer
 ```
 
@@ -130,6 +133,13 @@ Vertical rule drawn via `::after` pseudo at `right: 240px`.
 ### Index rows
 - Hover: `background: var(--ink)`, `color: var(--invert)`, `padding-left` nudge (+10px slide)
 
+### Overview cards (`.ov-card`)
+For "work compilation" projects (Clear, Medlock) — a richer alternative to a plain index row, used when a project bundles multiple sub-projects/sections worth previewing on the landing page itself.
+- Structure: dark pill (company/project name) + role/date meta strip → scrolling tag ticker (CSS `@keyframes` marquee, duplicated content for a seamless loop, `overflow:hidden` on the ticker container) → Spectral headline + body paragraph + Role/Focus-Area fields (**normal case** — do not wrap this block in `.mono`) → asymmetric 2×2 image grid (two flex rows, each a 38%/62% small+large pair) → "View Full Case Study →" CTA
+- Content is pulled from the linked project page's existing copy, never invented
+- Caps stay only on label-scale elements (pill, meta strip, ticker tags, field labels, image caption titles, CTA) — each has its own explicit `text-transform: uppercase`, independent of any wrapper class
+- Sits in `.work-main` inside `.lower`'s right column, above the trimmed `.index` table — not full-bleed, not inside the table's row list
+
 ---
 
 ## Background
@@ -146,7 +156,9 @@ All use `--line-soft`. Grid unit `44px`.
 ## Breakpoints
 
 Single breakpoint at `820px`:
-- Nav wraps
-- Lower section stacks (1 col)
-- Index columns tighten (`44px · 1fr · 100px`)
+- Nav wraps to multiple rows (no longer a fixed 66px bar — height becomes variable/content-driven)
+- Lower section stacks (1 col); `.work-main` loses its desktop `padding-left`
+- Index columns tighten (`44px · 1fr · 100px`); rows switch to `height:auto` + `min-height` so wrapped long titles don't overflow
+- Overview card rows/fields stack to 1 col
+- Anchor sections (`#work`/`#about`/`#lab`/`#contact`) get a larger `scroll-margin-top` (`180px`) to clear the now-taller wrapped nav; the scroll-spy JS reads the nav's actual `offsetHeight` rather than a hardcoded offset, for the same reason
 - Crosshair hidden
