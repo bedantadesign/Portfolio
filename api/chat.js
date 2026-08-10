@@ -1,13 +1,15 @@
 /* Ask_Bedanta.AI — Vercel Edge Function.
-   Zero-dependency proxy to Anthropic's Messages API: keeps ANTHROPIC_API_KEY
-   server-side, the static frontend just POSTs conversation history here.
-   Stage 1 (per project scoping): max_tokens cap + message trimming bound
-   per-request cost. IP rate-limiting, a hard budget kill-switch, and a
-   CAPTCHA gate on first message are staged for later, not built yet. */
+   Zero-dependency proxy to Cloudflare Workers AI (free tier, Llama 3.2 3B):
+   keeps CF_ACCOUNT_ID/CF_API_TOKEN server-side, the static frontend just
+   POSTs conversation history here. Stage 1 (per project scoping): max_tokens
+   cap + message trimming bound per-request cost (moot on a free model, kept
+   anyway so a future swap back to a paid model stays safe by default). IP
+   rate-limiting, a hard budget kill-switch, and a CAPTCHA gate on first
+   message are staged for later, not built yet. */
 
 export const config = { runtime: 'edge' };
 
-const MODEL = 'claude-haiku-4-5-20251001';
+const MODEL = '@cf/meta/llama-3.2-3b-instruct';
 const MAX_TOKENS = 400;
 const MAX_HISTORY = 8;
 const MAX_MESSAGE_CHARS = 2000;
@@ -93,42 +95,43 @@ export default async function handler(req) {
     return jsonResponse({ error: 'Last message must be from the user' }, 400);
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
+  const accountId = process.env.CF_ACCOUNT_ID;
+  const apiToken = process.env.CF_API_TOKEN;
+  if (!accountId || !apiToken) {
     return jsonResponse({ error: 'Chat is not configured yet' }, 500);
   }
 
+  const cfMessages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(messages);
+
   let upstream;
   try {
-    upstream = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: MAX_TOKENS,
-        system: SYSTEM_PROMPT,
-        messages: messages
-      })
-    });
+    upstream = await fetch(
+      'https://api.cloudflare.com/client/v4/accounts/' + accountId + '/ai/run/' + MODEL,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer ' + apiToken
+        },
+        body: JSON.stringify({ messages: cfMessages, max_tokens: MAX_TOKENS })
+      }
+    );
   } catch (e) {
     return jsonResponse({ error: 'Upstream request failed' }, 502);
   }
 
   if (!upstream.ok) {
+    console.error('Workers AI error', upstream.status, await upstream.text());
     return jsonResponse({ error: 'Upstream error' }, 502);
   }
 
   const data = await upstream.json();
-  const block = data && Array.isArray(data.content) ? data.content[0] : null;
-  const text = block && block.type === 'text' ? block.text : '';
+  const text = data && data.result && typeof data.result.response === 'string' ? data.result.response : '';
 
-  if (!text) {
+  if (!data || data.success === false || !text) {
+    console.error('Workers AI bad response', JSON.stringify(data));
     return jsonResponse({ error: 'Empty response' }, 502);
   }
 
-  return jsonResponse({ reply: text }, 200);
+  return jsonResponse({ reply: text.trim() }, 200);
 }
