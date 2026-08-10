@@ -61,6 +61,10 @@ Three.js `r128` is loaded from cdnjs CDN — used exclusively for the 3D theme t
 - Anchor targets (`#work`, `#about`, `#lab`, `#contact`) need a larger `scroll-margin-top` under the `820px` breakpoint (currently `180px` in `index.html`), not the desktop `80px`.
 - The landing page's scroll-spy JS reads `caliperNav.offsetHeight` at scroll time instead of a hardcoded `+80` — keep it that way if you touch that script.
 
+**Per-page inline styles beat shared.css media queries — every page must duplicate the mobile nav-hide rules.** Each page's inline `<style>` re-declares `.caliper-nav`/`.cal-scale`/`.jaw-slide`/`.jaw-fixed`/`.cal-links` unconditionally (desktop values) *after* `shared.css` in document order. Equal-specificity rules resolve by source order regardless of whether either side is inside a media query, so an unconditional inline rule silently beats `shared.css`'s `@media (max-width:820px)` override for the same property. Every project page duplicates the mobile override block (`.cal-scale, .jaw-slide, .jaw-fixed { display:none; }` etc.) inside its own `@media (max-width:820px)` — `index.html` was missing this block for a while and the jaw's vernier readout pill rendered on top of wrapped nav links on mobile. If you add a new page (or touch nav CSS on an existing one), copy the mobile override block verbatim from an existing project page's `<style>`; don't assume shared.css's version alone is enough.
+
+**`.ov-ticker-track`'s `width:max-content` can blow out the `.lower` grid.** The marquee track is intentionally sized to its full (duplicated) content and marked `white-space:nowrap` so the CSS scroll animation has something to translate. Its `overflow:hidden` parent (`.ov-ticker`) does *not* stop that intrinsic width from propagating into the shared CSS Grid `1fr` column that `.info-col` and `.work-main` both sit in — grid tracks default to `minmax(auto, 1fr)`, and `auto` there resolves to the largest min-content contribution of any item in the track, ticker included. Without a fix this forces the whole `.lower` grid 1500px+ wide even at mobile viewport widths, silently clipped by `body{overflow-x:hidden}` (no visible scrollbar, but text reflows at the wrong width — this caused the `CAL.COM/BEDANTA-M` link and `WORK` row dates to wrap/crowd oddly). Fixed with `min-width: 0` on `.info-col` and `.work-main` (the grid items) — keep it in place; don't remove it as "unnecessary" without re-testing at ≤820px.
+
 ## CSS architecture
 
 ### index.html
@@ -87,12 +91,16 @@ body                — base type, cursor:none on hover devices
 .lower              — 2-col grid (info-col + work-main)
 .info-col           — mission text + tools list
 .work-main          — right column: ov-card (Clear) + ov-card (Medlock) + index table, stacked;
-                      padding-left:var(--gap) on desktop (breathing room off the info-col divider), 0 on mobile
-  .ov-card          — project overview card (Clear Inc. / Medlock+); do NOT add `mono` class to this
-                      wrapper — see ".mono uppercase cascades" gotcha above
+                      framed box on desktop — padding:var(--gap) var(--gap) 0 + 1px solid var(--line) border,
+                      min-width:0 (grid-blowout guard, see gotcha below); padding/border both drop to 0/none
+                      on mobile
+  .ov-card          — project overview card (Clear Inc. / Medlock+); full 1px solid var(--line) border on all
+                      sides, margin-top gap between stacked cards; do NOT add `mono` class to this wrapper —
+                      see ".mono uppercase cascades" gotcha below
     .ov-topbar      — dark pill (company name) + role/date meta strip
     .ov-ticker      — scrolling marquee of tags (CSS keyframe translateX, seamless via duplicated content)
-    .ov-body        — Spectral headline + body paragraph + role/focus-area fields (normal case)
+    .ov-body        — Spectral headline + body paragraph + role/focus-area fields (normal case); headline/desc/
+                      fields run the card's full width — no max-width cap
     .ov-imgs        — two .ov-row flex rows, each with a .small (38%) + .large (flex:1) .ov-cell —
                       reproduces the source Figma's asymmetric 2x2 image grid
     .ov-cta         — "View Full Case Study →" link to the project page

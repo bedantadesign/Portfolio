@@ -88,7 +88,7 @@ Hero (full-height, bottom-anchored content)
   └─ Caption row: Grid unit (left) · Material (right)
 Lower section (2-col grid)
   ├─ Info col: Mission text + Tools list
-  └─ Work main (right column, padded off the divider)
+  └─ Work main (right column — framed box: padding all sides + 1px border on desktop, full-bleed on mobile)
        ├─ Overview card: Clear Inc. (ticker, headline, fields, asymmetric image grid, CTA)
        ├─ Overview card: Medlock+ (same structure, real screenshots)
        └─ Index table: remaining projects (10 rows)
@@ -139,6 +139,7 @@ For "work compilation" projects (Clear, Medlock) — a richer alternative to a p
 - Content is pulled from the linked project page's existing copy, never invented
 - Caps stay only on label-scale elements (pill, meta strip, ticker tags, field labels, image caption titles, CTA) — each has its own explicit `text-transform: uppercase`, independent of any wrapper class
 - Sits in `.work-main` inside `.lower`'s right column, above the trimmed `.index` table — not full-bleed, not inside the table's row list
+- Framed with a full `1px solid var(--line)` border on all sides (not just top/bottom); headline, description, and role/focus-area fields run the card's full width — no `max-width` cap; stacked cards get `margin-top` spacing so each reads as its own boxed unit
 
 ---
 
@@ -157,7 +158,7 @@ All use `--line-soft`. Grid unit `44px`.
 
 Single breakpoint at `820px`:
 - Nav wraps to multiple rows (no longer a fixed 66px bar — height becomes variable/content-driven)
-- Lower section stacks (1 col); `.work-main` loses its desktop `padding-left`
+- Lower section stacks (1 col); `.work-main` loses its desktop padding + border (goes full-bleed)
 - Index columns tighten (`44px · 1fr · 100px`); rows switch to `height:auto` + `min-height` so wrapped long titles don't overflow
 - Overview card rows/fields stack to 1 col
 - Anchor sections (`#work`/`#about`/`#lab`/`#contact`) get a larger `scroll-margin-top` (`180px`) to clear the now-taller wrapped nav; the scroll-spy JS reads the nav's actual `offsetHeight` rather than a hardcoded offset, for the same reason
