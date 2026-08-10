@@ -4,10 +4,11 @@ Design portfolio landing page built on a drafting/blueprint aesthetic. Grid pape
 
 ## Stack
 
-- Plain HTML + CSS + vanilla JS — zero dependencies, zero build step
+- Plain HTML + CSS + vanilla JS — zero client-side dependencies, zero build step
 - Shared infra in `shared.css` / `shared.js`; page-specific styles inline per page
 - **Spectral** (serif) — display only: wordmark
 - **JetBrains Mono** — all UI, metadata, labels, table
+- One server-side exception: `api/chat.js`, a Vercel Edge Function (zero npm deps) backing the chat widget — needs `GROQ_API_KEY` set in Vercel env vars to work; without it, the widget falls back to an email link
 
 ## Features
 
@@ -17,6 +18,12 @@ Design portfolio landing page built on a drafting/blueprint aesthetic. Grid pape
 - Responsive via `clamp()` spacing scale — single breakpoint at ≤820px
 - Blueprint grid background (fine grid + diagonal hatch)
 - Project index table with hover slide effect
+- Hero drag tool: draw a rectangle in the hero to place an image frame, auto-picks the
+  closest-aspect-ratio image from `assets/hero/`
+- Interaction Lab: 3D theme toggle mirrored as a widget, 4 tactile buttons (sound + haptic),
+  drag-to-rotate 3D wireframe
+- `Ask_Bedanta.AI` — floating chat widget backed by Groq, answers as a first-person avatar
+  using a bio/persona system prompt
 - Dynamic copyright year via JS
 
 ## Structure
@@ -28,14 +35,20 @@ portoflio1 copy/
 ├── project-clear.html       # Clear — Work Compilation (product design)
 ├── project-cadance.html     # Cadance Run Club — branding
 ├── project-medlock.html     # Medlock+ — healthcare product design
-├── project-01.html          # Hyper-Industrial Identity
+├── project-01.html          # Hyper-Industrial Identity (unlinked)
+├── api/
+│   └── chat.js              # Vercel Edge Function — Groq-backed chat proxy, zero deps
 ├── assets/
-│   ├── debunked/            # project screenshots (3.png–29.png)
+│   ├── debunked/            # project screenshots
 │   ├── cadance/             # brand images
-│   └── medlock/             # UI screenshots
-├── shared.css               # shared tokens, nav, crosshair, utilities, print
-├── shared.js                # shared theme, crosshair, jaw, 3D toggle runtime
+│   ├── medlock/             # UI screenshots
+│   ├── clear/               # UI screenshots
+│   ├── hero/                # 24 images for the hero's drag-to-frame tool
+│   └── _originals/          # gitignored — pre-WebP source PNGs
+├── shared.css               # shared tokens, nav, crosshair, jaw, chat widget, utilities, print
+├── shared.js                # shared theme, crosshair, jaw, 3D toggle (+ mirror), chat widget runtime
 ├── design.md                # token reference, typography scale, layout spec
+├── CLAUDE.md                 # architecture reference for AI-assisted edits
 └── src/                     # unrelated React/TS prototype (CameraControlCard)
 ```
 
@@ -46,7 +59,7 @@ python3 -m http.server 8099
 # open http://localhost:8099
 ```
 
-Or open `index.html` directly — no server needed.
+Or open `index.html` directly — no server needed. The chat widget needs `api/chat.js` deployed on Vercel with `GROQ_API_KEY` set (Project Settings → Environments → the environment's row → Environment Variables) — it won't work from a plain static server or `file://`, it'll just show its email fallback.
 
 ## Fonts
 
@@ -60,7 +73,7 @@ Loaded via Google Fonts:
 |---|---|---|
 | Home | `#` (top) | Done |
 | Work | `#work` | Section placeholder; 5 project pages live |
-| Interaction Lab | `#lab` | Placeholder |
+| Interaction Lab | `#lab` | 3 live widgets — mirrored 3D toggle, tactile buttons, drag-rotate wireframe |
 | Contact Me | `#contact` | Placeholder |
 
 ## Design tokens

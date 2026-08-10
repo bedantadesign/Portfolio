@@ -86,13 +86,19 @@ Ruler (mm ticks, scrollable)
 Hero (full-height, bottom-anchored content)
   └─ Wordmark (bottom-left) + Vol label (bottom-right)
   └─ Caption row: Grid unit (left) · Material (right)
+  └─ Live drafting layer: auto-dimensions the wordmark on load, then hands the visitor an
+     image-frame drag tool (hover devices) — see "Hero image-frame tool" below
 Lower section (2-col grid)
   ├─ Info col: Mission text + Tools list
-  └─ Work main (right column — framed box: padding all sides + 1px border on desktop, full-bleed on mobile)
+  └─ Work main (right column — framed box: padding all sides + 2px border on desktop, full-bleed on mobile)
        ├─ Overview card: Clear Inc. (ticker, headline, fields, asymmetric image grid, CTA)
        ├─ Overview card: Medlock+ (same structure, real screenshots)
        └─ Index table: remaining projects (10 rows)
+About / Interaction Lab / Contact sections
+  └─ Interaction Lab: 3 live widgets — mirrored 3D toggle, tactile buttons, drag-rotate wireframe
+     (see "Interaction Lab widgets" below)
 Footer
+Chat widget (fixed, all pages) — see "Chat widget" below
 ```
 
 ### Hero
@@ -139,7 +145,23 @@ For "work compilation" projects (Clear, Medlock) — a richer alternative to a p
 - Content is pulled from the linked project page's existing copy, never invented
 - Caps stay only on label-scale elements (pill, meta strip, ticker tags, field labels, image caption titles, CTA) — each has its own explicit `text-transform: uppercase`, independent of any wrapper class
 - Sits in `.work-main` inside `.lower`'s right column, above the trimmed `.index` table — not full-bleed, not inside the table's row list
-- Framed with a full `1px solid var(--line)` border on all sides (not just top/bottom); headline, description, and role/focus-area fields run the card's full width — no `max-width` cap; stacked cards get `margin-top` spacing so each reads as its own boxed unit
+- Framed with a full `2px solid var(--line)` border on all sides (not just top/bottom), filled with `background: var(--line-soft)`; headline, description, and role/focus-area fields run the card's full width — no `max-width` cap; stacked cards get `margin-top` spacing so each reads as its own boxed unit
+- CTA (`.ov-cta`) reveals a sliding underline on hover (`::after` scaleX), same convention as the nav-link underline
+
+### Hero image-frame tool
+Hover-devices-only drag tool layered over the hero (SVG `.dim-layer`, same element that draws the auto-dimension lines around the wordmark on load). Drag anywhere in the hero to draw a rectangle, snapped to the 8px grid on both axes:
+- Renders corner registration ticks + a live `W × H MM` readout at the bottom-right corner
+- Picks the closest-aspect-ratio image from a 24-image pool (`assets/hero/*.webp`) by log-scale ratio distance — not round-robin — so the fill rarely needs heavy cropping
+- Falls back to a dashed `var(--line-soft)`-filled placeholder with an `IMG_NN` ordinal tag if the image pool is empty
+- Keeps the last 10 frames, oldest fades out (`.user-dim.out`) as new ones are drawn
+
+### Interaction Lab widgets (3-cell `.lab-grid`)
+- **LAB_01** — the nav's 3D theme toggle, mirrored onto a second canvas at full cell width (`aspect-ratio: 2.5/1` to match the pill's proportions). One real `WebGLRenderer`; the mirror is a 2D-context `drawImage` copy each frame, sharing the same drag/click state — see CLAUDE.md's WebGL-context gotcha for why.
+- **LAB_02** — 4 buttons with a hard offset-shadow "block" look (`4px 4px 0 var(--ink)`) that flattens + shifts on press (margin-swap, not `transform`, so siblings don't jump), plus a synthesized Web Audio click and `navigator.vibrate` haptic. Feel demo only, not wired to a real action.
+- **LAB_03** — drag-to-rotate wireframe icosahedron (Three.js), ink-colored and theme-reactive, idle auto-drift + inertia decay when untouched.
+
+### Chat widget (`Ask_Bedanta.AI`)
+Fixed bottom-right on all pages — `✦` FAB opens a square panel (no rounded corners, matches the rest of the site) with a dark `.chat-head` pill styled like `.ov-pill`/`.jaw-window`. Messages render as label+text rows (`YOU` / `BEDANTA`), not chat bubbles — keeps the technical/terminal feel instead of a soft messaging-app look. Backed by `api/chat.js` (Groq); see CLAUDE.md for the full backend writeup.
 
 ---
 
@@ -163,3 +185,4 @@ Single breakpoint at `820px`:
 - Overview card rows/fields stack to 1 col
 - Anchor sections (`#work`/`#about`/`#lab`/`#contact`) get a larger `scroll-margin-top` (`180px`) to clear the now-taller wrapped nav; the scroll-spy JS reads the nav's actual `offsetHeight` rather than a hardcoded offset, for the same reason
 - Crosshair hidden
+- Chat widget: FAB/panel inset tightens to `12px`; panel width becomes `calc(100vw - 24px)`, height caps at `min(70vh, 500px)`. Hidden entirely in print.
