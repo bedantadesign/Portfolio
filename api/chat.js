@@ -1,15 +1,15 @@
 /* Ask_Bedanta.AI — Vercel Edge Function.
-   Zero-dependency proxy to Cloudflare Workers AI (free tier, Llama 3.2 3B):
-   keeps CF_ACCOUNT_ID/CF_API_TOKEN server-side, the static frontend just
+   Zero-dependency proxy to Groq's OpenAI-compatible API (free tier,
+   Llama 3.1 8B): keeps GROQ_API_KEY server-side, the static frontend just
    POSTs conversation history here. Stage 1 (per project scoping): max_tokens
    cap + message trimming bound per-request cost (moot on a free model, kept
-   anyway so a future swap back to a paid model stays safe by default). IP
+   anyway so a future swap to a paid model stays safe by default). IP
    rate-limiting, a hard budget kill-switch, and a CAPTCHA gate on first
    message are staged for later, not built yet. */
 
 export const config = { runtime: 'edge' };
 
-const MODEL = '@cf/meta/llama-3.2-3b-instruct';
+const MODEL = 'llama-3.1-8b-instant';
 const MAX_TOKENS = 400;
 const MAX_HISTORY = 8;
 const MAX_MESSAGE_CHARS = 2000;
@@ -95,41 +95,38 @@ export default async function handler(req) {
     return jsonResponse({ error: 'Last message must be from the user' }, 400);
   }
 
-  const accountId = process.env.CF_ACCOUNT_ID;
-  const apiToken = process.env.CF_API_TOKEN;
-  if (!accountId || !apiToken) {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
     return jsonResponse({ error: 'Chat is not configured yet' }, 500);
   }
 
-  const cfMessages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(messages);
+  const groqMessages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(messages);
 
   let upstream;
   try {
-    upstream = await fetch(
-      'https://api.cloudflare.com/client/v4/accounts/' + accountId + '/ai/run/' + MODEL,
-      {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: 'Bearer ' + apiToken
-        },
-        body: JSON.stringify({ messages: cfMessages, max_tokens: MAX_TOKENS })
-      }
-    );
+    upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({ model: MODEL, messages: groqMessages, max_tokens: MAX_TOKENS })
+    });
   } catch (e) {
     return jsonResponse({ error: 'Upstream request failed' }, 502);
   }
 
   if (!upstream.ok) {
-    console.error('Workers AI error', upstream.status, await upstream.text());
+    console.error('Groq error', upstream.status, await upstream.text());
     return jsonResponse({ error: 'Upstream error' }, 502);
   }
 
   const data = await upstream.json();
-  const text = data && data.result && typeof data.result.response === 'string' ? data.result.response : '';
+  const choice = data && Array.isArray(data.choices) ? data.choices[0] : null;
+  const text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content : '';
 
-  if (!data || data.success === false || !text) {
-    console.error('Workers AI bad response', JSON.stringify(data));
+  if (!text) {
+    console.error('Groq bad response', JSON.stringify(data));
     return jsonResponse({ error: 'Empty response' }, 502);
   }
 
