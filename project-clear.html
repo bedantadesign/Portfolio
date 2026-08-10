@@ -123,9 +123,19 @@
 .foot { display:flex; justify-content:space-between; padding:18px var(--pad-x); border-top:2px solid var(--line); font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em; }
 /* ── Responsive ── */
 @media (max-width:820px) {
-  .caliper-nav { overflow:hidden; height:auto; padding:var(--pad-y) var(--pad-x); border-top:2px solid var(--line); border-bottom:2px solid var(--line); }
+  .caliper-nav { overflow:visible; height:auto; padding:var(--pad-y) var(--pad-x); border-top:2px solid var(--line); border-bottom:2px solid var(--line); }
   .cal-scale, .jaw-slide, .jaw-fixed { display:none; }
-  .cal-links { justify-content:flex-start; flex-wrap:wrap; gap:10px 20px; padding:0; }
+  .nav-burger { display:flex; align-self:flex-end; }
+  .cal-links {
+    position:absolute; top:100%; left:0; right:0; z-index:9;
+    flex-direction:column; align-items:flex-start; flex-wrap:nowrap; gap:0;
+    max-height:0; padding:0 var(--pad-x); overflow:hidden;
+    background:var(--paper); border-bottom:2px solid var(--ink);
+    transition:max-height .3s ease, padding .3s ease, background .35s ease, border-color .35s ease;
+  }
+  .caliper-nav.nav-open .cal-links { max-height:420px; padding:var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
+  .cal-links a { width:100%; padding:10px 0; }
+  #themeToggle { margin:10px 0 6px; }
   .proj-meta-bar { grid-template-columns:1fr 1fr; }
   .meta-cell:nth-child(2) { border-right:none; }
   .meta-cell:nth-child(3) { border-right:2px solid var(--line); }
@@ -153,7 +163,12 @@
 
   <header class="caliper-nav" id="caliperNav">
     <div class="cal-scale"></div>
-    <nav class="cal-links">
+    <button type="button" class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="calLinks">
+      <span class="nb-bar"></span>
+      <span class="nb-bar"></span>
+      <span class="nb-bar"></span>
+    </button>
+    <nav class="cal-links" id="calLinks">
       <a href="index.html" data-section="home">Home</a>
       <a href="index.html#work" class="active" aria-current="page" data-section="work">Work</a>
       <a href="index.html#about" data-section="about">About</a>
@@ -660,7 +675,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <div class="chat-widget" id="chatWidget">
   <button type="button" class="chat-fab" id="chatFab" aria-label="Chat with Bedanta's AI avatar" aria-expanded="false">
-    <span class="cf-open">✚</span>
+    <span class="cf-open">✦</span>
     <span class="cf-close">✕</span>
   </button>
   <div class="chat-panel" id="chatPanel" hidden>

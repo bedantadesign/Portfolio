@@ -71,6 +71,13 @@ body {
 .cal-links a.active::after, .cal-links a:hover::after { transform: scaleX(1); }
 #themeToggle { width: 100px; height: 40px; display: block; cursor: pointer; }
 
+/* ── Mobile nav burger (hidden ≥820px, see media query below) ── */
+.nav-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 32px; height: 28px; background: none; border: none; padding: 0; cursor: pointer; }
+.nb-bar { display: block; width: 100%; height: 2px; background: var(--ink); transition: transform 0.28s ease, opacity 0.2s ease, background 0.35s ease; }
+.caliper-nav.nav-open .nb-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.caliper-nav.nav-open .nb-bar:nth-child(2) { opacity: 0; }
+.caliper-nav.nav-open .nb-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
 .jaw-slide { position: absolute; top: calc(100% - 5px); left: 0; transform: translateX(var(--jaw-x, 0px)) translateX(-50%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 5; }
 .jaw-window { display: flex; align-items: baseline; gap: 3px; background: var(--paper); border: 2px solid var(--ink); padding: 2px 6px 2px 5px; white-space: nowrap; transition: background 0.35s ease, border-color 0.35s ease; }
 .jaw-mm { font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 700; color: var(--ink); letter-spacing: 0.04em; transition: color 0.35s ease; }
@@ -153,9 +160,19 @@ body {
 
 /* ── Shared responsive ── */
 @media (max-width: 820px) {
-  .caliper-nav { overflow: hidden; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+  .caliper-nav { overflow: visible; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
   .cal-scale, .jaw-slide, .jaw-fixed { display: none; }
-  .cal-links { justify-content: flex-start; flex-wrap: wrap; gap: 10px 20px; padding: 0; }
+  .nav-burger { display: flex; align-self: flex-end; }
+  .cal-links {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 9;
+    flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0;
+    max-height: 0; padding: 0 var(--pad-x); overflow: hidden;
+    background: var(--paper); border-bottom: 2px solid var(--ink);
+    transition: max-height 0.3s ease, padding 0.3s ease, background 0.35s ease, border-color 0.35s ease;
+  }
+  .caliper-nav.nav-open .cal-links { max-height: 420px; padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
+  .cal-links a { width: 100%; padding: 10px 0; }
+  #themeToggle { margin: 10px 0 6px; }
   .crosshair { display: none; }
   .chat-widget { right: 12px; bottom: 12px; }
   .chat-panel { width: calc(100vw - 24px); height: min(70vh, 500px); right: 0; }

@@ -99,6 +99,28 @@
     window.addEventListener('resize', initJaw);
   }
 
+  /* ── Mobile nav burger (≤820px) ── */
+  var navBurger = document.getElementById('navBurger');
+  if (caliperNav && navBurger) {
+    function closeBurger() {
+      caliperNav.classList.remove('nav-open');
+      navBurger.setAttribute('aria-expanded', 'false');
+    }
+    navBurger.addEventListener('click', function () {
+      var open = caliperNav.classList.toggle('nav-open');
+      navBurger.setAttribute('aria-expanded', String(open));
+    });
+    Array.prototype.slice.call(document.querySelectorAll('.cal-links a')).forEach(function (a) {
+      a.addEventListener('click', closeBurger);
+    });
+    document.addEventListener('click', function (e) {
+      if (caliperNav.classList.contains('nav-open') && !caliperNav.contains(e.target)) closeBurger();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && caliperNav.classList.contains('nav-open')) closeBurger();
+    });
+  }
+
   window.draftsman = {
     applyTheme: applyTheme,
     setJawTo: setJawTo,
