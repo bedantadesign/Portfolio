@@ -430,9 +430,18 @@
     els.forEach(function (el) { el.setAttribute('aria-checked', String(on)); });
   }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
+  /* Render at the largest consumer's size (nav pill is tiny, a mirror
+     can be much bigger) — otherwise the mirror's drawImage() upscales a
+     small source bitmap and comes out badly blurred. Internal drawing
+     buffer grows to fit; each canvas's own CSS width/height (untouched,
+     updateStyle:false) still controls how big it actually displays. */
   function resizeToggle() {
     var w = canvas.offsetWidth, h = canvas.offsetHeight;
-    renderer.setSize(w, h, false);
+    mirrors.forEach(function (m) {
+      w = Math.max(w, m.el.clientWidth);
+      h = Math.max(h, m.el.clientHeight);
+    });
+    renderer.setSize(w, h, false); // renderer.setPixelRatio() (set above) already scales this internally
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
@@ -455,6 +464,7 @@
         mirrorCanvas.width = w;
         mirrorCanvas.height = h;
       }
+      resizeToggle();
     }
     syncSize();
     new ResizeObserver(syncSize).observe(mirrorCanvas);
