@@ -103,9 +103,9 @@ body {
 /* ── Chat widget (Ask_Bedanta.AI) ── */
 .chat-widget { position: fixed; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); z-index: 40; }
 .chat-fab {
-  width: 68px; height: 68px; display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
   background: var(--ink); color: var(--invert); border: 2px solid var(--ink);
-  font-family: "JetBrains Mono", monospace; font-size: 36px; cursor: pointer;
+  font-family: "JetBrains Mono", monospace; font-size: 34px; cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.35s ease, transform 0.18s ease;
 }
 .chat-fab:hover { background: var(--paper); color: var(--ink); transform: scale(1.06); }
