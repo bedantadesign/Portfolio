@@ -30,8 +30,8 @@
     height: 66px;
     overflow: visible;
     background: var(--paper);
-    border-top: 2px solid var(--ink);
-    border-bottom: 2px solid var(--ink);
+    border-top: 4px solid var(--ink);
+    border-bottom: 4px solid var(--ink);
     display: flex;
     flex-direction: column;
     transition: background 0.35s ease, border-color 0.35s ease;
@@ -41,7 +41,7 @@
     height: 14px;
     flex-shrink: 0;
     position: relative;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px solid var(--line);
     overflow: hidden;
   }
 /* minor ticks every 10px (5px tall), major every 50px (10px tall), both anchored bottom */
@@ -87,7 +87,7 @@
     align-items: baseline;
     gap: 3px;
     background: var(--paper);
-    border: 1px solid var(--ink);
+    border: 2px solid var(--ink);
     padding: 2px 6px 2px 5px;
     white-space: nowrap;
     transition: background 0.35s ease, border-color 0.35s ease;
@@ -96,9 +96,9 @@
   .jaw-tooth {
     width: 14px;
     height: 24px;
-    border-left: 1.5px solid var(--ink);
-    border-right: 1.5px solid var(--ink);
-    border-bottom: 1.5px solid var(--ink);
+    border-left: 3px solid var(--ink);
+    border-right: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
     background: var(--paper);
     transform: scaleY(0);
     transform-origin: top;
@@ -149,6 +149,8 @@
     text-transform: uppercase;
   }
 .dim-layer .dl-mut { fill: var(--ink-soft); font-size: 9px; }
+.dim-layer .dl-frame { fill: var(--line-soft); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.dim-layer .dl-frame-img { fill: none; stroke-dasharray: none; }
 .dim-layer .dl-box { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
 .dim-layer .anim { transition: stroke-dashoffset 0.55s ease; }
 .dim-layer .fade { opacity: 0; transition: opacity 0.3s ease; }
@@ -216,12 +218,12 @@
   .lower {
     display: grid;
     grid-template-columns: minmax(280px, 360px) 1fr;
-    border-top: 1px solid var(--line);
+    border-top: 2px solid var(--line);
   }
-.work-main { padding: var(--gap) var(--gap) 0; border: 1px solid var(--line); min-width: 0; }
+.work-main { padding: var(--gap) var(--gap) 0; border: 2px solid var(--line); min-width: 0; }
 .info-col {
     padding: clamp(24px, 3vw, 40px) var(--pad-x);
-    border-right: 1px solid var(--line);
+    border-right: 2px solid var(--line);
     font-size: clamp(14px, 1.5vw, 16px);
     line-height: 1.8;
     min-width: 0;
@@ -234,7 +236,7 @@
 .info-col h4 {
     font-size: 10px;
     color: var(--ink-soft);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px solid var(--line);
     padding-bottom: 10px;
     margin-bottom: 16px;
     letter-spacing: 0.12em;
@@ -245,13 +247,13 @@
 .work-row { display: flex; justify-content: space-between; gap: var(--gap); }
 .work-row span:last-child { color: var(--ink-soft); white-space: nowrap; }
 /* ─────────── Index ─────────── */
-  .index { position: relative; }
+  .index { position: relative; margin-top: clamp(48px, 6vw, 88px); }
 .index a.row { text-decoration: none; color: inherit; }
 .index .row {
     display: grid;
     grid-template-columns: 80px 1fr 240px;
     align-items: center;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px solid var(--line);
     padding: 0 var(--pad-x);
     height: clamp(56px, 6.2vw, 68px);
     cursor: pointer;
@@ -296,24 +298,25 @@
     pointer-events: none;
   }
 /* ─────────── Project overview cards (Clear / Medlock) ─────────── */
-  .ov-card { border: 1px solid var(--line); }
+  .ov-card { border: 2px solid var(--line); background: var(--line-soft); }
   .ov-card + .ov-card { margin-top: clamp(20px, 2.5vw, 32px); }
-  .ov-topbar { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+  .ov-topbar { display: flex; align-items: stretch; border-bottom: 2px solid var(--line); }
   .ov-pill { background: var(--ink); color: var(--invert); padding: clamp(14px, 1.6vw, 20px) clamp(18px, 2vw, 24px); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; transition: background 0.35s ease, color 0.35s ease; }
   .ov-meta { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--gap); padding: 0 clamp(18px, 2vw, 24px); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-  .ov-ticker { overflow: hidden; background: var(--line-soft); border-bottom: 1px solid var(--line); padding: 10px 0; }
-  .ov-ticker-track { display: flex; gap: 10px; white-space: nowrap; width: max-content; animation: ov-scroll 26s linear infinite; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+  .ov-ticker { overflow: hidden; background: var(--line-soft); border-bottom: 2px solid var(--line); padding: 10px 0; }
+  .ov-ticker-track { display: flex; white-space: nowrap; width: max-content; animation: ov-scroll 26s linear infinite; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+  .ov-ticker-track > * { margin-right: 10px; }
   .ov-ticker-track .dot { opacity: 0.5; }
   @keyframes ov-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .ov-body { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 1px solid var(--line); }
+  .ov-body { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 2px solid var(--line); }
   .ov-headline { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); margin-bottom: clamp(16px, 2vw, 24px); }
   .ov-desc { font-size: clamp(14px, 1.5vw, 16px); line-height: 1.75; color: var(--ink-soft); margin-bottom: clamp(20px, 2.5vw, 32px); }
   .ov-fields { display: grid; grid-template-columns: 1fr 2fr; gap: var(--gap); }
   .ov-flabel { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
   .ov-fval { font-size: 12px; letter-spacing: 0.04em; color: var(--ink-soft); line-height: 1.6; }
-  .ov-imgs { padding: 0 var(--pad-x); margin: clamp(24px, 3vw, 40px) 0; border-top: 1px solid var(--line); }
-  .ov-row { display: flex; border-bottom: 1px solid var(--line); }
-  .ov-cell { position: relative; background: var(--paper); transition: background 0.35s ease; border-right: 1px solid var(--line); padding: clamp(16px, 2vw, 24px); }
+  .ov-imgs { padding: 0 var(--pad-x); margin: clamp(24px, 3vw, 40px) 0; border-top: 2px solid var(--line); }
+  .ov-row { display: flex; border-bottom: 2px solid var(--line); }
+  .ov-cell { position: relative; background: var(--paper); transition: background 0.35s ease; border-right: 2px solid var(--line); padding: clamp(16px, 2vw, 24px); }
   .ov-cell:last-child { border-right: none; }
   .ov-cell.small { flex: 0 0 38%; }
   .ov-cell.large { flex: 1; }
@@ -322,15 +325,17 @@
   .ov-cap { margin-top: clamp(14px, 1.6vw, 20px); }
   .ov-cap-title { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
   .ov-cap-desc { display: block; font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
-  .ov-cta { display: inline-flex; align-items: center; gap: 8px; margin: 0 var(--pad-x) clamp(28px, 3.5vw, 40px); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: gap 0.18s ease; }
-  .ov-cta:hover { gap: 14px; }
+  .ov-cta { position: relative; display: inline-flex; align-items: center; gap: 8px; margin: 0 var(--pad-x) clamp(28px, 3.5vw, 40px); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: gap 0.18s ease, opacity 0.18s ease; }
+  .ov-cta::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.22s ease; }
+  .ov-cta:hover { gap: 14px; opacity: 0.7; }
+  .ov-cta:hover::after { transform: scaleX(1); }
   @media (prefers-reduced-motion: reduce) { .ov-ticker-track { animation: none; } }
 /* ─────────── Footer ─────────── */
   .foot {
     display: flex;
     justify-content: space-between;
     padding: 18px var(--pad-x);
-    border-top: 1px solid var(--line);
+    border-top: 2px solid var(--line);
     font-size: 10px;
     color: var(--ink-soft);
   }
@@ -338,31 +343,58 @@
 
   /* ─────────── About ─────────── */
 #about { scroll-margin-top: 80px; }
-.about-sec { border-top: 2px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x); }
+.about-sec { border-top: 4px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x); }
 .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--gap); }
 .about-statement { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(24px, 3.4vw, 44px); line-height: 1.15; letter-spacing: -0.01em; margin-bottom: clamp(20px, 2.5vw, 32px); }
 .about-body { font-size: clamp(14px, 1.5vw, 16px); line-height: 1.8; max-width: 560px; }
 .about-body p + p { margin-top: 1em; }
-.spec-table { border-top: 1px solid var(--line); }
-.spec-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 1px solid var(--line); }
+.spec-table { border-top: 2px solid var(--line); }
+.spec-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 2px solid var(--line); }
 .spec-key { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); padding-top: 3px; }
 .spec-val { font-size: clamp(12px, 1.3vw, 14px); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.7; }
 
 /* ─────────── Lab strip ─────────── */
   #work, #lab, #contact { scroll-margin-top: 80px; }
-.lab-strip { border-top: 2px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x); }
+.lab-strip { border-top: 4px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x); }
 .plate-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: clamp(16px, 2vw, 24px); display: flex; align-items: center; gap: 14px; }
 .plate-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
 .lab-cell { background: var(--paper); padding: clamp(20px, 2.5vw, 32px); min-height: clamp(120px, 14vw, 180px); display: flex; flex-direction: column; justify-content: space-between; transition: background 0.35s ease; }
 .lab-cell .lc-id { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-soft); }
 .lab-cell .lc-name { font-size: clamp(13px, 1.4vw, 15px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.lab-cell .lc-status { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); border: 1px dashed var(--line); padding: 4px 10px; align-self: flex-start; }
+.lab-cell .lc-status { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); border: 2px dashed var(--line); padding: 4px 10px; align-self: flex-start; }
+.lab-cell-3d { padding-top: clamp(14px, 1.8vw, 22px); padding-bottom: clamp(14px, 1.8vw, 22px); }
+.lab-canvas { flex: 1; min-height: 0; width: 100%; cursor: grab; touch-action: none; }
+.lab-canvas:active { cursor: grabbing; }
+.lab-toggle-canvas { width: 100%; aspect-ratio: 2.5 / 1; cursor: pointer; }
+.fb-row { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: clamp(6px, 1vw, 10px); margin: clamp(10px, 1.4vw, 16px) 0; }
+.fb-btn {
+  flex: 1;
+  margin: 0 4px 4px 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease, box-shadow 0.08s ease, margin 0.08s ease;
+}
+.fb-btn:hover { background: var(--line-soft); }
+.fb-btn:active, .fb-btn.is-pressed {
+  background: var(--ink);
+  color: var(--invert);
+  margin: 4px 0 0 4px;
+  transform: scale(0.98);
+  box-shadow: 0 0 0 var(--ink);
+}
 /* ─────────── Contact ─────────── */
-  .contact-sec { border-top: 2px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x) clamp(48px, 7vw, 96px); }
+  .contact-sec { border-top: 4px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x) clamp(48px, 7vw, 96px); }
 .contact-headline { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(36px, 6vw, 88px); line-height: 1.02; letter-spacing: -0.02em; max-width: 14em; margin-bottom: clamp(32px, 4vw, 56px); }
-.contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.contact-cell { padding: clamp(20px, 2.6vw, 36px) clamp(16px, 2vw, 28px); border-right: 1px solid var(--line); text-decoration: none; color: var(--ink); display: block; transition: background 0.18s ease, color 0.18s ease; }
+.contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+.contact-cell { padding: clamp(20px, 2.6vw, 36px) clamp(16px, 2vw, 28px); border-right: 2px solid var(--line); text-decoration: none; color: var(--ink); display: block; transition: background 0.18s ease, color 0.18s ease; }
 .contact-cell:last-child { border-right: none; }
 .contact-cell:hover { background: var(--ink); color: var(--invert); }
 .contact-cell .cc-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; transition: color 0.18s ease; }
@@ -371,12 +403,12 @@
 .contact-cell .cc-hint { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-top: 12px; transition: color 0.18s ease; }
 .contact-cell:hover .cc-hint { color: var(--invert-soft); }
 @media (max-width: 820px) {
-  .caliper-nav { overflow: hidden; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .caliper-nav { overflow: hidden; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
   .cal-scale, .jaw-slide, .jaw-fixed { display: none; }
   .cal-links { justify-content: flex-start; flex-wrap: wrap; gap: 10px 20px; padding: 0; }
   .lower { grid-template-columns: 1fr; }
   .work-main { padding: 0; border: none; }
-  .info-col { border-right: none; border-bottom: 1px solid var(--line); }
+  .info-col { border-right: none; border-bottom: 2px solid var(--line); }
   .index .row { grid-template-columns: 44px 1fr 100px; height: auto; min-height: clamp(56px, 6.2vw, 68px); padding-top: 10px; padding-bottom: 10px; }
   .index .row .name { line-height: 1.3; }
   .index a.row:hover { padding-left: calc(var(--pad-x) + 6px); }
@@ -384,14 +416,14 @@
   .about-grid { grid-template-columns: 1fr; }
   .lab-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
-  .contact-cell { border-right: none; border-bottom: 1px solid var(--line); }
+  .contact-cell { border-right: none; border-bottom: 2px solid var(--line); }
   .contact-cell:last-child { border-bottom: none; }
   .ov-topbar { flex-direction: column; align-items: flex-start; }
   .ov-meta { flex-direction: column; align-items: flex-start; gap: 6px; padding: clamp(10px, 1.6vw, 14px) clamp(18px, 2vw, 24px); }
   .ov-fields { grid-template-columns: 1fr; }
   .ov-row { flex-direction: column; }
   .ov-cell.small, .ov-cell.large { flex: 1 1 auto; }
-  .ov-cell { border-right: none; border-bottom: 1px solid var(--line); }
+  .ov-cell { border-right: none; border-bottom: 2px solid var(--line); }
   .ov-cell:last-child { border-bottom: none; }
   /* Mobile nav wraps to multiple rows (taller than the desktop 66px bar) —
      widen the anchor offset so #work/#about/#lab/#contact don't land under it. */
@@ -438,7 +470,7 @@
   <section class="hero" id="main">
     <!-- Live drafting layer — auto-dimensions + visitor measurements drawn here by JS -->
     <svg class="dim-layer" id="dimLayer" aria-hidden="true"></svg>
-    <div class="hero-tool mono" id="heroTool">✚ Tool: Dimension — Drag anywhere to measure</div>
+    <div class="hero-tool mono" id="heroTool">✚ Tool: Frame — Drag anywhere to place an image slot</div>
     <div class="hero-main">
       <h1 class="wordmark">Bedanta.m</h1>
       <span class="vol">Portfolio_vol.01</span>
@@ -646,18 +678,23 @@
     <div class="lab-grid mono">
       <div class="lab-cell">
         <span class="lc-id">LAB_01</span>
-        <span class="lc-name">3D Theme Toggle</span>
-        <span class="lc-status">Live — top right</span>
+        <canvas id="labToggle" class="lab-toggle-canvas" aria-label="Toggle theme"></canvas>
+        <span class="lc-status">Live — drag or click</span>
       </div>
       <div class="lab-cell">
         <span class="lc-id">LAB_02</span>
-        <span class="lc-name">Caliper Navigation</span>
-        <span class="lc-status">Live — hover the nav</span>
+        <div class="fb-row" role="group" aria-label="Satisfying button demo — press, listen, feel">
+          <button type="button" class="fb-btn">01</button>
+          <button type="button" class="fb-btn">02</button>
+          <button type="button" class="fb-btn">03</button>
+          <button type="button" class="fb-btn">04</button>
+        </div>
+        <span class="lc-status">Live — press me</span>
       </div>
-      <div class="lab-cell">
+      <div class="lab-cell lab-cell-3d">
         <span class="lc-id">LAB_03</span>
-        <span class="lc-name">Next Experiment</span>
-        <span class="lc-status">In fabrication</span>
+        <canvas class="lab-canvas" id="labCanvas" role="img" aria-label="Interactive wireframe solid — drag to rotate"></canvas>
+        <span class="lc-status">Live — drag to rotate</span>
       </div>
     </div>
   </section>
@@ -727,8 +764,9 @@
 
   // Live drafting sheet — auto-dimensions the wordmark like a technical
   // drawing, then hands the visitor the tool: drag anywhere in the hero to
-  // draw a dimension line with a live mm readout. Snaps to the 8px grid,
-  // axis-locks near horizontal/vertical, keeps the last 5 measurements.
+  // place an image-frame rectangle with a live mm readout. Snaps to the
+  // 8px grid, keeps the last 10 frames. Frames render as an empty dashed
+  // placeholder until IMG_SLOTS below is populated with real image URLs.
   document.addEventListener('DOMContentLoaded', function () {
     var hero = document.querySelector('.hero');
     var svgL = document.getElementById('dimLayer');
@@ -749,6 +787,10 @@
     function fmtMm(px) {
       var s = (px * PX2MM).toFixed(1);
       return ('000' + s).slice(-Math.max(5, s.length)) + ' MM';
+    }
+    function fmtNum(px) {
+      var s = (px * PX2MM).toFixed(1);
+      return ('000' + s).slice(-Math.max(5, s.length));
     }
     // 45° architectural slash tick across the line at (x,y), line angle a
     function tick(x, y, a, parent, cls) {
@@ -772,6 +814,73 @@
       var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       var horiz = Math.abs(y2 - y1) < 1;
       label(horiz ? mx : mx + 8, horiz ? my - 14 : my - 14, fmtMm(Math.hypot(x2 - x1, y2 - y1)), parent);
+    }
+
+    // Image slots — each carries its native aspect ratio (w/h) so the
+    // frame tool can pick whichever slot's ratio is closest to the
+    // rectangle just drawn, instead of cycling in order.
+    var IMG_SLOTS = [
+      { src: 'assets/hero/hero-01.webp', ratio: 2000 / 441 },
+      { src: 'assets/hero/hero-02.webp', ratio: 2000 / 1254 },
+      { src: 'assets/hero/hero-03.webp', ratio: 972 / 224 },
+      { src: 'assets/hero/hero-04.webp', ratio: 948 / 594 },
+      { src: 'assets/hero/hero-05.webp', ratio: 1034 / 594 },
+      { src: 'assets/hero/hero-06.webp', ratio: 802 / 502 },
+      { src: 'assets/hero/hero-07.webp', ratio: 2000 / 1254 },
+      { src: 'assets/hero/hero-08.webp', ratio: 2000 / 689 },
+      { src: 'assets/hero/hero-09.webp', ratio: 1408 / 2000 },
+      { src: 'assets/hero/hero-10.webp', ratio: 2000 / 1333 },
+      { src: 'assets/hero/hero-11.webp', ratio: 956 / 1178 },
+      { src: 'assets/hero/hero-12.webp', ratio: 2000 / 1143 },
+      { src: 'assets/hero/hero-13.webp', ratio: 804 / 1748 },
+      { src: 'assets/hero/hero-14.webp', ratio: 1624 / 2000 },
+      { src: 'assets/hero/hero-15.webp', ratio: 2000 / 513 },
+      { src: 'assets/hero/hero-16.webp', ratio: 2000 / 1021 },
+      { src: 'assets/hero/hero-17.webp', ratio: 640 / 1354 },
+      { src: 'assets/hero/hero-18.webp', ratio: 2000 / 1521 },
+      { src: 'assets/hero/hero-19.webp', ratio: 1415 / 2000 },
+      { src: 'assets/hero/hero-20.webp', ratio: 1012 / 1012 },
+      { src: 'assets/hero/hero-21.webp', ratio: 1334 / 2000 },
+      { src: 'assets/hero/hero-22.webp', ratio: 1600 / 2000 },
+      { src: 'assets/hero/hero-23.webp', ratio: 1600 / 2000 },
+      { src: 'assets/hero/hero-24.webp', ratio: 1254 / 788 }
+    ];
+    // Closest-aspect-ratio match (log-scale so 2:1 and 1:2 are equally
+    // "far" from 1:1) — not round-robin.
+    function pickImage(w, h) {
+      if (!IMG_SLOTS.length) return null;
+      var target = Math.log(w / h);
+      var best = IMG_SLOTS[0], bestD = Infinity;
+      for (var i = 0; i < IMG_SLOTS.length; i++) {
+        var d = Math.abs(Math.log(IMG_SLOTS[i].ratio) - target);
+        if (d < bestD) { bestD = d; best = IMG_SLOTS[i]; }
+      }
+      return best.src;
+    }
+    var frameCount = 0;
+
+    // Image-frame figure: rect (image if available, else placeholder) +
+    // corner registration ticks + a WxH mm readout at the bottom-right.
+    function drawFrame(parent, x1, y1, x2, y2) {
+      var x = Math.min(x1, x2), y = Math.min(y1, y2);
+      var w = Math.max(1, Math.abs(x2 - x1)), h = Math.max(1, Math.abs(y2 - y1));
+      var src = pickImage(w, h);
+      var hasImg = !!src;
+      if (hasImg) {
+        el('image', { x: x, y: y, width: w, height: h, preserveAspectRatio: 'xMidYMid slice', href: src }, parent);
+      }
+      el('rect', { x: x, y: y, width: w, height: h, 'class': hasImg ? 'dl-frame dl-frame-img' : 'dl-frame' }, parent);
+      [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(function (p) {
+        el('line', { x1: p[0] - 5, y1: p[1], x2: p[0] + 5, y2: p[1] }, parent);
+        el('line', { x1: p[0], y1: p[1] - 5, x2: p[0], y2: p[1] + 5 }, parent);
+      });
+      if (!IMG_SLOTS.length && w > 70 && h > 34) {
+        label(x + w / 2, y + h / 2, 'IMG_' + ('0' + (frameCount + 1)).slice(-2), parent, 'dl-mut');
+      }
+      if (w > 40 && h > 20) {
+        var t = el('text', { x: x + w - 4, y: y + h + 16, 'text-anchor': 'end', 'class': 'dl-mut' }, parent);
+        t.textContent = fmtNum(w) + ' × ' + fmtNum(h) + ' MM';
+      }
     }
 
     /* ── Auto-dimensions around the wordmark ── */
@@ -845,7 +954,7 @@
       clearTimeout(rT); rT = setTimeout(function () { drawAuto(false); }, 150);
     });
 
-    /* ── Visitor dimension tool (hover devices only) ── */
+    /* ── Visitor image-frame tool (hover devices only) ── */
     if (!window.matchMedia('(hover: hover)').matches) return;
 
     var userDims = [];
@@ -866,25 +975,18 @@
     hero.addEventListener('pointermove', function (e) {
       if (!live) return;
       var x = snap(e.clientX - heroRect.left), y = snap(e.clientY - heroRect.top);
-      var ddx = x - start.x, ddy = y - start.y;
-      if (Math.abs(ddy) <= Math.max(8, Math.abs(ddx) * 0.08)) y = start.y;   // axis lock H
-      else if (Math.abs(ddx) <= Math.max(8, Math.abs(ddy) * 0.08)) x = start.x; // axis lock V
       while (live.firstChild) live.removeChild(live.firstChild);
-      // endpoint crosses
-      [[start.x, start.y], [x, y]].forEach(function (p) {
-        el('line', { x1: p[0] - 3, y1: p[1], x2: p[0] + 3, y2: p[1] }, live);
-        el('line', { x1: p[0], y1: p[1] - 3, x2: p[0], y2: p[1] + 3 }, live);
-      });
-      if (Math.hypot(x - start.x, y - start.y) > 8) drawDim(live, start.x, start.y, x, y);
+      drawFrame(live, start.x, start.y, x, y);
     });
 
     function finish(e) {
       if (!live) return;
       hero.classList.remove('measuring');
       var x = snap(e.clientX - heroRect.left), y = snap(e.clientY - heroRect.top);
-      if (Math.hypot(x - start.x, y - start.y) < 12) {
+      if (Math.abs(x - start.x) < 16 && Math.abs(y - start.y) < 16) {
         live.remove(); // treat as a stray click
       } else {
+        frameCount++;
         userDims.push(live);
         if (userDims.length > 10) {
           var old = userDims.shift();
@@ -902,6 +1004,156 @@
     });
   });
 </script>
+<script>
+  // Interaction Lab — LAB_02: 4 buttons demonstrating satisfying tactile
+  // feedback — press animation, a synthesized click (Web Audio, no asset
+  // files), and haptic vibrate where the device supports it.
+  document.addEventListener('DOMContentLoaded', function () {
+    var buttons = document.querySelectorAll('.fb-btn');
+    if (!buttons.length) return;
+    var ctx = null;
+    function getCtx() {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function click(freq) {
+      try {
+        var c = getCtx();
+        var t = c.currentTime;
+        var osc = c.createOscillator();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, t);
+        var gain = c.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.2, t + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+        osc.connect(gain).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.06);
+      } catch (e) {}
+    }
+    Array.prototype.forEach.call(buttons, function (btn, i) {
+      var freq = 260 + i * 70;
+      function press() {
+        btn.classList.add('is-pressed');
+        click(freq);
+        if (navigator.vibrate) navigator.vibrate(12);
+      }
+      function release() { btn.classList.remove('is-pressed'); }
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+  });
+
+  // Interaction Lab — LAB_01: second instance of the nav's 3D theme toggle,
+  // scaled to fit the lab cell. Stays in sync via shared.js's data-theme
+  // MutationObserver — no extra wiring needed here.
+  document.addEventListener('DOMContentLoaded', function () {
+    var labToggle = document.getElementById('labToggle');
+    if (labToggle && window.draftsman && window.draftsman.initThemeToggle) {
+      window.draftsman.initThemeToggle(labToggle);
+    }
+  });
+
+  // Interaction Lab — LAB_03: drag-to-rotate wireframe solid (Three.js).
+  // Idle auto-spin when untouched, inertia on release, theme-aware line color.
+  document.addEventListener('DOMContentLoaded', function () {
+    var canvas = document.getElementById('labCanvas');
+    if (!canvas || typeof THREE === 'undefined') return;
+
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
+    camera.position.set(0, 0, 4.2);
+
+    var solidGeo = new THREE.IcosahedronGeometry(1.35, 0);
+    var edges = new THREE.EdgesGeometry(solidGeo);
+    var lineMat = new THREE.LineBasicMaterial({ color: 0x1f2bc4, transparent: true, opacity: 0.85 });
+    var wireframe = new THREE.LineSegments(edges, lineMat);
+    scene.add(wireframe);
+
+    var vertMat = new THREE.PointsMaterial({ color: 0x1f2bc4, size: 0.05, sizeAttenuation: true });
+    var verts = new THREE.Points(solidGeo, vertMat);
+    scene.add(verts);
+
+    function syncLineColor() {
+      var v = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+      if (!v) return;
+      lineMat.color.setStyle(v);
+      vertMat.color.setStyle(v);
+    }
+    syncLineColor();
+    new MutationObserver(syncLineColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    function resize() {
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dragging = false, lastX = 0, lastY = 0, velX = 0, velY = 0;
+
+    canvas.addEventListener('pointerdown', function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      velY = dx * 0.008; velX = dy * 0.008;
+      wireframe.rotation.y += velY; wireframe.rotation.x += velX;
+      verts.rotation.copy(wireframe.rotation);
+    });
+    function endDrag() { dragging = false; }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!dragging) {
+        if (!reduce) {
+          velX *= 0.94; velY *= 0.94;
+          if (Math.abs(velX) < 0.0008) velX = 0;
+          if (Math.abs(velY) < 0.0008) velY = 0;
+          wireframe.rotation.x += velX;
+          wireframe.rotation.y += velY + 0.0022; // idle drift
+        }
+        verts.rotation.copy(wireframe.rotation);
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+  });
+</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<div class="chat-widget" id="chatWidget">
+  <button type="button" class="chat-fab" id="chatFab" aria-label="Chat with Bedanta's AI avatar" aria-expanded="false">
+    <span class="cf-open">✚</span>
+    <span class="cf-close">✕</span>
+  </button>
+  <div class="chat-panel" id="chatPanel" hidden>
+    <div class="chat-head">
+      <span>Ask_Bedanta.AI</span>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <form class="chat-form" id="chatForm">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about my work..." autocomplete="off" maxlength="500" />
+      <button class="chat-send" id="chatSend" type="submit" aria-label="Send">→</button>
+    </form>
+  </div>
+</div>
 </body>
 </html>

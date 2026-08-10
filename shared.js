@@ -106,8 +106,135 @@
     isNavHovered: function () { return navHovered; }
   };
 
-  /* ── 3D theme toggle (Three.js) ── */
-  var canvas = document.getElementById('themeToggle');
+  /* ── Chat widget (Ask_Bedanta.AI) ──
+     Stage 1: talks to /api/chat (Vercel Edge Function → Claude Haiku).
+     Client-side guards here are UX niceties, not real abuse prevention —
+     IP rate-limiting / budget kill-switch / CAPTCHA are staged for later. */
+  (function () {
+    var widget = document.getElementById('chatWidget');
+    var fab = document.getElementById('chatFab');
+    var panel = document.getElementById('chatPanel');
+    var closeBtn = document.getElementById('chatClose');
+    var log = document.getElementById('chatLog');
+    var form = document.getElementById('chatForm');
+    var input = document.getElementById('chatInput');
+    var sendBtn = document.getElementById('chatSend');
+    if (!widget || !fab || !panel || !log || !form || !input || !sendBtn) return;
+
+    var MAX_TURNS = 20; // soft session cap — reload resets it, this just discourages casual spam
+    var history = [];
+    var turns = 0;
+    var greeted = false;
+    var busy = false;
+
+    function scrollToEnd() { log.scrollTop = log.scrollHeight; }
+
+    function addMsg(role, text, cls) {
+      var wrap = document.createElement('div');
+      wrap.className = 'chat-msg' + (role === 'user' ? ' from-user' : '') + (cls ? ' ' + cls : '');
+      var label = document.createElement('div');
+      label.className = 'cm-role';
+      label.textContent = role === 'user' ? 'You' : 'Bedanta';
+      var body = document.createElement('div');
+      body.className = 'cm-text';
+      body.textContent = text;
+      wrap.appendChild(label);
+      wrap.appendChild(body);
+      log.appendChild(wrap);
+      scrollToEnd();
+      return wrap;
+    }
+
+    function addErrorMsg(text) {
+      var wrap = addMsg('assistant', text, 'cm-error');
+      var link = document.createElement('a');
+      link.href = 'mailto:bedanta.design@gmail.com';
+      link.textContent = 'bedanta.design@gmail.com';
+      wrap.querySelector('.cm-text').appendChild(document.createTextNode(' '));
+      wrap.querySelector('.cm-text').appendChild(link);
+      scrollToEnd();
+    }
+
+    function setOpen(open) {
+      widget.classList.toggle('open', open);
+      panel.hidden = !open;
+      fab.setAttribute('aria-expanded', String(open));
+      if (open) {
+        if (!greeted) {
+          greeted = true;
+          addMsg('assistant', "Hey — I'm Bedanta's AI avatar. Ask me about my work, background, or how to get in touch.");
+        }
+        input.focus();
+      }
+    }
+
+    fab.addEventListener('click', function () {
+      setOpen(!widget.classList.contains('open'));
+    });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('click', function (e) {
+      if (widget.classList.contains('open') && !widget.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && widget.classList.contains('open')) setOpen(false);
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var text = input.value.trim();
+      if (!text) return;
+
+      if (turns >= MAX_TURNS) {
+        addErrorMsg("That's a lot of questions! Let's continue over email —");
+        return;
+      }
+
+      turns++;
+      addMsg('user', text);
+      history.push({ role: 'user', content: text });
+      history = history.slice(-8);
+      input.value = '';
+      busy = true;
+      input.disabled = true;
+      sendBtn.disabled = true;
+      var pending = addMsg('assistant', 'Thinking…', 'pending');
+
+      fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: history })
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('bad status');
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !data.reply) throw new Error('empty reply');
+          pending.remove();
+          addMsg('assistant', data.reply);
+          history.push({ role: 'assistant', content: data.reply });
+          history = history.slice(-8);
+        })
+        .catch(function () {
+          pending.remove();
+          addErrorMsg("Couldn't reach me just now — try again, or email directly:");
+        })
+        .finally(function () {
+          busy = false;
+          input.disabled = false;
+          sendBtn.disabled = false;
+          input.focus();
+        });
+    });
+  })();
+
+  /* ── 3D theme toggle (Three.js) ──
+     Factory so the same widget can run in more than one canvas (nav +
+     Interaction Lab demo) while staying in sync — each instance reads
+     the shared data-theme attribute as its source of truth instead of
+     keeping independent on/off state. */
+  function initThemeToggle(canvas) {
   if (!canvas || typeof THREE === 'undefined') return;
 
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
@@ -212,25 +339,32 @@
     sliverMat.color.copy(lerpColor(0xff4a1e, 0xff7a4a, t));
   }
 
-  var on = (saved || (prefersDark ? 'dark' : 'light')) === 'light';
+  function currentOn() { return root.getAttribute('data-theme') !== 'dark'; }
+  var on = currentOn();
   var target = on ? 1 : 0;
   var pos = target;
   var dragging = false, dragMoved = false;
-  applyTheme(on ? 'light' : 'dark');
 
-  function persist() {
-    try { localStorage.setItem('draftsman-theme', on ? 'light' : 'dark'); } catch (e) {}
+  function setMode(mode) {
+    applyTheme(mode);
+    try { localStorage.setItem('draftsman-theme', mode); } catch (e) {}
   }
   function doToggle() {
-    on = !on;
-    target = on ? 1 : 0;
-    applyTheme(on ? 'light' : 'dark');
-    persist();
+    setMode(currentOn() ? 'dark' : 'light');
   }
 
+  /* Extra canvases (e.g. the Interaction Lab demo) don't get their own
+     WebGL context — a handful of shadow-mapped contexts on one page can
+     silently exceed a device's GL context budget and go blank. Instead
+     each "mirror" gets a plain 2D context that's blitted a copy of the
+     single real render every frame, and shares this same interaction
+     state so dragging/clicking either canvas drives the one live scene. */
+  var els = [canvas];
+  var mirrors = [];
+
   var ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  function pointerNDC(e) {
-    var r = canvas.getBoundingClientRect();
+  function pointerNDC(e, el) {
+    var r = el.getBoundingClientRect();
     ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
   }
@@ -241,52 +375,60 @@
 
   var tiltX = 0, tiltY = 0;
 
-  canvas.addEventListener('pointerdown', function (e) {
-    pointerNDC(e);
-    if (hitToggle()) { dragging = true; dragMoved = false; canvas.setPointerCapture(e.pointerId); }
-  });
-  canvas.addEventListener('pointermove', function (e) {
-    pointerNDC(e);
-    tiltX = ptr.y * 0.18;
-    tiltY = ptr.x * 0.28;
-    if (dragging) {
-      ray.setFromCamera(ptr, camera);
-      var p = new THREE.Vector3();
-      ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.36), p);
-      if (p) {
-        var tn = (p.x - LEFT_X) / (RIGHT_X - LEFT_X);
-        target = Math.max(0, Math.min(1, tn));
-        pos = target;
-        dragMoved = true;
-      }
-    }
-  });
   function endDrag() {
     if (!dragging) return;
     dragging = false;
     if (dragMoved) {
-      on = pos > 0.5;
-      target = on ? 1 : 0;
-      applyTheme(on ? 'light' : 'dark');
-      persist();
+      setMode(pos > 0.5 ? 'light' : 'dark');
     } else {
       doToggle();
     }
   }
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
 
-  /* Keyboard operation — toggle acts as a switch */
-  canvas.setAttribute('tabindex', '0');
-  canvas.setAttribute('role', 'switch');
-  canvas.setAttribute('aria-checked', String(on));
-  canvas.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      doToggle();
-      canvas.setAttribute('aria-checked', String(on));
-    }
-  });
+  function wireInteraction(el) {
+    el.addEventListener('pointerdown', function (e) {
+      pointerNDC(e, el);
+      if (hitToggle()) { dragging = true; dragMoved = false; el.setPointerCapture(e.pointerId); }
+    });
+    el.addEventListener('pointermove', function (e) {
+      pointerNDC(e, el);
+      tiltX = ptr.y * 0.18;
+      tiltY = ptr.x * 0.28;
+      if (dragging) {
+        ray.setFromCamera(ptr, camera);
+        var p = new THREE.Vector3();
+        ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.36), p);
+        if (p) {
+          var tn = (p.x - LEFT_X) / (RIGHT_X - LEFT_X);
+          target = Math.max(0, Math.min(1, tn));
+          pos = target;
+          dragMoved = true;
+        }
+      }
+    });
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+
+    /* Keyboard operation — toggle acts as a switch */
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'switch');
+    el.setAttribute('aria-checked', String(on));
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        doToggle();
+      }
+    });
+  }
+  wireInteraction(canvas);
+
+  /* Stay in sync with the shared data-theme attribute, whichever toggle
+     instance (or future control) changed it. */
+  new MutationObserver(function () {
+    on = currentOn();
+    target = on ? 1 : 0;
+    els.forEach(function (el) { el.setAttribute('aria-checked', String(on)); });
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   function resizeToggle() {
     var w = canvas.offsetWidth, h = canvas.offsetHeight;
@@ -296,6 +438,27 @@
   }
   resizeToggle();
   window.addEventListener('resize', resizeToggle);
+
+  function addMirror(mirrorCanvas) {
+    if (!mirrorCanvas) return;
+    var ctx2d = mirrorCanvas.getContext('2d');
+    if (!ctx2d) return;
+    els.push(mirrorCanvas);
+    mirrors.push({ el: mirrorCanvas, ctx: ctx2d });
+    wireInteraction(mirrorCanvas);
+    mirrorCanvas.setAttribute('aria-checked', String(on));
+    function syncSize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.round(mirrorCanvas.clientWidth * dpr);
+      var h = Math.round(mirrorCanvas.clientHeight * dpr);
+      if (w && h && (mirrorCanvas.width !== w || mirrorCanvas.height !== h)) {
+        mirrorCanvas.width = w;
+        mirrorCanvas.height = h;
+      }
+    }
+    syncSize();
+    new ResizeObserver(syncSize).observe(mirrorCanvas);
+  }
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var press = 0;
@@ -317,6 +480,19 @@
       group.position.y = Math.sin(performance.now() * 0.0012) * 0.04;
     }
     renderer.render(scene, camera);
+    mirrors.forEach(function (m) {
+      if (!m.el.width || !m.el.height) return;
+      m.ctx.clearRect(0, 0, m.el.width, m.el.height);
+      m.ctx.drawImage(canvas, 0, 0, m.el.width, m.el.height);
+    });
   }
   animateToggle();
+
+  return { addMirror: addMirror };
+  }
+
+  var toggle = initThemeToggle(document.getElementById('themeToggle'));
+  window.draftsman.initThemeToggle = function (mirrorCanvas) {
+    if (toggle) toggle.addMirror(mirrorCanvas);
+  };
 })();
