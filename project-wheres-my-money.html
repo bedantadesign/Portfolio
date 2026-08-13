@@ -31,7 +31,7 @@
 .back-strip { padding: clamp(10px, 1.2vw, 16px) var(--pad-x); border-bottom: 2px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
 /* ── Project Header ── */
 .proj-header { padding: clamp(48px, 7vw, 96px) var(--pad-x) 0; border-bottom: 4px solid var(--ink); }
-.proj-header-top { display: grid; grid-template-columns: 1fr 412px; gap: clamp(24px, 4vw, 56px); align-items: start; }
+.proj-header-top { display: grid; grid-template-columns: 1fr auto; gap: clamp(24px, 4vw, 56px); align-items: start; }
 .proj-header-text { min-width: 0; }
 .proj-eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(20px, 2.5vw, 32px); }
 .proj-eyebrow .eid { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
@@ -39,18 +39,14 @@
 .proj-eyebrow .ecat { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
 .proj-title { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(48px, 9vw, 148px); line-height: 0.9; letter-spacing: -0.02em; margin-bottom: 16px; }
 .proj-subtitle { font-size: clamp(15px, 1.7vw, 18px); color: var(--ink-soft); line-height: 1.65; max-width: 600px; }
-.proj-header-proto { display: flex; flex-direction: column; gap: 10px; }
+.proj-header-proto { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .proj-header-proto .proto-caption { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); text-align: center; }
-.proj-meta-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line); margin-top: clamp(40px, 5vw, 72px); }
+.proj-meta-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line); margin-top: clamp(28px, 3.5vw, 48px); }
 .meta-cell { padding: clamp(14px, 1.8vw, 22px) clamp(16px, 2vw, 28px); border-right: 2px solid var(--line); }
 .meta-cell:first-child { padding-left: 0; }
 .meta-cell:last-child { border-right: none; }
 .meta-label { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
 .meta-value { font-size: clamp(12px, 1.3vw, 15px); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-/* ── Hero (portrait phone screen, centered specimen) ── */
-.proj-hero-phone { width: 100%; border-bottom: 2px solid var(--line); background: var(--line-soft); display: flex; align-items: center; justify-content: center; padding: clamp(32px, 6vw, 64px) var(--pad-x); transition: background 0.35s ease; }
-.proj-hero-phone .img-frame { width: clamp(220px, 26vw, 340px); }
-.proj-hero-phone img { width: 100%; height: auto; display: block; }
 /* ── Body grid ── */
 .proj-body { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; }
 .section-label { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); position: sticky; top: 66px; align-self: start; z-index: 2; background: var(--paper); transition: background 0.35s ease; }
@@ -106,12 +102,13 @@
 .boundary-half.locked .boundary-label,
 .boundary-half.locked .boundary-text { color: var(--invert); }
 .boundary-half.locked .boundary-text { color: var(--invert-soft); }
-/* ── Prototype embed (app's phone-card has a fixed 410px intrinsic width — anything
-   narrower clips its content, so the frame holds that width and a scroll wrapper
-   catches viewports below it instead of squeezing the iframe) ── */
-.proto-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.proto-embed { border: 2px solid var(--line); background: #16161d; overflow: hidden; width: 412px; }
-.proto-embed iframe { width: 100%; height: clamp(600px, 120vw, 760px); border: 0; display: block; }
+/* ── Prototype embed (hero, compact) — the app's phone-card only lays out cleanly
+   at its native 412×874 intrinsic size; rendering it at that size and scaling the
+   whole iframe down with a CSS transform avoids the internal scrollbars that
+   squeezing the iframe's own width/height would cause, while shrinking its
+   on-page footprint for the hero. Scale math: 412×0.6=247.2, 874×0.6=524.4. */
+.proto-embed { position: relative; width: 248px; height: 525px; overflow: hidden; border: 2px solid var(--line); background: #16161d; }
+.proto-embed iframe { position: absolute; top: 0; left: 0; width: 412px; height: 874px; border: 0; transform: scale(0.6); transform-origin: top left; }
 .proto-links { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 10px 0; border-top: 2px dashed var(--line); margin-bottom: clamp(20px, 2.5vw, 36px); }
 .proto-open { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); text-decoration: none; position: relative; padding-bottom: 2px; }
 .proto-open::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.18s ease; }
@@ -143,7 +140,7 @@
   .cal-links a { width: 100%; padding: 10px 0; }
   #themeToggle { margin: 10px 0 6px; }
   .proj-header-top { grid-template-columns: 1fr; min-width: 0; }
-  .proj-header-proto { max-width: 100%; min-width: 0; }
+  .proj-header-proto { justify-self: center; }
   .proj-meta-bar { grid-template-columns: 1fr 1fr; }
   .meta-cell:nth-child(2) { border-right: none; }
   .meta-cell:nth-child(3) { border-right: 2px solid var(--line); }
@@ -152,7 +149,6 @@
   .img-grid-2 { grid-template-columns: 1fr; }
   .phone-grid { grid-template-columns: 1fr; }
   .boundary-grid { grid-template-columns: 1fr; }
-  .proto-embed iframe { height: clamp(560px, 150vw, 700px); }
   .crosshair { display: none; }
 }
 </style>
@@ -215,10 +211,8 @@
         <p class="proj-subtitle">Designing trust into the moment a payment goes wrong — a case study for Jupiter's agentic servicing surface, built solo end-to-end: flow logic, UI, and a working prototype.</p>
       </div>
       <div class="proj-header-proto">
-        <div class="proto-scroll">
-          <div class="proto-embed">
-            <iframe src="assets/wheres-my-money/prototype.html" title="Where's My Money? — interactive prototype" fetchpriority="high"></iframe>
-          </div>
+        <div class="proto-embed">
+          <iframe src="assets/wheres-my-money/prototype.html" title="Where's My Money? — interactive prototype" fetchpriority="high"></iframe>
         </div>
         <span class="proto-caption mono">Live prototype — try it →</span>
       </div>
