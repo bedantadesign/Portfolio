@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  /* Apply saved theme before first paint — prevents light flash for dark-mode users */
+  (function () { try { var t = localStorage.getItem('draftsman-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Where's My Money? — a self-directed case study designing trust into the moment a UPI payment fails, for Jupiter's agentic servicing surface." />
+<meta property="og:title" content="Where's My Money? · Bedanta.m" />
+<meta property="og:description" content="Designing trust into the moment a payment goes wrong — a case study for Jupiter's agentic servicing surface." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/wheres-my-money/01-hero-processing.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bc4'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23e8e8e5' stroke-width='2'/%3E%3C/svg%3E" />
+<title>Where's My Money? · Bedanta.m</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="shared.js" defer></script>
+<link rel="stylesheet" href="shared.css" />
+<style>
+/* Page-specific styles — shared infra lives in shared.css */
+/* ── Caliper Nav ── */
+.caliper-nav { position: sticky; top: 0; z-index: 10; height: 66px; overflow: visible; background: var(--paper); border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink); display: flex; flex-direction: column; transition: background 0.35s ease, border-color 0.35s ease; }
+/* ── Crosshair ── */
+.crosshair { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+/* ── Back strip ── */
+.back-strip { padding: clamp(10px, 1.2vw, 16px) var(--pad-x); border-bottom: 2px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+/* ── Project Header ── */
+.proj-header { padding: clamp(48px, 7vw, 96px) var(--pad-x) 0; border-bottom: 4px solid var(--ink); }
+.proj-header-top { display: grid; grid-template-columns: 1fr 412px; gap: clamp(24px, 4vw, 56px); align-items: start; }
+.proj-header-text { min-width: 0; }
+.proj-eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(20px, 2.5vw, 32px); }
+.proj-eyebrow .eid { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
+.proj-eyebrow .divider { width: 32px; height: 1px; background: var(--line); }
+.proj-eyebrow .ecat { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
+.proj-title { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(48px, 9vw, 148px); line-height: 0.9; letter-spacing: -0.02em; margin-bottom: 16px; }
+.proj-subtitle { font-size: clamp(15px, 1.7vw, 18px); color: var(--ink-soft); line-height: 1.65; max-width: 600px; }
+.proj-header-proto { display: flex; flex-direction: column; gap: 10px; }
+.proj-header-proto .proto-caption { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); text-align: center; }
+.proj-meta-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line); margin-top: clamp(40px, 5vw, 72px); }
+.meta-cell { padding: clamp(14px, 1.8vw, 22px) clamp(16px, 2vw, 28px); border-right: 2px solid var(--line); }
+.meta-cell:first-child { padding-left: 0; }
+.meta-cell:last-child { border-right: none; }
+.meta-label { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+.meta-value { font-size: clamp(12px, 1.3vw, 15px); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+/* ── Hero (portrait phone screen, centered specimen) ── */
+.proj-hero-phone { width: 100%; border-bottom: 2px solid var(--line); background: var(--line-soft); display: flex; align-items: center; justify-content: center; padding: clamp(32px, 6vw, 64px) var(--pad-x); transition: background 0.35s ease; }
+.proj-hero-phone .img-frame { width: clamp(220px, 26vw, 340px); }
+.proj-hero-phone img { width: 100%; height: auto; display: block; }
+/* ── Body grid ── */
+.proj-body { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; }
+.section-label { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); position: sticky; top: 66px; align-self: start; z-index: 2; background: var(--paper); transition: background 0.35s ease; }
+.section-label .sec-num { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 10px; }
+.section-label .sec-name { font-size: clamp(13px, 1.4vw, 15px); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.5; }
+.section-content { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 2px solid var(--line); min-width: 0; }
+/* ── Text ── */
+.body-text { font-size: clamp(15px, 1.7vw, 17px); line-height: 1.8; max-width: 640px; }
+.body-text + .body-text { margin-top: 1em; }
+.sub-label { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 2px solid var(--line); margin-top: clamp(28px, 3.5vw, 44px); }
+.sub-label:first-child { margin-top: 0; }
+/* ── Tags ── */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(16px, 2vw, 24px); }
+.tag { font-size: 10px; font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; border: 2px solid var(--line); padding: 5px 12px; color: var(--ink-soft); transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
+.tag:hover { background: var(--ink); color: var(--invert); border-color: var(--ink); }
+/* ── Pull quote ── */
+.pull-quote { border-left: 4px solid var(--ink); padding: clamp(16px, 2vw, 24px) clamp(20px, 2.5vw, 32px); margin: clamp(20px, 2.5vw, 32px) 0; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.65; font-style: italic; font-family: "Spectral", serif; }
+.pull-quote cite { display: block; margin-top: 12px; font-size: 10px; font-style: normal; font-family: "JetBrains Mono", monospace; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; }
+/* ── Image primitives ── */
+.img-frame { position: relative; border: 2px solid var(--line); overflow: hidden; }
+.img-frame img { width: 100%; height: auto; display: block; }
+.img-frame .reg-mark { position: absolute; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--line); pointer-events: none; line-height: 1; z-index: 1; }
+.img-frame .reg-mark.tl { top: 10px; left: 14px; }
+.img-frame .reg-mark.tr { top: 10px; right: 14px; }
+.img-frame .reg-mark.bl { bottom: 10px; left: 14px; }
+.img-frame .reg-mark.br { bottom: 10px; right: 14px; }
+.img-caption { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); padding: 8px 0; border-top: 2px dashed var(--line); margin-bottom: clamp(16px, 2vw, 28px); }
+.img-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-bottom: 1px; }
+/* phone grid (portrait screenshots, 3-up) */
+.phone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); margin-bottom: 1px; }
+.phone-grid .img-frame { background: var(--line-soft); }
+/* ── Findings list ── */
+.findings { display: flex; flex-direction: column; }
+.finding { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: clamp(14px, 1.8vw, 22px) 0; border-bottom: 2px solid var(--line); font-size: clamp(14px, 1.5vw, 16px); line-height: 1.8; }
+.finding:first-child { border-top: 2px solid var(--line); }
+.finding:last-child { border-bottom: none; }
+.finding-num { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.1em; padding-top: 2px; }
+.finding-title { font-size: clamp(12px, 1.3vw, 14px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+/* ── HMW-style metric list ── */
+.metric-list { display: flex; flex-direction: column; }
+.metric-item { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 2px solid var(--line); font-size: clamp(14px, 1.5vw, 16px); line-height: 1.75; }
+.metric-item:first-child { border-top: 2px solid var(--line); }
+.metric-item:last-child { border-bottom: none; }
+.metric-num { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.08em; padding-top: 2px; }
+/* ── The line I drew — boundary comparison ── */
+.boundary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); margin: clamp(20px, 2.5vw, 32px) 0; }
+.boundary-half { background: var(--paper); padding: clamp(20px, 2.5vw, 32px) clamp(16px, 2vw, 24px); transition: background 0.35s ease; }
+.boundary-label { font-size: 10px; color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+.boundary-half.owned .boundary-label { color: var(--ink); }
+.boundary-text { font-size: clamp(13px, 1.4vw, 15px); line-height: 1.75; color: var(--ink-soft); }
+.boundary-half.owned .boundary-text { color: var(--ink); }
+.boundary-half.locked { background: var(--ink); }
+.boundary-half.locked .boundary-label,
+.boundary-half.locked .boundary-text { color: var(--invert); }
+.boundary-half.locked .boundary-text { color: var(--invert-soft); }
+/* ── Prototype embed (app's phone-card has a fixed 410px intrinsic width — anything
+   narrower clips its content, so the frame holds that width and a scroll wrapper
+   catches viewports below it instead of squeezing the iframe) ── */
+.proto-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.proto-embed { border: 2px solid var(--line); background: #16161d; overflow: hidden; width: 412px; }
+.proto-embed iframe { width: 100%; height: clamp(600px, 120vw, 760px); border: 0; display: block; }
+.proto-links { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 10px 0; border-top: 2px dashed var(--line); margin-bottom: clamp(20px, 2.5vw, 36px); }
+.proto-open { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); text-decoration: none; position: relative; padding-bottom: 2px; }
+.proto-open::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.18s ease; }
+.proto-open:hover::after { transform: scaleX(1); }
+/* ── Project footer nav ── */
+.proj-nav { display: grid; grid-template-columns: 1fr 1fr; border-top: 4px solid var(--ink); }
+.pnav-item { padding: clamp(20px, 3vw, 40px) var(--pad-x); text-decoration: none; color: var(--ink); display: block; transition: background 0.18s ease, color 0.18s ease; }
+.pnav-item:hover { background: var(--ink); color: var(--invert); }
+.pnav-item:first-child { border-right: 2px solid var(--line); }
+.pnav-item.next { text-align: right; }
+.pnav-dir { font-size: 9px; color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; transition: color 0.18s ease; }
+.pnav-item:hover .pnav-dir { color: var(--invert-soft); }
+.pnav-title { font-size: clamp(12px, 1.4vw, 16px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+/* ── Footer ── */
+.foot { display: flex; justify-content: space-between; padding: 18px var(--pad-x); border-top: 2px solid var(--line); font-size: 10px; color: var(--ink-soft); font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+/* ── Responsive ── */
+@media (max-width: 820px) {
+  .caliper-nav { overflow: visible; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+  .cal-scale, .jaw-slide, .jaw-fixed { display: none; }
+  .nav-burger { display: flex; align-self: flex-end; }
+  .cal-links {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 9;
+    flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0;
+    max-height: 0; padding: 0 var(--pad-x); overflow: hidden;
+    background: var(--paper); border-bottom: 2px solid var(--ink);
+    transition: max-height 0.3s ease, padding 0.3s ease, background 0.35s ease, border-color 0.35s ease;
+  }
+  .caliper-nav.nav-open .cal-links { max-height: 420px; padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
+  .cal-links a { width: 100%; padding: 10px 0; }
+  #themeToggle { margin: 10px 0 6px; }
+  .proj-header-top { grid-template-columns: 1fr; min-width: 0; }
+  .proj-header-proto { max-width: 100%; min-width: 0; }
+  .proj-meta-bar { grid-template-columns: 1fr 1fr; }
+  .meta-cell:nth-child(2) { border-right: none; }
+  .meta-cell:nth-child(3) { border-right: 2px solid var(--line); }
+  .proj-body { grid-template-columns: 1fr; }
+  .section-label { position: static; border-right: none; border-bottom: none; padding-bottom: 0; }
+  .img-grid-2 { grid-template-columns: 1fr; }
+  .phone-grid { grid-template-columns: 1fr; }
+  .boundary-grid { grid-template-columns: 1fr; }
+  .proto-embed iframe { height: clamp(560px, 150vw, 700px); }
+  .crosshair { display: none; }
+}
+</style>
+</head>
+<body>
+
+
+<a class="skip-link mono" href="#main">Skip to content</a>
+<div class="crosshair" id="crosshair">
+  <span class="h-line"></span>
+  <span class="v-line"></span>
+  <span class="coord mono" id="coord">X:0000 Y:0000</span>
+</div>
+
+<div class="sheet">
+
+  <!-- Caliper Nav -->
+  <header class="caliper-nav" id="caliperNav">
+    <div class="cal-scale"></div>
+    <button type="button" class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="calLinks">
+      <span class="nb-bar"></span>
+      <span class="nb-bar"></span>
+      <span class="nb-bar"></span>
+    </button>
+    <nav class="cal-links" id="calLinks">
+      <a href="index.html" data-section="home">Home</a>
+      <a href="index.html#work" class="active" aria-current="page" data-section="work">Work</a>
+      <a href="index.html#about" data-section="about">About</a>
+      <a href="index.html#lab" data-section="lab">Interaction Lab</a>
+      <a href="index.html#contact" data-section="contact">Contact Me</a>
+      <canvas id="themeToggle" aria-label="Toggle theme"></canvas>
+    </nav>
+    <div class="jaw-slide" id="jawSlide">
+      <div class="jaw-window">
+        <span class="jaw-mm" id="jawMm">000.0</span>
+        <span class="jaw-unit">MM</span>
+      </div>
+      <div class="jaw-tooth"></div>
+    </div>
+    <div class="jaw-fixed" id="jawFixed"></div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <div class="back-strip mono">
+    <a href="index.html">← Index</a>
+    <span class="sep">/</span>
+    <span class="crumb">Where's My Money?</span>
+  </div>
+
+  <!-- Project Header -->
+  <section class="proj-header" id="main">
+    <div class="proj-header-top">
+      <div class="proj-header-text">
+        <div class="proj-eyebrow mono">
+          <span class="eid">Solo — Product, UX, Prototype</span>
+          <div class="divider"></div>
+          <span class="ecat">Self-Directed · Fintech</span>
+        </div>
+        <h1 class="proj-title">Where's<br>My Money?</h1>
+        <p class="proj-subtitle">Designing trust into the moment a payment goes wrong — a case study for Jupiter's agentic servicing surface, built solo end-to-end: flow logic, UI, and a working prototype.</p>
+      </div>
+      <div class="proj-header-proto">
+        <div class="proto-scroll">
+          <div class="proto-embed">
+            <iframe src="assets/wheres-my-money/prototype.html" title="Where's My Money? — interactive prototype" fetchpriority="high"></iframe>
+          </div>
+        </div>
+        <span class="proto-caption mono">Live prototype — try it →</span>
+      </div>
+    </div>
+    <div class="proj-meta-bar mono">
+      <div class="meta-cell">
+        <div class="meta-label">Role</div>
+        <div class="meta-value">Solo — Product, UX, Prototype</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Tools</div>
+        <div class="meta-value">Claude · Figma AI · v0/Lovable</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Format</div>
+        <div class="meta-value">Self-Directed Case Study</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Focus</div>
+        <div class="meta-value">Jupiter — Agentic Servicing</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="proj-body">
+
+    <!-- §01 Overview -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 01</div>
+      <div class="sec-name">Overview</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">A UPI payment fails, or a charge shows up that doesn't look right. For a second, the user doesn't know if their money is gone, delayed, or stolen — and the only feedback most banking apps give them is the word "Processing."</p>
+      <p class="body-text">That word is doing a lot of hiding. Sometimes it means nothing to worry about, the bank has until tomorrow to fix this automatically. Sometimes it means you need to act right now. The app can't tell the difference out loud, so the user sits with both possibilities at once — which is worse than either one alone.</p>
+      <p class="body-text">This isn't a hypothetical gap. Neobanks consistently score well on opening an account and badly on the moment something breaks — industry satisfaction research points to a real resolution gap between digital-first banks and traditional ones, concentrated exactly here: card issues, fraud flags, and getting a straight answer out of chat support. And when support does have an AI layer, the most common complaint isn't that it's wrong — it's that it won't let go and hand you to a person when you ask.</p>
+      <div class="pull-quote">"Can an agent tell a user, immediately and honestly, which situation they're in — and if it's the kind of problem that needs a human, get out of the way fast?"</div>
+      <div class="tags">
+        <span class="tag">Product Thinking</span>
+        <span class="tag">Agentic UX</span>
+        <span class="tag">Conversational Design</span>
+        <span class="tag">Dispute Flow</span>
+        <span class="tag">Prototype Build</span>
+      </div>
+    </div>
+
+    <!-- §02 Live Prototype -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 02</div>
+      <div class="sec-name">Live<br>Prototype</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">Built as a working, click-through prototype — not just static frames — because the thing this case study is actually testing (a narrated thinking state, a hard escalation trigger) can only be felt by using it. Static screens can't sell a thinking state.</p>
+      <p class="body-text">Live and interactive at the top of this page ↑ — every screen below is a walkthrough of what it does and why.</p>
+      <div class="proto-links mono">
+        <span>PROTOTYPE_01 · Built in v0 / Lovable — loads React + Babel from CDN</span>
+        <a class="proto-open" href="assets/wheres-my-money/prototype.html" target="_blank" rel="noopener">Open Fullscreen ↗</a>
+      </div>
+    </div>
+
+    <!-- §03 Why Jupiter + Constraints -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 03</div>
+      <div class="sec-name">Why<br>Jupiter</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">Jupiter's own design principles talk about radical transparency and putting the anxious moments in money front and center, not hidden behind vague states. A dispute/refund flow is the sharpest test of that principle — it's the one moment where a user's trust in the whole app is being decided in real time.</p>
+      <p class="body-text">It's also exactly the intersection this role is built around: a conventional flow (intake form, status tracker, resolution) fused with an agentic surface (triage, drafting, escalation) — designed up to the point where a real financial decision gets made, and handed off cleanly from there. Nothing in this flow moves money or grants a refund; it earns the right to ask someone who can.</p>
+      <p class="body-text">I also came at this with a specific bias: at ClearTax, I designed a status system that had to stay legible across 15+ invoice states and five regulatory jurisdictions at once. A dispute tracker is the same design problem wearing a different, more emotional face — states that used to represent "has this invoice cleared customs" now represent "is my money safe." The skill transfers directly; the stakes just got personal.</p>
+
+      <div class="sub-label mono">Constraints I Designed Inside</div>
+      <div class="findings">
+        <div class="finding">
+          <span class="finding-num mono">C.01</span>
+          <div>
+            <div class="finding-title mono">RBI's Harmonised TAT Rule</div>
+            <p>Banks have until T+1 to auto-reverse a debited-but-not-credited UPI payment, with compensation if they miss it. Most of these resolve on their own within that window — the flow's first job is telling a user this is one of those and giving them a countdown, not a chat window.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">C.02</span>
+          <div>
+            <div class="finding-title mono">Provisional Credit Can Be Reversed</div>
+            <p>Any flow that shows money reappearing before a dispute is actually decided has to say so, or it's setting the user up for a worse surprise later.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">C.03</span>
+          <div>
+            <div class="finding-title mono">A Mid-Level Designer Doesn't Own the Refund Decision</div>
+            <p>A deliberate constraint built into the flow itself, not just a note in the margins — see "The Line I Drew," § 06.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §04 Mapping the Flow -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 04</div>
+      <div class="sec-name">Mapping<br>the Flow</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">The shape of the flow is simple on purpose: one fork, early. Every transaction dispute is really one of two stories — "wait, this fixes itself" or "someone needs to look at this" — and the fastest way to calm a user down is telling them which story they're in before they've had to explain anything.</p>
+
+      <div class="sub-label mono">Triage — One Fork, Four Entry Points</div>
+      <div class="img-frame w-slim mb-hair">
+        <span class="reg-mark tl">+</span><span class="reg-mark br">+</span>
+        <img src="assets/wheres-my-money/02-triage-fork.webp" alt="Money Assistant triage screen — four quick-reply options: money left my account, don't recognise this charge, wrong amount or duplicate, something else" loading="lazy" decoding="async" />
+      </div>
+      <div class="img-caption mono">FIG_01 · Triage — one fork, four quick-reply paths into the same reasoning engine</div>
+
+      <div class="sub-label mono">Branch A — This Fixes Itself</div>
+      <p class="body-text">If the agent can confirm the transaction is a standard UPI delay, there's nothing to file. It says so directly, cites the RBI rule by name, and gives a countdown instead of a queue.</p>
+      <div class="phone-grid mt-sm">
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/07-classify-good-news.webp" alt="Agent confirms standard delay, cites RBI T+1 auto-reversal rule, nothing to file" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/08-tracker-countdown.webp" alt="Case tracker in Auto-check state — countdown to auto-reversal, Simulate auto-reversal button" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/09-planning-acting-c.webp" alt="Agent narrating Checking this with your bank and Looking at UPI network status before classifying" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_02 · Good news — standard delay, RBI rule cited by name · FIG_03 · Tracker — countdown to auto-reversal, "Simulate" previews the resolved state · FIG_04 · The same narrated check that runs before every verdict, win or lose</div>
+    </div>
+
+    <!-- §05 Three Decisions -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 05</div>
+      <div class="sec-name">Three<br>Decisions</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">This is the part of the case study I'd want to spend the most time on in a room — three specific bets on how the agent should behave, not just what it should say.</p>
+
+      <div class="sub-label mono">01 — Splitting "Thinking" Into Three Visible States</div>
+      <p class="body-text">Instead of a spinner, the triage moment is designed as Planning → Acting → Responding — the agent says what it's figuring out, then shows what it's checking ("Checking this with the bank…", "Looking at the UPI network status…") as visible steps, then streams its answer with the reasoning attached, not just a verdict. A blank loading state for even five seconds reads as broken when money is involved; a narrated one reads as working.</p>
+      <div class="phone-grid mt-sm">
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/06-planning-acting-b.webp" alt="Planning state — first check confirmed, second check in progress" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/05-planning-acting-a.webp" alt="Acting state on the money left my account thread — both checks confirmed" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/09-planning-acting-c.webp" alt="Same narrated Planning to Acting pattern on the I do not recognise this charge thread" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_05–07 · Same narrated pattern across three different trigger phrases — consistent regardless of entry point</div>
+
+      <div class="sub-label mono">02 — Making the Agent Show Its Draft Before Filing Anything</div>
+      <p class="body-text">Before a dispute is actually filed, the agent presents a summary — transaction, reason, what happens next, the provisional-credit caveat — and asks for confirmation rather than just proceeding. This intent-preview moment is the single highest-trust beat in the flow: it's the difference between an agent that acts on you and one that works with you.</p>
+      <div class="img-grid-2 mt-sm">
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/10-draft-summary-a.webp" alt="Draft dispute summary — transaction essentials pre-filled, attach screenshot or skip and file without" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/11-draft-summary-b.webp" alt="Same draft summary pattern on the wrong amount or duplicate thread" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_08 · Nothing re-asked — essentials pulled straight from the statement · FIG_09 · Evidence stays optional, never a blocker</div>
+
+      <div class="sub-label mono">03 — Making "I Want a Human" a Hard Trigger, Not a Soft One</div>
+      <p class="body-text">The most specific, most fixable failure I found in researching Jupiter's current support experience was users asking for a human and getting looped instead. So in this flow, a request for a human — or a case that touches a real money decision — escalates immediately, no persuasion, no "are you sure I can't help." The handoff carries full context with it, so the user never re-explains themselves to the person who picks it up.</p>
+      <div class="img-grid-2 mt-sm">
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/03-escalate-confirm.webp" alt="I would like to talk to a person — agent connects immediately, no persuasion, full context carried over" loading="lazy" decoding="async" />
+        </div>
+        <div class="img-frame">
+          <img src="assets/wheres-my-money/04-tracker-escalated.webp" alt="Case tracker — escalated to specialist, final refund decisions locked to a human, never the assistant" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="img-caption mono">FIG_10 · Immediate handoff — "no hoops" · FIG_11 · Tracker makes the boundary explicit: a person now owns the case</div>
+    </div>
+
+    <!-- §06 The Line I Drew -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 06</div>
+      <div class="sec-name">The Line<br>I Drew</div>
+    </div>
+    <div class="section-content">
+      <p class="body-text">This is the part of the case study I'd want to spend the most time on in a room, because it's the part the role is actually testing for.</p>
+
+      <div class="boundary-grid">
+        <div class="boundary-half owned">
+          <div class="boundary-label mono">What I Designed</div>
+          <div class="boundary-text">Intake, the triage reasoning, evidence collection, the draft dispute summary, every state of the tracker, the escalation trigger and handoff.</div>
+        </div>
+        <div class="boundary-half locked">
+          <div class="boundary-label mono">What I Left to a Specialist</div>
+          <div class="boundary-text">The actual refund decision — approving or reversing a provisional credit, closing a dispute either way. The agent can draft that decision. It never makes it.</div>
+        </div>
+      </div>
+
+      <p class="body-text">I didn't add this boundary because I ran out of scope. I added it because the fastest way to lose a user's trust in a money app is an AI that's confidently wrong about their money — and the fastest way to lose a design review is pretending you don't know where that line is.</p>
+      <div class="pull-quote">"The fastest way to lose a user's trust in a money app is an AI that's confidently wrong about their money — and the fastest way to lose a design review is pretending you don't know where that line is."</div>
+    </div>
+
+    <!-- §07 Process & What's Next -->
+    <div class="section-label mono">
+      <div class="sec-num">§ 07</div>
+      <div class="sec-name">Process &<br>What's Next</div>
+    </div>
+    <div class="section-content">
+      <div class="sub-label mono mt-0">How I Actually Used AI Tools</div>
+      <div class="findings">
+        <div class="finding">
+          <span class="finding-num mono">AI.01</span>
+          <div>
+            <div class="finding-title mono">Claude</div>
+            <p>Enumerated every state and edge case in the flow before I drew anything (auto-reversal window expiring mid-wait, duplicate disputes on the same transaction, a fraud flag short-circuiting the normal path), then drafted the agent's narration copy against Jupiter's plain-spoken tone, then did a pass specifically hunting for accessibility issues in the tracker (color-only status signaling, contrast on the badges).</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">AI.02</span>
+          <div>
+            <div class="finding-title mono">Figma AI / Galileo</div>
+            <p>Generated first-pass layout variants for the tracker and the triage screen fast enough to compare five directions before committing to one, instead of hand-drawing each option.</p>
+          </div>
+        </div>
+        <div class="finding">
+          <span class="finding-num mono">AI.03</span>
+          <div>
+            <div class="finding-title mono">v0 / Lovable</div>
+            <p>Built the actual clickable prototype embedded in § 02, specifically so the Planning → Acting → Responding sequence and the escalation handoff could be felt, not just described in a static frame.</p>
+          </div>
+        </div>
+      </div>
+      <p class="body-text mt-md">My own time went where AI couldn't go: deciding which states actually mattered, what tone panic-vs-calm required at each one, and where the money-movement line had to sit.</p>
+
+      <div class="sub-label mono">What I'd Change</div>
+      <p class="body-text">Two things I'd fix with more time. The fraud short-circuit path currently reuses the standard triage language — it needs its own tone, because "your payment is delayed" and "your payment may be fraudulent" cannot sound the same, even structurally. And the auto-resolving branch's countdown is a hypothesis, not a validated one — I'd want to user-test whether seeing a live T+1 timer actually reduces anxiety, or just gives someone a new thing to watch.</p>
+
+      <div class="sub-label mono">What I'd Want to Learn If This Shipped</div>
+      <p class="body-text">Since this is a hypothesis, not a live product, the honest next step is naming what I'd measure:</p>
+      <div class="metric-list">
+        <div class="metric-item"><span class="metric-num mono">01</span><span>Time-to-first-clarity — how fast a user learns which branch (auto-resolving vs. needs-a-human) they're in.</span></div>
+        <div class="metric-item"><span class="metric-num mono">02</span><span>Escalation completion rate — does the handoff actually preserve context, measured by whether specialists have to ask the user to repeat themselves.</span></div>
+        <div class="metric-item"><span class="metric-num mono">03</span><span>Whether the countdown on Branch A measurably reduces repeat support contacts during the T+1 window.</span></div>
+      </div>
+
+      <div class="pull-quote mt-lg">"Built as a self-directed case study, not an assigned brief — the flow, the AI-tool workflow, and the trust boundary are the parts I'd want to talk through live."</div>
+    </div>
+
+  </div>
+
+  <!-- Project nav -->
+  <nav class="proj-nav mono">
+    <a href="project-medlock.html" class="pnav-item prev">
+      <div class="pnav-dir">← Previous</div>
+      <div class="pnav-title">Medlock+</div>
+    </a>
+    <a href="index.html" class="pnav-item next">
+      <div class="pnav-dir">Next →</div>
+      <div class="pnav-title">Index</div>
+    </a>
+  </nav>
+
+  <footer class="foot">
+    <span>© <span id="year"></span> Bedanta.m_Labs</span>
+    <span>Wheres_My_Money / End_Of_Sheet</span>
+  </footer>
+
+</div>
+
+<script defer src="/_vercel/insights/script.js"></script>
+<div class="chat-widget" id="chatWidget">
+  <button type="button" class="chat-fab" id="chatFab" aria-label="Chat with Bedanta's AI avatar" aria-expanded="false">
+    <span class="cf-open">✦</span>
+    <span class="cf-close">✕</span>
+  </button>
+  <div class="chat-panel" id="chatPanel" hidden>
+    <div class="chat-head">
+      <span>Ask_Bedanta.AI</span>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <form class="chat-form" id="chatForm">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about my work..." autocomplete="off" maxlength="500" />
+      <button class="chat-send" id="chatSend" type="submit" aria-label="Send">→</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
