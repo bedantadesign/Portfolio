@@ -6,7 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Multi-page design portfolio. Blueprint/drafting sheet aesthetic. No build step, no frameworks, no client-side dependencies. One exception: `api/chat.js`, a single Vercel Edge Function (zero npm deps, native `fetch`) backing the chat widget — see "Chatbot (Ask_Bedanta.AI)" below.
 
-**Shared infrastructure lives in `shared.css` + `shared.js`** — tokens, caliper nav, crosshair, jaw, 3D toggle, theme, utilities, print styles, a11y. Every page loads both. Page-specific layout stays in each page's inline `<style>`. Edit nav/toggle/crosshair behavior ONCE in shared files, never per-page. Each page also carries a tiny inline head script that applies the saved theme before first paint (do not remove — prevents dark-mode flash).
+**Shared infrastructure lives in `shared.css` + `shared.js`** — tokens, **type scale**, caliper nav, crosshair, jaw, 3D toggle, theme, reading progress, section rail, utilities, print styles, a11y. Every page loads both. Page-specific layout stays in each page's inline `<style>`. Edit nav/toggle/crosshair behavior ONCE in shared files, never per-page. Each page also carries a tiny inline head script that applies the saved theme before first paint (do not remove — prevents dark-mode flash).
+
+**Type is a five-step token scale, not per-page px values.** `--fs-micro` / `--fs-label` / `--fs-meta` / `--fs-body` / `--fs-lead` live in `shared.css`; prose is capped by `--measure` (68ch) at `--lh-body` (1.8). Display sizes (wordmark, project titles, case titles) stay per-page. When you add a component, reach for a step — do not introduce a bare `font-size: 10px`. See `design.md` for the table.
+
+**Contrast is a hard constraint, not a taste call.** `--ink-soft` carries real reading copy and is tuned to WCAG AA (4.6:1 light / 4.8:1 dark). Anything purely decorative — the overview ticker, the SVG dimension labels, the vernier unit — uses `--ink-faint` instead. Don't reach for `--ink-faint` for text a visitor is meant to read, and don't dilute `--ink-soft` back down to "look softer": hierarchy comes from size, weight and case, not from washing text out.
 
 - `index.html` — landing page (wordmark hero + Clear/Medlock overview cards + project index table)
 - `project-debunked.html` — DeBunKeD UX Research case study
@@ -57,13 +61,17 @@ Server-side: `api/chat.js` calls Groq's OpenAI-compatible API (`llama-3.1-8b-ins
 
 **3D toggle is a canvas:** `#themeToggle` is a `<canvas>` rendered by Three.js — not a CSS pill. Do not replace with HTML/CSS. It has pointer drag support (drag knob left/right) and click-to-toggle. `on = true` → light mode (knob right), `on = false` → dark mode (knob left).
 
-**`.mono` uppercase cascades — don't wrap prose containers in it.** `.mono` sets `text-transform: uppercase` and inherits down to every descendant. It's correct on short label elements (nav links, tags, pills, captions, eyebrows) but wrong on a wrapper around a paragraph or headline — it force-uppercases body copy that should read in normal sentence case. Scope `.mono`/explicit `text-transform: uppercase` to the label elements themselves, not their container. (Bug hit on the `.ov-card` sections below — fixed by dropping `mono` from the `<section class="ov-card">` wrapper and keeping uppercase only on `.ov-pill`, `.ov-meta`, `.ov-ticker-track`, `.ov-flabel`, `.ov-cap-title`, `.ov-cta`.)
+**`.mono` uppercase cascades — don't wrap prose containers in it.** `.mono` sets `text-transform: uppercase` and inherits down to every descendant. It's correct on short label elements (nav links, tags, pills, captions, eyebrows) but wrong on a wrapper around a paragraph or headline — it force-uppercases body copy that should read in normal sentence case. Scope `.mono`/explicit `text-transform: uppercase` to the label elements themselves, not their container. Hit twice:
+- `.ov-card` — fixed by dropping `mono` from the `<section class="ov-card">` wrapper, keeping uppercase only on `.ov-pill`, `.ov-meta`, `.ov-ticker-track`, `.ov-flabel`, `.ov-cap-title`, `.ov-cta`.
+- `index.html`'s `<aside class="info-col mono">` — force-uppercased three paragraphs of mission copy *and* both email addresses (`BEDANTA.DESIGN@GMAIL.COM`). Fixed by dropping `mono` from the `<aside>` and putting it on `.info-col h4` / `.tools` / `.work-list` instead.
 
 **Mobile nav height is variable — don't hardcode scroll offsets.** Under `820px` `.caliper-nav` drops its fixed 66px height and wraps its 5 links + theme toggle across multiple rows (`height: auto`), so its real height varies by viewport width and can exceed 150px. Anything assuming a fixed nav height breaks on mobile:
 - Anchor targets (`#work`, `#about`, `#lab`, `#contact`) need a larger `scroll-margin-top` under the `820px` breakpoint (currently `180px` in `index.html`), not the desktop `80px`.
 - The landing page's scroll-spy JS reads `caliperNav.offsetHeight` at scroll time instead of a hardcoded `+80` — keep it that way if you touch that script.
 
-**Per-page inline styles beat shared.css media queries — every page must duplicate the mobile nav-hide rules.** Each page's inline `<style>` re-declares `.caliper-nav`/`.cal-scale`/`.jaw-slide`/`.jaw-fixed`/`.cal-links` unconditionally (desktop values) *after* `shared.css` in document order. Equal-specificity rules resolve by source order regardless of whether either side is inside a media query, so an unconditional inline rule silently beats `shared.css`'s `@media (max-width:820px)` override for the same property. Every project page duplicates the mobile override block (`.cal-scale, .jaw-slide, .jaw-fixed { display:none; }` etc.) inside its own `@media (max-width:820px)` — `index.html` was missing this block for a while and the jaw's vernier readout pill rendered on top of wrapped nav links on mobile. If you add a new page (or touch nav CSS on an existing one), copy the mobile override block verbatim from an existing project page's `<style>`; don't assume shared.css's version alone is enough.
+**Per-page inline styles beat shared.css — the unconditional duplicates are now gone, keep them gone.** Equal-specificity rules resolve by source order regardless of media queries, so an unconditional inline copy of a shared rule silently beats `shared.css` — including its `@media (max-width:820px)` override for the same property. Every page used to re-declare `.caliper-nav` / `.cal-scale` / `.cal-links` / `.jaw-*` / `.crosshair` / `.back-strip` / `.foot` / `#themeToggle` verbatim in its own `<style>`, which made those rules un-editable from one place. **Those duplicates have been deleted from all seven pages.** Do not reintroduce them: if a shared component needs a change, change `shared.css`.
+
+What each page *does* still duplicate — deliberately — is the mobile override block inside its own `@media (max-width:820px)` (`.cal-scale, .jaw-slide, .jaw-fixed { display:none; }`, the `.cal-links` dropdown, `.nav-burger`, `#themeToggle` margin). Keep that. If you add a new page, copy that media block verbatim from an existing project page.
 
 **`.ov-ticker-track`'s `width:max-content` can blow out the `.lower` grid.** The marquee track is intentionally sized to its full (duplicated) content and marked `white-space:nowrap` so the CSS scroll animation has something to translate. Its `overflow:hidden` parent (`.ov-ticker`) does *not* stop that intrinsic width from propagating into the shared CSS Grid `1fr` column that `.info-col` and `.work-main` both sit in — grid tracks default to `minmax(auto, 1fr)`, and `auto` there resolves to the largest min-content contribution of any item in the track, ticker included. Without a fix this forces the whole `.lower` grid 1500px+ wide even at mobile viewport widths, silently clipped by `body{overflow-x:hidden}` (no visible scrollbar, but text reflows at the wrong width — this caused the `CAL.COM/BEDANTA-M` link and `WORK` row dates to wrap/crowd oddly). Fixed with `min-width: 0` on `.info-col` and `.work-main` (the grid items) — keep it in place; don't remove it as "unnecessary" without re-testing at ≤820px.
 
@@ -97,7 +105,8 @@ body                — base type, cursor:none on hover devices
   .h-line / .v-line — position:fixed lines (NOT children of transformed ancestor)
   .coord            — coordinate chip (translated via JS inline style)
 .lower              — 2-col grid (info-col + work-main)
-.info-col           — mission text + tools list
+.info-col           — mission text (sentence case, var(--measure)) + tools list; the `mono` class belongs on
+                      the h4/.tools/.work-list labels, NOT on the <aside>
 .work-main          — right column: ov-card (Clear) + ov-card (Medlock) + index table, stacked;
                       framed box on desktop — padding:var(--gap) var(--gap) 0 + 2px solid var(--line) border,
                       min-width:0 (grid-blowout guard, see gotcha below); padding/border both drop to 0/none
@@ -105,16 +114,22 @@ body                — base type, cursor:none on hover devices
   .ov-card          — project overview card (Clear Inc. / Medlock+); full 2px solid var(--line) border on all
                       sides, background:var(--line-soft) fill, margin-top gap between stacked cards; do NOT
                       add `mono` class to this wrapper — see ".mono uppercase cascades" gotcha below
-    .ov-topbar      — dark pill (company name) + role/date meta strip
+    .ov-topbar      — dark pill (company name, clamp(16px,1.7vw,22px) — the card's DISPLAY element) +
+                      role/date meta strip. The pill outranks everything else in the card on purpose
     .ov-ticker      — scrolling marquee of tags (CSS keyframe translateX, seamless via duplicated content —
                       spacing is per-item `margin`, not container `gap`, see ticker-loop gotcha above)
-    .ov-body        — Spectral headline + body paragraph + role/focus-area fields (normal case); headline/desc/
-                      fields run the card's full width — no max-width cap
+    .ov-body        — Spectral lead paragraph + body paragraph + role/focus-area fields (normal case), all
+                      capped at var(--measure). `.ov-headline` is a LEAD (Spectral 400 at --fs-lead), not a
+                      display line — it used to be 34px serif, which made a three-line sentence outrank the
+                      project's own name
     .ov-imgs        — two .ov-row flex rows, each with a .small (38%) + .large (flex:1) .ov-cell —
                       reproduces the source Figma's asymmetric 2x2 image grid
-    .ov-cta         — "View Full Case Study →" link to the project page; hover reveals a sliding
-                      underline (::after scaleX), same convention as the nav-link underline
+    .ov-cta         — "View Full Case Study →" bordered button to the project page; ink-invert on hover
+                      (the arrow nudges right). Was an 11px underline-on-hover text link — too small a
+                      target for the card's only action
 .index              — project table (80px · 1fr · 240px columns); vertical rule via ::after;
+                      real projects only — the 8 invented placeholder rows (Hyper-Industrial Identity,
+                      Brutalist Form Research, …) were removed; one non-clickable "In progress" row remains;
                       trimmed to non-compilation projects only — Clear/Medlock live as .ov-card above it, not as rows;
                       margin-top gap above it (bigger than the ov-card-to-ov-card gap) separates it from Medlock's card
 .foot               — footer
@@ -144,12 +159,19 @@ Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks t
 Each project page loads `shared.css` + `shared.js` for infrastructure and keeps only layout CSS inline. Shared structure:
 
 ```
+.read-progress      — 4px fixed strip at top:0, fills with --ink as the reader descends. Markup is one line
+                      per page (`<div class="read-progress" id="readProgress"><i></i></div>`), CSS in
+                      shared.css, JS in shared.js (no-ops when the id is absent, e.g. index.html)
 .back-strip         — breadcrumb bar (← Index / Project Name)
 .proj-header        — large title block
   .proj-eyebrow     — client · year · category metadata
   .proj-title       — Spectral serif, large display
   .proj-subtitle    — body-sized descriptor
   .proj-meta-bar    — 4-col grid: Role · Team · Timeline · Status
+.sec-rail           — horizontal §-jump list under the hero, on the pages that DON'T carry a sub-project
+                      index table (debunked, cadance, wheres-my-money). Each link targets a
+                      `.section-label` id="s01"…; those pages now carry those ids + scroll-margin-top:66px.
+                      Clear and Medlock use their full .index table in the hero slot instead — same job.
 .proj-hero-media    — full-bleed hero zone. On project-clear.html / project-medlock.html this is now a
                       sub-project/section index table (reuses the .index/.row pattern from index.html)
                       instead of an image — one row per §-section, linking to `#s01`, `#s02`, … below.
@@ -218,8 +240,9 @@ If a new project is a single case study (not a multi-project compilation), it st
 |---|---|---|---|
 | 01 | DeBunKeD | `project-debunked.html` | UX Research |
 | 02 | Cadance Run Club | `project-cadance.html` | Branding |
-| 03–10 | Placeholder rows (non-clickable, dimmed) | — | — |
+| 03 | Where's My Money? | `project-wheres-my-money.html` | Product Design |
+| 04 | "In progress / More soon" (single non-clickable row) | — | — |
 
-`project-01.html` (Hyper-Industrial Identity) exists but is unlinked — fake placeholder content. Row 03 reserves its slot; relink when real content lands. `project-clear.html` has 7 commented `IMAGE SLOT` markers — restore `.case-img` frames when screenshots arrive.
+The eight invented placeholder rows that used to fill 04–11 were removed — they were fabricated project names at 45% opacity, and eight of eleven rows reading as filler undercut the three real case studies. `project-01.html` (Hyper-Industrial Identity) still exists but is unlinked — fake placeholder content; give it a real row when real content lands. `project-clear.html` has 7 commented `IMAGE SLOT` markers — restore `.case-img` frames when screenshots arrive.
 
 When adding a new single-case-study project: (1) create `project-<slug>.html`, (2) add `assets/<slug>/` for images, (3) add `<a href="project-<slug>.html" class="row">` in `index.html`'s `.index` table with the next sequential ID, (4) bump placeholder IDs if needed. When adding a new compilation-style project (multiple sub-projects, like Clear/Medlock), give it an `.ov-card` overview block in `.work-main` instead of an `.index` row.

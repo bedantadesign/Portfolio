@@ -128,6 +128,30 @@
     isNavHovered: function () { return navHovered; }
   };
 
+  /* ── Reading progress ──
+     Long case studies gave no sense of "how much is left". This fills the
+     nav's top rule as the reader descends. No-ops when #readProgress is
+     absent (landing page), so it costs nothing there. */
+  (function () {
+    var bar = document.getElementById('readProgress');
+    if (!bar) return;
+    var fill = bar.firstElementChild;
+    if (!fill) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var scrollable = doc.scrollHeight - window.innerHeight;
+      var pct = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+      fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  })();
+
   /* ── Chat widget (Ask_Bedanta.AI) ──
      Stage 1: talks to /api/chat (Vercel Edge Function → Claude Haiku).
      Client-side guards here are UX niceties, not real abuse prevention —
@@ -316,7 +340,7 @@
 
   var edgePoints = roundedRect(TRACK_W, TRACK_H, TRACK_R).getPoints(160);
   var edgeGeo = new THREE.BufferGeometry().setFromPoints(edgePoints);
-  var edgeMat = new THREE.LineBasicMaterial({ color: 0x5b6cff, transparent: true, opacity: 0.55 });
+  var edgeMat = new THREE.LineBasicMaterial({ color: 0x6d7cff, transparent: true, opacity: 0.55 });
   var edge = new THREE.LineLoop(edgeGeo, edgeMat);
   edge.position.z = 0.31;
   group.add(edge);
@@ -343,7 +367,7 @@
   var C = {
     track: [0x0d1235, 0xd8d8d5],
     knob: [0x1a2060, 0xffffff],
-    edge: [0x5b6cff, 0x1f2bc4],
+    edge: [0x6d7cff, 0x1f2bc4],
     ambient: [0.55, 0.9],
     glow: [2.2, 1.1]
   };

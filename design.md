@@ -13,8 +13,9 @@ Blueprint / drafting sheet aesthetic. Every element references technical drawing
 |---|---|---|
 | `--paper` | `#e8e8e5` | Background |
 | `--ink` | `#1f2bc4` | Primary color, all text, lines |
-| `--ink-soft` | `rgba(31,43,196,0.55)` | Labels, captions, soft text |
-| `--line` | `rgba(31,43,196,0.22)` | Borders, dividers |
+| `--ink-soft` | `rgba(31,43,196,0.75)` | Labels, captions, secondary prose — 4.6:1, WCAG AA |
+| `--ink-faint` | `rgba(31,43,196,0.5)` | Decorative marks only (ticker, SVG dimension labels, vernier unit) |
+| `--line` | `rgba(31,43,196,0.30)` | Borders, dividers |
 | `--line-soft` | `rgba(31,43,196,0.10)` | Grid, background lines |
 | `--invert` | `#e8e8e5` | Text on ink backgrounds |
 | `--invert-soft` | `rgba(232,232,229,0.7)` | Soft text on ink backgrounds |
@@ -23,9 +24,10 @@ Blueprint / drafting sheet aesthetic. Every element references technical drawing
 | Token | Value | Use |
 |---|---|---|
 | `--paper` | `#0a0e2a` | Deep navy background |
-| `--ink` | `#5b6cff` | Electric blue — primary |
-| `--ink-soft` | `rgba(125,138,255,0.6)` | Labels |
-| `--line` | `rgba(91,108,255,0.26)` | Borders |
+| `--ink` | `#6d7cff` | Electric blue — primary, 5.4:1 on navy |
+| `--ink-soft` | `rgba(125,138,255,0.86)` | Labels, secondary prose — 4.8:1 |
+| `--ink-faint` | `rgba(125,138,255,0.55)` | Decorative marks only |
+| `--line` | `rgba(91,108,255,0.34)` | Borders |
 | `--line-soft` | `rgba(91,108,255,0.10)` | Grid lines |
 | `--invert` | `#0a0e2a` | Text on ink backgrounds |
 | `--invert-soft` | `rgba(10,14,42,0.72)` | Soft text on ink backgrounds |
@@ -48,19 +50,37 @@ Display use only.
 ### JetBrains Mono
 Everything else.
 
-| Element | Size | Weight | Tracking |
-|---|---|---|---|
-| Nav links | `clamp(13px, 1.4vw, 20px)` | 500 | — |
-| Theme toggle label | `clamp(11px, 1.1vw, 16px)` | 500 | `0.06em` |
-| Protfolio_vol.01 | `clamp(20px, 2.6vw, 38px)` | 500 | — |
-| Grid unit / Material captions | `clamp(12px, 1.1vw, 16px)` | 500 | — |
-| Index row name | `clamp(13px, 1.4vw, 15px)` | 700 | `0.02em` |
-| Index ID / category | `10–12px` | 400–500 | — |
-| Ruler ticks | `9px` | 400 | — |
-| Coord chip | `9px` | 400 | `0.08em` |
-| Footer | `10px` | 400 | — |
+**Five-step scale, defined once in `shared.css`.** Nothing on the site should
+carry a bare px `font-size` — pick the nearest step.
 
-`.mono` utility class: JetBrains Mono + `text-transform: uppercase` + `letter-spacing: 0.08em`.
+| Token | Value | Use |
+|---|---|---|
+| `--fs-micro` | `clamp(10px, 0.75vw, 11px)` | Registration marks, unit suffixes, § numbers |
+| `--fs-label` | `clamp(11px, 0.85vw, 12px)` | Uppercase mono labels, captions, meta strips, tags |
+| `--fs-meta` | `clamp(12px, 1vw, 13px)` | Small values — index ids/categories, field values, chat |
+| `--fs-body` | `clamp(15px, 1.15vw, 17px)` | Running prose |
+| `--fs-lead` | `clamp(17px, 1.5vw, 21px)` | The one paragraph under a title (`.proj-subtitle`, `.ov-headline`, `.case-tagline`) |
+
+Display sizes stay per-page: wordmark `clamp(60px, 17vw, 242px)`, project
+titles `clamp(56px, 10vw, 160px)`–`clamp(72px, 14vw, 200px)`, case titles
+`clamp(32px, 4.5vw, 56px)`.
+
+### Measure and leading
+| Token | Value | Use |
+|---|---|---|
+| `--measure` | `68ch` | Max line length for any running prose |
+| `--measure-tight` | `54ch` | Narrow columns |
+| `--lh-body` | `1.8` | Leading for prose (monospace needs the air) |
+
+Mono runs ~0.6em per character, so `68ch` ≈ 62 visual characters at
+`--fs-body` — the top of the comfortable 45–75 range. Numbered lists
+(`.decision`, `.finding`, `.num-item`, …) sit in `28px 1fr` grids whose
+dividers still run full width; only the text column is capped, via a shared
+`> div` rule.
+
+`.mono` utility class: JetBrains Mono + `text-transform: uppercase` +
+`letter-spacing: 0.08em`. **Only ever put it on a label element, never on a
+container that holds prose** — it inherits down and force-uppercases body copy.
 
 ---
 
@@ -159,6 +179,19 @@ Hover-devices-only drag tool layered over the hero (SVG `.dim-layer`, same eleme
 - **LAB_01** — the nav's 3D theme toggle, mirrored onto a second canvas at full cell width (`aspect-ratio: 2.5/1` to match the pill's proportions). One real `WebGLRenderer`; the mirror is a 2D-context `drawImage` copy each frame, sharing the same drag/click state — see CLAUDE.md's WebGL-context gotcha for why.
 - **LAB_02** — 4 buttons with a hard offset-shadow "block" look (`4px 4px 0 var(--ink)`) that flattens + shifts on press (margin-swap, not `transform`, so siblings don't jump), plus a synthesized Web Audio click and `navigator.vibrate` haptic. Feel demo only, not wired to a real action.
 - **LAB_03** — drag-to-rotate wireframe icosahedron (Three.js), ink-colored and theme-reactive, idle auto-drift + inertia decay when untouched.
+
+### Reading progress (`.read-progress`)
+Fixed 4px strip at `top: 0`, sitting over the caliper nav's top rule, that
+fills with `--ink` as the reader descends. Present on all five project pages,
+absent on the landing page. Driven by `shared.js`, which no-ops when
+`#readProgress` is missing.
+
+### Section rail (`.sec-rail`)
+Horizontal jump list under the hero on project pages that don't already carry a
+sub-project index table (debunked, cadance, wheres-my-money). Reads
+`N SECTIONS · 01 OVERVIEW · 02 PROBLEM · …`, each link targeting the matching
+`.section-label` `id="s01"`. Clear and Medlock use their full `.index` table in
+the hero slot instead — same job, richer form. Wraps to a block grid ≤820px.
 
 ### Chat widget (`Ask_Bedanta.AI`)
 Fixed bottom-right on all pages — `✦` FAB opens a square panel (no rounded corners, matches the rest of the site) with a dark `.chat-head` pill styled like `.ov-pill`/`.jaw-window`. Messages render as label+text rows (`YOU` / `BEDANTA`), not chat bubbles — keeps the technical/terminal feel instead of a soft messaging-app look. Backed by `api/chat.js` (Groq); see CLAUDE.md for the full backend writeup.

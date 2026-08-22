@@ -5,8 +5,13 @@
 :root {
   --paper: #e8e8e5;
   --ink: #1f2bc4;
-  --ink-soft: rgba(31, 43, 196, 0.55);
-  --line: rgba(31, 43, 196, 0.22);
+  /* --ink-soft carries real reading copy (captions, meta, secondary prose).
+     It was 0.55 alpha = 2.95:1 on paper — below WCAG AA. 0.75 → 4.6:1. */
+  --ink-soft: rgba(31, 43, 196, 0.75);
+  /* --ink-faint is for marks that are decoration, never text you must read:
+     ticker tags, SVG dimension labels, vernier units. */
+  --ink-faint: rgba(31, 43, 196, 0.5);
+  --line: rgba(31, 43, 196, 0.30);
   --line-soft: rgba(31, 43, 196, 0.10);
   --invert: #e8e8e5;
   --invert-soft: rgba(232, 232, 229, 0.7);
@@ -14,12 +19,37 @@
   --pad-x: clamp(20px, 4vw, 56px);
   --pad-y: clamp(18px, 2.4vw, 30px);
   --gap: clamp(16px, 2vw, 32px);
+
+  /* ── Type scale ──────────────────────────────────────────────
+     Five steps, fluid. Everything on the site should land on one
+     of these; nothing should carry a bare px font-size.
+       micro  — registration marks, unit suffixes, table ids
+       label  — uppercase mono labels, captions, meta, tags
+       meta   — small values (index ids, categories)
+       body   — running prose
+       lead   — the one paragraph under a title
+     Display sizes stay per-page (wordmark, project titles). */
+  --fs-micro: clamp(10px, 0.75vw, 11px);
+  --fs-label: clamp(11px, 0.85vw, 12px);
+  --fs-meta: clamp(12px, 1vw, 13px);
+  --fs-body: clamp(15px, 1.15vw, 17px);
+  --fs-lead: clamp(17px, 1.5vw, 21px);
+
+  /* Reading measure. Mono runs ~0.6em/char, so 68ch ≈ 62 visual chars
+     at --fs-body — the top of the comfortable 45–75 range. */
+  --measure: 68ch;
+  --measure-tight: 54ch;
+  --lh-body: 1.8;
 }
 [data-theme="dark"] {
   --paper: #0a0e2a;
-  --ink: #5b6cff;
-  --ink-soft: rgba(125, 138, 255, 0.6);
-  --line: rgba(91, 108, 255, 0.26);
+  /* #5b6cff was 4.54:1 on navy — technically AA, but it reads dim at body
+     sizes. #6d7cff is the same hue at 5.4:1. */
+  --ink: #6d7cff;
+  /* 0.6 alpha was 3.0:1 on navy. 0.86 → 4.8:1. */
+  --ink-soft: rgba(125, 138, 255, 0.86);
+  --ink-faint: rgba(125, 138, 255, 0.55);
+  --line: rgba(91, 108, 255, 0.34);
   --line-soft: rgba(91, 108, 255, 0.10);
   --invert: #0a0e2a;
   --invert-soft: rgba(10, 14, 42, 0.72);
@@ -81,7 +111,7 @@ body {
 .jaw-slide { position: absolute; top: calc(100% - 5px); left: 0; transform: translateX(var(--jaw-x, 0px)) translateX(-50%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 5; }
 .jaw-window { display: flex; align-items: baseline; gap: 3px; background: var(--paper); border: 2px solid var(--ink); padding: 2px 6px 2px 5px; white-space: nowrap; transition: background 0.35s ease, border-color 0.35s ease; }
 .jaw-mm { font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 700; color: var(--ink); letter-spacing: 0.04em; transition: color 0.35s ease; }
-.jaw-unit { font-family: "JetBrains Mono", monospace; font-size: 7px; color: var(--ink-soft); letter-spacing: 0.1em; transition: color 0.35s ease; }
+.jaw-unit { font-family: "JetBrains Mono", monospace; font-size: 7px; color: var(--ink-faint); letter-spacing: 0.1em; transition: color 0.35s ease; }
 .jaw-tooth { width: 14px; height: 24px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: var(--paper); transform: scaleY(0); transform-origin: top; transition: transform 0.22s ease, border-color 0.35s ease, background 0.35s ease; }
 .jaw-slide.open .jaw-tooth { transform: scaleY(1); }
 .jaw-fixed { position: absolute; bottom: 0; width: 2px; height: 5px; background: var(--ink); pointer-events: none; z-index: 4; transition: background 0.35s ease; }
@@ -98,14 +128,14 @@ body {
 @media (hover: none) { .crosshair { display: none; } }
 
 /* ── Back strip (project pages) ── */
-.back-strip { padding: clamp(10px, 1.2vw, 16px) var(--pad-x); border-bottom: 2px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.back-strip { padding: clamp(12px, 1.4vw, 18px) var(--pad-x); border-bottom: 2px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; }
 .back-strip a { color: var(--ink-soft); text-decoration: none; transition: color 0.18s ease; }
 .back-strip a:hover { color: var(--ink); }
 .back-strip .sep { color: var(--line); }
 .back-strip .crumb { color: var(--ink-soft); }
 
 /* ── Footer ── */
-.foot { display: flex; justify-content: space-between; padding: 18px var(--pad-x); border-top: 2px solid var(--line); font-size: 10px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+.foot { display: flex; justify-content: space-between; gap: var(--gap); flex-wrap: wrap; padding: clamp(20px, 2.4vw, 28px) var(--pad-x); border-top: 2px solid var(--line); font-size: var(--fs-label); color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* ── Chat widget (Ask_Bedanta.AI) ── */
 .chat-widget { position: fixed; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); z-index: 40; }
@@ -133,11 +163,11 @@ body {
   font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
   transition: background 0.35s ease, color 0.35s ease;
 }
-.chat-head .ch-status { color: var(--invert-soft); font-size: 9px; }
+.chat-head .ch-status { color: var(--invert-soft); font-size: var(--fs-micro); }
 .chat-close { background: none; border: none; color: inherit; font-size: 13px; cursor: pointer; line-height: 1; padding: 2px; }
 .chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
-.chat-msg .cm-role { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
-.chat-msg .cm-text { font-size: 13px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
+.chat-msg .cm-role { font-size: var(--fs-micro); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
+.chat-msg .cm-text { font-size: var(--fs-meta); line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
 .chat-msg.from-user .cm-role { color: var(--ink); }
 .chat-msg.pending .cm-text { color: var(--ink-soft); }
 .chat-log .cm-error .cm-text { color: var(--ink-soft); }
@@ -178,6 +208,55 @@ body {
   .chat-panel { width: calc(100vw - 24px); height: min(70vh, 500px); right: 0; }
 }
 
+/* ── Case-study reading rules ──
+   These are NEW selectors, so they survive the per-page inline <style>
+   (which only ever redeclares the base class). Their whole job is to hold
+   running prose to one measure — the numbered lists below sit in
+   `28px 1fr` grids whose text column was otherwise ~115 characters wide.
+   The rules/dividers still run full width; only the copy is capped. */
+.decision > div, .finding > div, .hmw-item > div, .num-item > div, .pain-item > div,
+.deliverable > div, .metric-item > div { max-width: var(--measure); }
+.persona-list, .persona-quote, .feature-desc, .ov-cap-desc { max-width: var(--measure); }
+.body-text + .body-text { margin-top: 1em; }
+.section-content > p + p { margin-top: 1em; }
+
+/* Pull quotes were mono italic — a monospace face has no true italic, so the
+   browser synthesised an oblique. Spectral has a real one. */
+.pull-quote { font-family: "Spectral", serif; font-style: italic; font-size: var(--fs-lead); line-height: 1.5; max-width: var(--measure); }
+.pull-quote cite { font-family: "JetBrains Mono", monospace; font-style: normal; }
+
+/* Section labels are the page's wayfinding — give the § number weight. */
+.section-label .sec-num { font-weight: 700; }
+
+/* ── Reading progress ──
+   A 3px meter riding just under the caliper nav's bottom rule, so it travels
+   with the sticky nav at every viewport width without a hardcoded offset
+   (the nav's height is content-driven ≤820px). It lives INSIDE .caliper-nav
+   as an absolutely positioned last child; `bottom` is measured from the
+   padding box, so -7px clears the 4px border and leaves the 3px strip
+   sitting on paper. Do NOT move it to `position: fixed; top: 0` — there it
+   lands on the nav's own 4px ink rule and an ink fill is invisible.
+   No-ops if #readProgress is absent (landing page). */
+.read-progress { position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; z-index: 3; background: var(--line-soft); pointer-events: none; }
+.read-progress i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.08s linear; }
+@media (prefers-reduced-motion: reduce) { .read-progress i { transition: none; } }
+@media (max-width: 820px) { .read-progress { bottom: -5px; } }
+
+/* ── Section rail (project pages without a sub-project index) ──
+   Horizontal jump list under the hero: tells the reader up front how many
+   sections the case study has, and lets them skip. */
+.sec-rail { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: 2px solid var(--line); background: var(--line-soft); }
+.sec-rail .sr-label { display: flex; align-items: center; padding: clamp(12px, 1.4vw, 16px) var(--pad-x); font-size: var(--fs-micro); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); border-right: 2px solid var(--line); }
+.sec-rail a { display: flex; align-items: baseline; gap: 8px; padding: clamp(12px, 1.4vw, 16px) clamp(14px, 1.6vw, 22px); border-right: 2px solid var(--line); text-decoration: none; color: var(--ink); font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; transition: background 0.18s ease, color 0.18s ease; }
+.sec-rail a:last-child { border-right: none; }
+.sec-rail a .sr-num { font-size: var(--fs-micro); color: var(--ink-soft); transition: color 0.18s ease; }
+.sec-rail a:hover { background: var(--ink); color: var(--invert); }
+.sec-rail a:hover .sr-num { color: var(--invert-soft); }
+@media (max-width: 820px) {
+  .sec-rail .sr-label { width: 100%; border-right: none; border-bottom: 2px solid var(--line); }
+  .sec-rail a { flex: 1 1 auto; }
+}
+
 /* ── Utilities (replace inline styles) ── */
 .img-fluid { width: 100%; height: auto; display: block; }
 .img-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -195,6 +274,8 @@ body {
 .mt-xl { margin-top: clamp(32px, 4vw, 52px); }
 .w-slim { max-width: 420px; }
 .w-narrow { max-width: 480px; }
+.measure { max-width: var(--measure); }
+.measure-tight { max-width: var(--measure-tight); }
 
 /* ── Accessibility ── */
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -225,7 +306,7 @@ body {
   :root { --paper: #ffffff; --ink: #1a1a1a; --ink-soft: #555555; --line: #cccccc; --line-soft: #eeeeee; --invert: #ffffff; --invert-soft: #f5f5f5; }
   [data-theme="dark"] { --paper: #ffffff; --ink: #1a1a1a; --ink-soft: #555555; --line: #cccccc; --line-soft: #eeeeee; --invert: #ffffff; --invert-soft: #f5f5f5; }
   body { cursor: auto; }
-  .crosshair, .caliper-nav, .skip-link, .back-strip, .proj-nav, .chat-widget { display: none !important; }
+  .crosshair, .caliper-nav, .skip-link, .back-strip, .proj-nav, .chat-widget, .read-progress, .sec-rail { display: none !important; }
   .sheet { background-image: none; }
   .section-label { position: static; }
   a { color: inherit; text-decoration: none; }

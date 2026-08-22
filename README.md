@@ -83,8 +83,13 @@ Loaded via Google Fonts:
 | `--paper` (light) | `#e8e8e5` |
 | `--ink` (light) | `#1f2bc4` |
 | `--paper` (dark) | `#0a0e2a` |
-| `--ink` (dark) | `#5b6cff` |
+| `--ink` (dark) | `#6d7cff` |
 | `--grid` | `44px` |
 | `--pad-x` | `clamp(20px, 4vw, 56px)` |
 | `--pad-y` | `clamp(18px, 2.4vw, 30px)` |
 | `--gap` | `clamp(16px, 2vw, 32px)` |
+| `--ink-soft` (light) | `rgba(31,43,196,0.75)` — secondary text, AA 4.6:1 |
+| `--ink-faint` (light) | `rgba(31,43,196,0.5)` — decorative marks only |
+| `--fs-micro` / `--fs-label` / `--fs-meta` / `--fs-body` / `--fs-lead` | type scale |
+| `--measure` | `68ch` — prose line length cap |
+| `--lh-body` | `1.8` |
