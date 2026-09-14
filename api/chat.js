@@ -1,7 +1,7 @@
 /* Ask_Bedanta.AI — Vercel Edge Function.
-   Zero-dependency proxy to Groq's OpenAI-compatible API (free tier,
-   Llama 3.1 8B): keeps GROQ_API_KEY server-side, the static frontend just
-   POSTs conversation history here. Stage 1 (per project scoping): max_tokens
+   Zero-dependency proxy to Groq's OpenAI-compatible API (free tier):
+   keeps GROQ_API_KEY server-side, the static frontend just POSTs
+   conversation history here. Stage 1 (per project scoping): max_tokens
    cap + message trimming bound per-request cost (moot on a free model, kept
    anyway so a future swap to a paid model stays safe by default). IP
    rate-limiting, a hard budget kill-switch, and a CAPTCHA gate on first
@@ -9,7 +9,12 @@
 
 export const config = { runtime: 'edge' };
 
-const MODEL = 'llama-3.1-8b-instant';
+/* Groq retired llama-3.1-8b-instant (404 model_not_found). Confirmed live
+   via GET /openai/v1/models against the project's own GROQ_API_KEY on
+   2026-09-14 — gpt-oss-20b is the closest replacement to the old small/fast
+   8b-instant tier. If this 404s again, re-check that endpoint for the
+   current model list before guessing a name. */
+const MODEL = 'openai/gpt-oss-20b';
 const MAX_TOKENS = 400;
 const MAX_HISTORY = 8;
 const MAX_MESSAGE_CHARS = 2000;
