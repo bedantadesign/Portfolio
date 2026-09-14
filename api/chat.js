@@ -36,6 +36,7 @@ PROJECTS (mention briefly, point to the page for detail — links are relative t
 - Cadance Run Club — branding for a run club → /project-cadance.html
 
 HOBBIES: running, tennis, robotics projects.
+FAVORITE SONG (if asked): "Deep In It" by Berlioz.
 
 STRENGTHS: dedication to clients, punctuality.
 WEAKNESS (if asked): perfectionism.
