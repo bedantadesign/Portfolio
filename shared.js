@@ -321,52 +321,58 @@
         return g;
       }
 
-      /* Explode directions below are authored as plain small numbers, then
-         scaled anisotropically here — heavily along X, gently on Y/Z — so
-         the spread's own aspect ratio roughly matches the footer band's
-         (wide and short) instead of fighting it. Tune these two constants,
-         not the vectors, to make the drawing fill more/less of the band. */
-      var SPREAD_X = 3.6, SPREAD_Y = 0.55, SPREAD_Z = 0.3;
-      function explode(x, y, z) { return new THREE.Vector3(x * SPREAD_X, y * SPREAD_Y, z * SPREAD_Z); }
-
-      /* Each part: wireframe group, assembled (rest) offset, exploded
-         (scrolled-into-view) offset. Explode is additive on top of the
-         assembled position, spread mostly along X so the teardown reads
-         left-to-right across the footer's width. */
+      /* Real exploded-view drawings pull every part apart along ONE common
+         axis (the order you'd thread them off a shaft), not scatter each
+         part in its own direction — that shared axis is what reads as "one
+         object coming apart" instead of "random debris". So every part's
+         explode offset here is dominantly +/-X, in assembly order, with
+         only a hairline Y/Z nudge to keep overlapping silhouettes legible. */
       var parts = [
         { // beam — the long ruler, stays near-put as the backbone
           group: wirePart([{ geo: new THREE.BoxGeometry(3.6, 0.16, 0.12), pos: [0.3, 0, 0] }]),
-          from: new THREE.Vector3(0, 0, 0), to: explode(0.06, 0, 0)
+          from: new THREE.Vector3(0, 0, 0), to: new THREE.Vector3(0.1, 0, 0)
         },
         { // fixed jaw — tooth + base at the beam's left end
           group: wirePart([
             { geo: new THREE.BoxGeometry(0.16, 0.9, 0.14), pos: [-1.5, 0.33, 0] },
             { geo: new THREE.BoxGeometry(0.34, 0.2, 0.16), pos: [-1.5, -0.02, 0] }
           ]),
-          from: new THREE.Vector3(0, 0, 0), to: explode(-2.0, 0.3, -0.2)
+          from: new THREE.Vector3(0, 0, 0), to: new THREE.Vector3(-1.6, 0.05, 0)
         },
         { // slide carriage — rides the beam, own tooth mirrors the fixed one
           group: wirePart([
             { geo: new THREE.BoxGeometry(0.32, 0.46, 0.2), pos: [-1.05, 0.08, 0] },
             { geo: new THREE.BoxGeometry(0.15, 0.82, 0.12), pos: [-1.05, 0.3, 0] }
           ]),
-          from: new THREE.Vector3(0, 0, 0), to: explode(0.8, 0.15, 0.4)
+          from: new THREE.Vector3(0, 0, 0), to: new THREE.Vector3(0.55, 0, 0)
         },
         { // vernier scale plate — flat plate on the carriage's front face
           group: wirePart([{ geo: new THREE.BoxGeometry(0.5, 0.34, 0.03), pos: [-1.05, 0.08, 0.18] }]),
-          from: new THREE.Vector3(0, 0, 0), to: explode(1.9, -0.1, 0.7)
+          from: new THREE.Vector3(0, 0, 0), to: new THREE.Vector3(1.15, -0.08, 0.08)
         },
         { // lock screw — small cylinder on top of the carriage
           group: wirePart([{ geo: new THREE.CylinderGeometry(0.07, 0.07, 0.3, 10), pos: [-1.05, 0.62, 0] }]),
-          from: new THREE.Vector3(0, 0, 0), to: explode(1.4, 0.5, -0.3)
+          from: new THREE.Vector3(0, 0, 0), to: new THREE.Vector3(1.65, 0.1, 0)
         },
         { // depth rod — thin rod riding the back of the beam, out the right end.
           // Cylinder is authored along Y; rotate the geometry itself (not the
           // group) so its assembled/exploded offsets stay plain X/Y/Z moves.
           group: wirePart([{ geo: new THREE.CylinderGeometry(0.04, 0.04, 1.7, 8).rotateZ(Math.PI / 2), pos: [0.9, -0.08, -0.17] }]),
-          from: new THREE.Vector3(0, 0, 0), to: explode(2.3, -0.2, -0.45)
+          from: new THREE.Vector3(0, 0, 0), to: new THREE.Vector3(2.2, -0.06, -0.06)
         }
       ];
+
+      // Explosion-axis guide — a single dashed line running through the
+      // whole row (the convention real exploded-view drawings use to show
+      // parts came apart along one shaft). Static regardless of scroll
+      // progress; excluded from the auto-fit bbox below on purpose so a
+      // couple of pixels of overrun at the edges is fine.
+      var axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(3.6, 0, 0)]);
+      var axisMat = new THREE.LineDashedMaterial({ color: 0x1f2bc4, transparent: true, opacity: 0.35, dashSize: 0.08, gapSize: 0.07 });
+      var axisLine = new THREE.Line(axisGeo, axisMat);
+      axisLine.computeLineDistances();
+      scene.add(axisLine);
+      lineMats.push(axisMat);
 
       function syncColors() {
         var v = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
