@@ -77,7 +77,11 @@ What each page *does* still duplicate — deliberately — is the mobile overrid
 
 **Marquee loops using flex `gap` + `translateX(-50%)` snap/stutter — use `margin` instead.** `.ov-ticker-track` duplicates its tag list once and animates `translateX(0)` → `translateX(-50%)` for a seamless loop. If the spacing between items comes from a flex `gap`, the total item count is always even but the total *gap* count is always odd (N items → N−1 gaps; two duplicated halves → one extra "seam" gap connecting them) — so `-50%` of the total width lands half a gap short of the actual repeat point, producing a visible jump every cycle. Fixed by removing `gap` from `.ov-ticker-track` and giving each child (`> *`) its own `margin-right` instead — every item then carries its own trailing space, so the halves are truly identical in width and `-50%` lands exactly on the seam. Don't swap this back to `gap` without re-checking the loop.
 
-**Don't spin up a second live WebGL context for a widget that already has one — mirror it instead.** The Interaction Lab's LAB_01 cell wanted the same 3D theme toggle shown in the nav. A naive second `THREE.WebGLRenderer` instance (same shadow-mapped scene, duplicated) rendered blank on some devices/browsers — some environments silently cap or evict WebGL contexts once too many are live on one page, with no thrown error to catch. Fixed in `shared.js`: `initThemeToggle(canvas)` owns the *one* real renderer; `toggle.addMirror(canvas)` (exposed as `window.draftsman.initThemeToggle`) instead blits the primary canvas into a plain `2D` context on the mirror canvas every animation frame via `drawImage`, and wires the same pointer/keyboard handlers onto it so dragging either canvas drives the single shared `target`/`pos` state. If you need this widget in a third place, add another mirror — don't add another `WebGLRenderer`.
+**Don't spin up a second live WebGL context for a widget that already has one — mirror it instead.** The Interaction Lab's LAB_01 cell wanted the same 3D theme toggle shown in the nav. A naive second `THREE.WebGLRenderer` instance (same shadow-mapped scene, duplicated) rendered blank on some devices/browsers — some environments silently cap or evict WebGL contexts once too many are live on one page, with no thrown error to catch. Fixed in `shared.js`: `initThemeToggle(canvas)` owns the *one* real renderer; `toggle.addMirror(canvas)` (exposed as `window.draftsman.initThemeToggle`) instead blits the primary canvas into a plain `2D` context on the mirror canvas every animation frame via `drawImage`, and wires the same pointer/keyboard handlers onto it so dragging either canvas drives the single shared `target`/`pos` state. If you need this widget in a third place, add another mirror — don't add another `WebGLRenderer`. This rule is about duplicating the *same* scene — it's fine (and already done, see LAB_03 and the footer exploded-view below) to run a second/third independent `WebGLRenderer` for genuinely different content; each page carries at most two real renderers (nav toggle + footer exploded-view), three on index.html (+ LAB_03).
+
+**Footer exploded-view auto-fit camera — read this before hand-tuning frustum bounds again.** `shared.js`'s footer widget (see JS responsibilities #10) uses a fixed isometric `OrthographicCamera` sized by projecting the assembly's true bounding box into camera space rather than picking `left/right/top/bottom` by hand — hand-tuning against a rotated iso camera doesn't converge (four iterations of guessing frustum numbers all failed before this was written). Two gotchas if you touch this camera again:
+- A **symmetric** iso direction (equal X/Z offset, e.g. `(1,1,1)`) makes the camera's "up" vector pick up a large component of world X — so widening a horizontal explode inflates the *vertical* frustum requirement too, not just the horizontal one. `isoDir` here is deliberately asymmetric (`(0.22, 0.5, 1)`, Z-dominant) specifically to keep X-explode mapping to screen-width instead of leaking into screen-height.
+- The scroll-progress formula normalizes against the **element's own height** (`(vh - rect.top) / rect.height`), not against `window.innerHeight`. A footer is the last thing on the page, so its top can never scroll past 0 — a `1 - rect.top/vh` formula caps progress well under 1 and the explode never completes. Don't swap this back to a `vh`-relative formula.
 
 ## CSS architecture
 
@@ -132,7 +136,21 @@ body                — base type, cursor:none on hover devices
                       Brutalist Form Research, …) were removed; one non-clickable "In progress" row remains;
                       trimmed to non-compilation projects only — Clear/Medlock live as .ov-card above it, not as rows;
                       margin-top gap above it (bigger than the ov-card-to-ov-card gap) separates it from Medlock's card
-.foot               — footer
+.foot               — footer title block, shared across all 7 pages (defined once in shared.css, JS in
+                      shared.js — only the markup is duplicated per page, like the chat widget)
+  .foot-explode     — full-bleed band, horizontal Three.js exploded-view drawing of the site's own vernier
+                      caliper motif (id="footExplode" wraps #fbCanvas). Fixed isometric camera, no drag —
+                      the only interaction is scroll: parts separate as the footer scrolls into view and
+                      reassemble on the way back up. Renderer is created lazily (IntersectionObserver) only
+                      once the band nears the viewport. Hidden ≤820px (see shared responsive block below).
+    .fb-canvas      — the canvas itself
+    .fb-scale       — decorative CSS-only tick strip along the band's bottom edge (same repeating-gradient
+                      technique as .cal-scale)
+  .fb-plate         — blueprint parts-list plate below the drawing; mirrors the .proj-meta-bar pattern from
+                      project pages. Absorbs the footer's real content (copyright, per-page slug) as two of
+                      its four cells — Drawing/Scale are decorative dressing, Sheet/Issued are the real text
+    .fb-cell        — one labeled field (.fb-k label + .fb-v value); border-left dividers between cells,
+                      stacks to 1 column with border-top dividers ≤820px
 .chat-widget        — fixed bottom-right chat FAB + panel, see "Chatbot (Ask_Bedanta.AI)" below
 ```
 
@@ -152,7 +170,7 @@ body                — base type, cursor:none on hover devices
                       [data-theme]. Idle auto-drift + inertia decay on release when untouched.
 ```
 
-Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks to 1 col, index columns tighten to `44px · 1fr · 100px` (rows switch to `height:auto`+`min-height` so wrapped long titles don't overflow the row box), ov-card rows/fields stack to 1 col, crosshair hidden.
+Single breakpoint at `820px`: nav scale strip hidden, jaw hidden, lower stacks to 1 col, index columns tighten to `44px · 1fr · 100px` (rows switch to `height:auto`+`min-height` so wrapped long titles don't overflow the row box), ov-card rows/fields stack to 1 col, crosshair hidden, footer's `.foot-explode` drawing hidden (`.fb-plate` stacks to 1 col with the title block's fields still visible).
 
 ### Project pages (shared pattern across all project-*.html)
 
@@ -181,7 +199,8 @@ Each project page loads `shared.css` + `shared.js` for infrastructure and keeps 
                       also carries id="s01"/"s02"/… + scroll-margin-top:66px as the jump target for the index table above
   .section-content  — main content column
 .proj-nav           — 2-col ← prev / next → footer nav
-.foot               — copyright + project slug
+.foot               — footer title block (shared, see CSS architecture / index.html above — same markup
+                      pattern on every project page, only the .fb-plate "Sheet" field text differs)
 ```
 
 **Overlap gotcha on project pages:** `.section-label` must have `position:sticky; top:66px; z-index:2; background:var(--paper)` — the background prevents hero placeholders or images from scrolling under the label. Already set in all pages; do not remove.
@@ -197,6 +216,7 @@ Each project page loads `shared.css` + `shared.js` for infrastructure and keeps 
 7. **Hero image-frame tool (index.html only, hover devices)** — `drawFrame(parent, x1,y1,x2,y2)` draws a rect snapped to the 8px grid + corner registration ticks + a live `W × H MM` readout. `IMG_SLOTS` (array of `{src, ratio}`) holds the 24 `assets/hero/*.webp` images; `pickImage(w,h)` scores every slot by log-scale aspect-ratio distance to the drawn rect and returns the closest match (not round-robin) — add more `IMG_SLOTS` entries to fill gaps in ratio coverage rather than cycling. Empty `IMG_SLOTS` falls back to a dashed placeholder + `IMG_NN` ordinal tag.
 8. **Interaction Lab LAB_02 buttons (index.html only)** — `.fb-btn` press plays a synthesized Web Audio square-wave click (pitch rises per button index, lazily creates one shared `AudioContext`) and calls `navigator.vibrate(12)` where supported; both wrapped in `try/catch` so unsupported browsers just skip silently.
 9. **Chat widget (shared.js, all pages)** — guards on all required DOM ids existing, no-ops otherwise. Keeps an in-memory `history` (last 8 turns) and a soft client-side `MAX_TURNS` session cap (resets on reload — UX nicety, not real rate-limiting). POSTs `{ messages: history }` to `/api/chat`; renders the reply or falls back to a `mailto:` link on any error. See "Chatbot (Ask_Bedanta.AI)" below for the server side.
+10. **Footer exploded-view (Three.js, shared.js, all pages)** — guards on `#footExplode`/`#fbCanvas` existing, no-ops otherwise. Builds a 6-part wireframe (`EdgesGeometry` + `Points`, ink-colored, theme-synced the same way as LAB_03) of a vernier caliper — beam, fixed jaw, slide carriage, vernier plate, lock screw, depth rod — each with an assembled (local geometry position) and exploded (additive offset) position. A fixed isometric `OrthographicCamera` is auto-framed once at construction by projecting the assembly's true bounding box (assembled ∪ fully-exploded) into camera space — see the CLAUDE.md gotcha above before hand-tuning `left/right/top/bottom` again. No drag/click interaction; the only input is scroll — `progress` is `(vh - rect.top) / rect.height` on `#footExplode`, lerped each frame into a 0–1 `current` that drives every part's `from → to` position, so parts separate as the footer scrolls into view and reassemble on the way back up. The `WebGLRenderer` is created lazily via `IntersectionObserver` (`rootMargin: '400px 0px'`) so pages nobody scrolls to the bottom of never pay for a live WebGL context.
 
 ## Conventions
 

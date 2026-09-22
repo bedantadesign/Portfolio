@@ -275,6 +275,205 @@
     });
   })();
 
+  /* ── Footer exploded-view (Three.js) ──
+     Horizontal exploded-view drawing of the site's own vernier caliper
+     (the nav caliper motif, torn apart into its parts) sitting at the
+     bottom of the footer title block. Fixed isometric camera, no drag —
+     the only interaction is scroll: explode progress is driven by how
+     far the footer has entered the viewport, so parts separate as the
+     visitor scrolls down and reassemble on the way back up. Renderer is
+     created lazily (IntersectionObserver) only once the footer nears the
+     viewport, so pages nobody scrolls to the bottom of never pay for a
+     live WebGL context. Guards on DOM + THREE existing; no-ops otherwise. */
+  (function () {
+    var wrap = document.getElementById('footExplode');
+    var canvas = document.getElementById('fbCanvas');
+    if (!wrap || !canvas) return;
+
+    var started = false;
+
+    function start() {
+      if (started || typeof THREE === 'undefined') return;
+      started = true;
+
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
+
+      var lineMats = [], pointMats = [];
+      function wirePart(specs) {
+        var g = new THREE.Group();
+        specs.forEach(function (s) {
+          var geo = s.geo;
+          geo.translate(s.pos[0], s.pos[1], s.pos[2]);
+          var edges = new THREE.EdgesGeometry(geo);
+          var lm = new THREE.LineBasicMaterial({ color: 0x1f2bc4, transparent: true, opacity: 0.9 });
+          lineMats.push(lm);
+          g.add(new THREE.LineSegments(edges, lm));
+          var pm = new THREE.PointsMaterial({ color: 0x1f2bc4, size: 0.05, sizeAttenuation: true });
+          pointMats.push(pm);
+          g.add(new THREE.Points(geo, pm));
+        });
+        scene.add(g);
+        return g;
+      }
+
+      /* Explode directions below are authored as plain small numbers, then
+         scaled anisotropically here — heavily along X, gently on Y/Z — so
+         the spread's own aspect ratio roughly matches the footer band's
+         (wide and short) instead of fighting it. Tune these two constants,
+         not the vectors, to make the drawing fill more/less of the band. */
+      var SPREAD_X = 3.6, SPREAD_Y = 0.55, SPREAD_Z = 0.3;
+      function explode(x, y, z) { return new THREE.Vector3(x * SPREAD_X, y * SPREAD_Y, z * SPREAD_Z); }
+
+      /* Each part: wireframe group, assembled (rest) offset, exploded
+         (scrolled-into-view) offset. Explode is additive on top of the
+         assembled position, spread mostly along X so the teardown reads
+         left-to-right across the footer's width. */
+      var parts = [
+        { // beam — the long ruler, stays near-put as the backbone
+          group: wirePart([{ geo: new THREE.BoxGeometry(3.6, 0.16, 0.12), pos: [0.3, 0, 0] }]),
+          from: new THREE.Vector3(0, 0, 0), to: explode(0.06, 0, 0)
+        },
+        { // fixed jaw — tooth + base at the beam's left end
+          group: wirePart([
+            { geo: new THREE.BoxGeometry(0.16, 0.9, 0.14), pos: [-1.5, 0.33, 0] },
+            { geo: new THREE.BoxGeometry(0.34, 0.2, 0.16), pos: [-1.5, -0.02, 0] }
+          ]),
+          from: new THREE.Vector3(0, 0, 0), to: explode(-2.0, 0.3, -0.2)
+        },
+        { // slide carriage — rides the beam, own tooth mirrors the fixed one
+          group: wirePart([
+            { geo: new THREE.BoxGeometry(0.32, 0.46, 0.2), pos: [-1.05, 0.08, 0] },
+            { geo: new THREE.BoxGeometry(0.15, 0.82, 0.12), pos: [-1.05, 0.3, 0] }
+          ]),
+          from: new THREE.Vector3(0, 0, 0), to: explode(0.8, 0.15, 0.4)
+        },
+        { // vernier scale plate — flat plate on the carriage's front face
+          group: wirePart([{ geo: new THREE.BoxGeometry(0.5, 0.34, 0.03), pos: [-1.05, 0.08, 0.18] }]),
+          from: new THREE.Vector3(0, 0, 0), to: explode(1.9, -0.1, 0.7)
+        },
+        { // lock screw — small cylinder on top of the carriage
+          group: wirePart([{ geo: new THREE.CylinderGeometry(0.07, 0.07, 0.3, 10), pos: [-1.05, 0.62, 0] }]),
+          from: new THREE.Vector3(0, 0, 0), to: explode(1.4, 0.5, -0.3)
+        },
+        { // depth rod — thin rod riding the back of the beam, out the right end.
+          // Cylinder is authored along Y; rotate the geometry itself (not the
+          // group) so its assembled/exploded offsets stay plain X/Y/Z moves.
+          group: wirePart([{ geo: new THREE.CylinderGeometry(0.04, 0.04, 1.7, 8).rotateZ(Math.PI / 2), pos: [0.9, -0.08, -0.17] }]),
+          from: new THREE.Vector3(0, 0, 0), to: explode(2.3, -0.2, -0.45)
+        }
+      ];
+
+      function syncColors() {
+        var v = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+        if (!v) return;
+        lineMats.forEach(function (m) { m.color.setStyle(v); });
+        pointMats.forEach(function (m) { m.color.setStyle(v); });
+      }
+      syncColors();
+      new MutationObserver(syncColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      /* Auto-fit the frustum to the assembly's real bounding box (assembled
+         AND fully-exploded — a linear lerp between the two never leaves
+         their convex hull, so the union of both endpoints' boxes is a safe
+         envelope for every point in between) by projecting its corners into
+         camera space. Hand-tuning frustum bounds against a rotated iso
+         camera doesn't converge; this does, and stays correct if the
+         geometry/explode numbers above ever change. */
+      var bbox = new THREE.Box3();
+      parts.forEach(function (p) {
+        p.group.children.forEach(function (child) {
+          if (!child.geometry) return;
+          child.geometry.computeBoundingBox();
+          var b0 = child.geometry.boundingBox.clone();
+          var b1 = b0.clone().translate(p.to);
+          bbox.union(b0); bbox.union(b1);
+        });
+      });
+      var center = bbox.getCenter(new THREE.Vector3());
+      // A symmetric iso angle (equal X/Z offset) makes the camera's "up"
+      // vector pick up a big chunk of world X — so a wide horizontal
+      // explode inflates the required vertical frustum, not just the
+      // horizontal one. Keeping the X offset small (mostly a Z-side view
+      // with a hint of corner) keeps horizontal explode mapping to screen
+      // width instead of leaking into height.
+      var isoDir = new THREE.Vector3(0.22, 0.5, 1).normalize();
+      camera.position.copy(center).addScaledVector(isoDir, 10);
+      camera.lookAt(center);
+      camera.updateMatrixWorld(true);
+
+      var reqHalfW = 0, reqHalfH = 0;
+      [bbox.min.x, bbox.max.x].forEach(function (x) {
+        [bbox.min.y, bbox.max.y].forEach(function (y) {
+          [bbox.min.z, bbox.max.z].forEach(function (z) {
+            var local = camera.worldToLocal(new THREE.Vector3(x, y, z));
+            reqHalfW = Math.max(reqHalfW, Math.abs(local.x));
+            reqHalfH = Math.max(reqHalfH, Math.abs(local.y));
+          });
+        });
+      });
+      var PAD = 1.2;
+      reqHalfW *= PAD; reqHalfH *= PAD;
+
+      function resize() {
+        var w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        var canvasAspect = w / h, neededAspect = reqHalfW / reqHalfH;
+        var halfW, halfH;
+        if (canvasAspect > neededAspect) { halfH = reqHalfH; halfW = halfH * canvasAspect; }
+        else { halfW = reqHalfW; halfH = halfW / canvasAspect; }
+        camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      new ResizeObserver(resize).observe(canvas);
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var progress = 0, current = 0;
+      function updateProgress() {
+        var rect = wrap.getBoundingClientRect();
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        // Normalized against the element's OWN height (0 = top just touching
+        // the viewport bottom, 1 = fully scrolled in) rather than against vh —
+        // the footer is the last thing on the page, so its top can never
+        // reach 0 (there's nothing to scroll past it), and a vh-relative
+        // formula would cap progress well under 1 and never fully explode.
+        var raw = (vh - rect.top) / rect.height;
+        progress = Math.max(0, Math.min(1, raw));
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress, { passive: true });
+      updateProgress();
+      if (reduce) current = progress;
+
+      var tmp = new THREE.Vector3();
+      function animate() {
+        requestAnimationFrame(animate);
+        current += (progress - current) * (reduce ? 1 : 0.08);
+        parts.forEach(function (p) {
+          tmp.copy(p.from).lerp(p.to, current);
+          p.group.position.copy(tmp);
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { start(); io.disconnect(); } });
+      }, { rootMargin: '400px 0px' });
+      io.observe(wrap);
+    } else {
+      start();
+    }
+  })();
+
   /* ── 3D theme toggle (Three.js) ──
      Factory so the same widget can run in more than one canvas (nav +
      Interaction Lab demo) while staying in sync — each instance reads
