@@ -100,8 +100,8 @@ body                — base type, cursor:none on hover devices
   .jaw-fixed        — fixed reference mark at Home link position
 .hero               — full-height, flex-column, justify-end
 .hero-main          — wordmark + vol label row (baseline-aligned)
-.hero-footline      — .hero-intro (Spectral lead: one-line who/what, sourced from About copy) + .hero-spec
-                      (faint mono 'Grid unit · Material' decoration). Hero is 84dvh desktop; min-height:auto on mobile
+.hero-footline      — .hero-spec only (faint mono 'Grid unit · Material' decoration); no intro line,
+                      the hero stays an empty sheet. Hero is 84dvh desktop; min-height:auto on mobile
                       (no drag tool on touch, so no empty screen above the name)
 .dim-layer          — SVG overlay: auto-dimensions the wordmark on load, then is the visitor's
                       image-frame drag tool (hover devices only) — see JS responsibilities below
