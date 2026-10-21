@@ -33,13 +33,20 @@
   --fs-label: clamp(11px, 0.85vw, 12px);
   --fs-meta: clamp(12px, 1vw, 13px);
   --fs-body: clamp(15px, 1.15vw, 17px);
-  --fs-lead: clamp(17px, 1.5vw, 21px);
+  --fs-lead: clamp(20px, 1.8vw, 26px);
 
   /* Reading measure. Mono runs ~0.6em/char, so 68ch ≈ 62 visual chars
      at --fs-body — the top of the comfortable 45–75 range. */
   --measure: 68ch;
   --measure-tight: 54ch;
   --lh-body: 1.8;
+
+  /* Prose (running paragraphs) is set in Spectral, not mono — see the
+     "Prose" block below. Serif reads small at mono sizes, so it gets its
+     own step, a tighter leading, and a char-count measure (~70 chars). */
+  --fs-prose: clamp(17px, 1.3vw, 20px);
+  --lh-prose: 1.6;
+  --measure-prose: 64ch;
 }
 [data-theme="dark"] {
   --paper: #0a0e2a;
@@ -82,11 +89,34 @@ body {
   min-height: 100vh;
   background-image:
     linear-gradient(var(--line-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
-    repeating-linear-gradient(45deg, var(--line-soft) 0 1px, transparent 1px 14px);
-  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 100% 100%;
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size: var(--grid) var(--grid), var(--grid) var(--grid);
+}
+/* 45° hatch only on title blocks (landing hero, project headers) — behind
+   running text it was a third texture layer competing with the copy. */
+.hero, .proj-header {
+  background-image: repeating-linear-gradient(45deg, var(--line-soft) 0 1px, transparent 1px 14px);
 }
 .mono { font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── Prose ──
+   Running paragraphs read in Spectral; mono stays on labels, meta, nav and
+   short captions. `body` prefix out-specifies the per-page inline rules
+   (which still own margins/colour), so size/leading/measure live here once.
+   Any .mono child (list numbers etc.) keeps its own font via .mono. */
+body :is(.body-text, .proj-subtitle, .case-tagline, .case-problem,
+         .ov-desc, .about-body, .mission-p,
+         .finding, .hmw-item, .metric-item, .num-item, .pain-item, .deliverable) {
+  font-family: "Spectral", serif;
+  font-size: var(--fs-prose);
+  line-height: var(--lh-prose);
+  letter-spacing: 0;
+  max-width: var(--measure-prose);
+}
+body :is(.proj-subtitle, .case-tagline) { font-size: var(--fs-lead); line-height: 1.5; }
+/* Stat descriptions are short sentences, not labels — read them in their
+   own case. The big number above already carries the emphasis. */
+body .stat-label.mono { text-transform: none; letter-spacing: 0.02em; font-size: var(--fs-meta); }
 
 /* ── Caliper Nav ── */
 .caliper-nav { position: sticky; top: 0; z-index: 10; height: 66px; overflow: visible; background: var(--paper); border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink); display: flex; flex-direction: column; transition: background 0.35s ease, border-color 0.35s ease; }

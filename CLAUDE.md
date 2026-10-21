@@ -10,6 +10,8 @@ Multi-page design portfolio. Blueprint/drafting sheet aesthetic. No build step, 
 
 **Type is a five-step token scale, not per-page px values.** `--fs-micro` / `--fs-label` / `--fs-meta` / `--fs-body` / `--fs-lead` live in `shared.css`; prose is capped by `--measure` (68ch) at `--lh-body` (1.8). Display sizes (wordmark, project titles, case titles) stay per-page. When you add a component, reach for a step — do not introduce a bare `font-size: 10px`. See `design.md` for the table.
 
+**Prose is Spectral, labels are mono.** Running paragraphs (`.body-text`, `.proj-subtitle`, `.case-tagline`, `.case-problem`, `.ov-desc`, `.about-body`, `.mission-p`, `.finding`, `.hmw-item`, `.metric-item`, `.num-item`, `.pain-item`, `.deliverable`) get Spectral at `--fs-prose` / `--lh-prose` / `--measure-prose` from ONE `body :is(...)` rule in `shared.css` — the `body` prefix out-ranks the per-page inline rules. New prose class → add it to that list (single class only; a compound selector inside `:is()` raises the specificity of the whole rule and breaks the lead override below it). Mono stays on nav, labels, meta, captions. The 45° hatch lives only on `.hero` / `.proj-header`; `.sheet` carries just the grid.
+
 **Contrast is a hard constraint, not a taste call.** `--ink-soft` carries real reading copy and is tuned to WCAG AA (4.6:1 light / 4.8:1 dark). Anything purely decorative — the overview ticker, the SVG dimension labels, the vernier unit — uses `--ink-faint` instead. Don't reach for `--ink-faint` for text a visitor is meant to read, and don't dilute `--ink-soft` back down to "look softer": hierarchy comes from size, weight and case, not from washing text out.
 
 - `index.html` — landing page (wordmark hero + Clear/Medlock overview cards + project index table)
@@ -98,7 +100,9 @@ body                — base type, cursor:none on hover devices
   .jaw-fixed        — fixed reference mark at Home link position
 .hero               — full-height, flex-column, justify-end
 .hero-main          — wordmark + vol label row (baseline-aligned)
-.hero-footline      — Grid unit / Material caption row
+.hero-footline      — .hero-intro (Spectral lead: one-line who/what, sourced from About copy) + .hero-spec
+                      (faint mono 'Grid unit · Material' decoration). Hero is 84dvh desktop; min-height:auto on mobile
+                      (no drag tool on touch, so no empty screen above the name)
 .dim-layer          — SVG overlay: auto-dimensions the wordmark on load, then is the visitor's
                       image-frame drag tool (hover devices only) — see JS responsibilities below
 .crosshair          — cursor overlay (fixed, pointer-events:none, transform-free)

@@ -33,7 +33,9 @@
 /* ─────────── Hero ─────────── */
   .hero {
     position: relative;
-    min-height: 100dvh;
+    /* Under a full screen so the first project card peeks above the fold —
+       still plenty of empty sheet for the drag-to-frame tool. */
+    min-height: 84dvh;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -102,7 +104,7 @@
   }
 .hero-main .vol {
     font-family: "JetBrains Mono", monospace;
-    font-size: clamp(20px, 2.6vw, 38px);
+    font-size: clamp(14px, 1.4vw, 20px);
     font-weight: 500;
     color: var(--ink);
     white-space: nowrap;
@@ -110,15 +112,23 @@
 .hero-footline {
     display: flex;
     justify-content: space-between;
+    align-items: flex-end;
     flex-wrap: wrap;
-    gap: 4px var(--gap);
-    margin-top: clamp(12px, 1.6vw, 20px);
+    gap: 12px var(--gap);
+    margin-top: clamp(16px, 2vw, 28px);
   }
-.hero-footline span {
-    font-family: "JetBrains Mono", monospace;
-    font-size: clamp(12px, 1.1vw, 16px);
-    font-weight: 500;
-    color: var(--ink-soft);
+/* The one line that says what this person does — outranks the decorative
+   spec strip, which used to hold this slot on its own. */
+.hero-intro {
+    font-family: "Spectral", serif;
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    max-width: 44ch;
+    color: var(--ink);
+  }
+.hero-spec {
+    font-size: var(--fs-label);
+    color: var(--ink-faint);
   }
 /* ─────────── Lower ─────────── */
   .lower {
@@ -217,7 +227,7 @@
   .ov-ticker-track > * { margin-right: 10px; }
   .ov-ticker-track .dot { opacity: 0.5; }
   @keyframes ov-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .ov-body { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 2px solid var(--line); }
+  .ov-body { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 2px solid var(--line); background: var(--paper); transition: background 0.35s ease; }
   .ov-headline { font-family: "Spectral", serif; font-weight: 400; font-size: var(--fs-lead); line-height: 1.5; letter-spacing: 0; color: var(--ink); max-width: var(--measure); margin-bottom: clamp(16px, 2vw, 24px); }
   .ov-desc { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); max-width: var(--measure); margin-bottom: clamp(20px, 2.5vw, 32px); }
   .ov-fields { display: grid; grid-template-columns: 1fr 2fr; gap: var(--gap); }
@@ -316,6 +326,8 @@
   .caliper-nav.nav-open .cal-links { max-height: 420px; padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
   .cal-links a { width: 100%; padding: 10px 0; }
   #themeToggle { margin: 10px 0 6px; }
+  /* No drag tool on touch, so no reason to hold an empty screen above the name. */
+  .hero { min-height: auto; padding-top: clamp(48px, 16vw, 96px); }
   .lower { grid-template-columns: 1fr; }
   .work-main { padding: 0; border: none; }
   .info-col { border-right: none; border-bottom: 2px solid var(--line); }
@@ -392,8 +404,8 @@
       <span class="vol">Portfolio_vol.01</span>
     </div>
     <div class="hero-footline">
-      <span>Grid unit: 8 px</span>
-      <span>Material: Brain + AI</span>
+      <p class="hero-intro">Product &amp; brand designer, building enterprise compliance products at Clear. Trained in UX research at IIT Guwahati.</p>
+      <span class="hero-spec mono">Grid unit: 8 px · Material: Brain + AI</span>
     </div>
   </section>
 
@@ -401,9 +413,9 @@
   <div class="lower" id="work">
     <aside class="info-col">
       <div class="mission">
-        <p>Interaction with any digital element that fulfils need...functionally, with a memorable experience, a small appreciation is a great design.</p>
-        <p>This is my mantra for any work like branding, website, software.</p>
-        <p>Human centric design & big bucks for the team.</p>
+        <p class="mission-p">Interaction with any digital element that fulfils need...functionally, with a memorable experience, a small appreciation is a great design.</p>
+        <p class="mission-p">This is my mantra for any work like branding, website, software.</p>
+        <p class="mission-p">Human centric design & big bucks for the team.</p>
         <p class="email"><a href="mailto:bedanta.design@gmail.com">Bedanta.design@gmail.com</a></p>
         <p class="email"><a href="https://cal.com/bedanta-m" target="_blank" rel="noopener">Cal.com/bedanta-m</a></p>
       </div>

@@ -58,8 +58,9 @@ carry a bare px `font-size` — pick the nearest step.
 | `--fs-micro` | `clamp(10px, 0.75vw, 11px)` | Registration marks, unit suffixes, § numbers |
 | `--fs-label` | `clamp(11px, 0.85vw, 12px)` | Uppercase mono labels, captions, meta strips, tags |
 | `--fs-meta` | `clamp(12px, 1vw, 13px)` | Small values — index ids/categories, field values, chat |
-| `--fs-body` | `clamp(15px, 1.15vw, 17px)` | Running prose |
-| `--fs-lead` | `clamp(17px, 1.5vw, 21px)` | The one paragraph under a title (`.proj-subtitle`, `.ov-headline`, `.case-tagline`) |
+| `--fs-body` | `clamp(15px, 1.15vw, 17px)` | Mono running text that isn't prose (short lists, chat) |
+| `--fs-prose` | `clamp(17px, 1.3vw, 20px)` | Running prose — **Spectral**, at `--lh-prose` (1.6), capped at `--measure-prose` (64ch). Applied once in `shared.css` (`body :is(.body-text, .ov-desc, .mission-p, …)` — keep every selector in that list single-class, or `:is()` inflates the whole rule's specificity) |
+| `--fs-lead` | `clamp(20px, 1.8vw, 26px)` | The one paragraph under a title (`.proj-subtitle`, `.ov-headline`, `.case-tagline`) |
 
 Display sizes stay per-page: wordmark `clamp(60px, 17vw, 242px)`, project
 titles `clamp(56px, 10vw, 160px)`–`clamp(72px, 14vw, 200px)`, case titles
