@@ -2,6 +2,30 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Flat_Design branch — read this first
+
+This branch replaces the blueprint landing with a **flat, résumé-paced one-pager** for recruiters and hiring managers. The old design was too dense to skim. Where this section conflicts with the blueprint rules further down, **this section wins** for `index.html`, `site.css`, `site.js` and any case-study page already migrated to the flat format. Blueprint pages not yet migrated still load `shared.css`/`shared.js` and follow the old rules until they are rewritten.
+
+**Page order is fixed by the owner:** profile → experience → selected work → contact → photo. Keep it one page. New content goes into an existing section before it earns a new one.
+
+**Files:**
+- `index.html` — the one-pager. Sections: `#top` (profile), `#experience` (accordion rows), `#work` (project rows with cursor-following preview), `#contact` (copy-to-clipboard email, links, availability), portrait section, footer.
+- `site.css` — the whole flat design system: tokens (light, `prefers-color-scheme` dark, and `[data-theme]` overrides), type scale (`--fs-xs` … `--fs-display`), components, case-study block, print stylesheet (prints as a one-page CV). No per-page inline `<style>`.
+- `site.js` — zero-dep runtime. Every feature guards on its own DOM hook: theme button (`localStorage` key `flat-theme`), lerped wheel smooth-scroll (fine pointers only, off for reduced motion; `[data-native-scroll]` and iframes opt out), anchor scrolling under the fixed header, header hide-on-scroll, nav scroll-spy, letter-split name intro, `[data-reveal]` scroll reveal (`data-reveal="2"` = stagger step), experience accordion, project preview, `[data-magnetic]` buttons, `[data-copy]` clipboard, Bangalore clock, portrait load/parallax, footer year.
+- `CASE_STUDY_FORMAT.md` + `case-study-template.html` — the case-study format. Follow it for every case study.
+
+**Fonts:** PP Editorial New (serif: name, section titles, project titles) + PP Neue Montreal (sans: everything else). Pangram Pangram, free **personal-use** license — fine for this non-commercial portfolio; do not reuse them on client or commercial work. Files go in `assets/fonts/` as `PPEditorialNew-Regular.woff2`, `PPEditorialNew-Italic.woff2`, `PPNeueMontreal-Book.woff2`, `PPNeueMontreal-Medium.woff2` (convert the downloaded .otf to woff2). Until they exist the stacks fall back to Instrument Serif + Inter Tight from Google Fonts, and the browser logs 404s for the four files — expected. No third family.
+
+**Colour:** off-white paper, near-black ink, one accent (`--accent`, the old blueprint blue). `--ink-2` is for secondary copy and is tuned to AA; `--ink-3` is decorative only (indices, rules, `.todo` marks), never reading copy. Dark mode follows the OS unless the visitor picks one.
+
+**Placeholders:** unknown facts render as `<span class="todo">…</span>` (dashed underline). Never invent dates, roles, metrics or quotes. Portrait loads from `assets/profile/portrait.webp` (4:5, WebP) and shows a dashed placeholder until that file exists.
+
+**Agents:** `.claude/agents/case-study-architect.md` owns case-study structure and what each case study shows; `.claude/agents/design-critic.md` reviews any visible change and only advises. Run the critic after visible changes.
+
+**Copy:** plain and specific, pulled from existing project pages and `api/chat.js` facts. No marketing filler, no stacked em dashes.
+
+**Not on the flat pages (for now):** the chat widget, crosshair, caliper nav, 3D toggle, Interaction Lab. They still live on the blueprint branch/pages.
+
 ## Project
 
 Multi-page design portfolio. Blueprint/drafting sheet aesthetic. No build step, no frameworks, no client-side dependencies. One exception: `api/chat.js`, a single Vercel Edge Function (zero npm deps, native `fetch`) backing the chat widget — see "Chatbot (Ask_Bedanta.AI)" below.
