@@ -16,7 +16,7 @@ The earlier "blueprint / drafting sheet" design (grid paper, caliper nav, crossh
 - `site.css` — the whole design system: tokens, type scale, components, case-study block, print. No per-page `<style>` blocks, no inline `style=""` attributes.
 - `site.js` — zero-dep runtime. Every feature guards on its own DOM hook, so a page only gets what its markup asks for.
 - `assets/<slug>/` — project images (WebP), each case study's `og.jpg` share card, and any prototype (`assets/wheres-my-money/prototype.html`). `assets/thumbs/` holds the 800px project thumbnails used on the landing page. `assets/og-card.jpg` is the landing page's share card.
-- `api/chat.js` — Vercel Edge Function from the old chat widget (Groq, needs `GROQ_API_KEY`). **No page calls it any more.** Keep or delete it on the owner's say-so; don't wire a widget back in without being asked.
+- `api/chat.js` — Vercel Edge Function from the old chat widget (Groq, needs `GROQ_API_KEY`). **No page calls it any more**, but the owner wants it kept; keep its persona facts in sync with the landing page. Don't wire a widget back in without being asked.
 - `src/` — unrelated React/TypeScript `CameraControlCard` prototype. No build tooling, no connection to the site. Ignore unless asked.
 
 ## Running
@@ -66,7 +66,7 @@ Every page carries the same inline head script (theme before first paint, `.js` 
 
 ## Placeholders still open
 
-- Landing: Nexuscare and Crew roles, freelance dates. Portrait at `assets/profile/portrait.webp` (4:5); visitors see no frame until it exists, draft mode shows a dashed placeholder.
+- Landing: freelance dates. The portrait is `assets/profile/portrait.webp` (4:5, 1040×1300, metadata stripped); if the file is ever missing, visitors see the sign-off alone and draft mode shows a dashed placeholder.
 - Case studies: run the `.todo` grep above.
 
 ## Agents
