@@ -158,6 +158,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .serif { font-family: var(--serif); font-weight: 400; }
 .muted { color: var(--ink-2); }
+.nowrap { white-space: nowrap; }
 .prose { max-width: var(--measure); }
 .prose p + p { margin-top: 1em; }
 
@@ -405,6 +406,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   align-items: end;
 }
 .portrait-grid .portrait { justify-self: end; }
+.portrait-grid.no-photo { grid-template-columns: minmax(0, 1fr); }
+.portrait-grid.no-photo .portrait { display: none; }
 .portrait {
   position: relative; aspect-ratio: 4 / 5; width: min(100%, 520px);
   border-radius: 6px; overflow: hidden; background: var(--paper-2);

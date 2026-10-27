@@ -356,7 +356,11 @@
     if (pi.complete && pi.naturalWidth) ok();
     else {
       pi.addEventListener('load', ok);
-      pi.addEventListener('error', function () { pi.remove(); });
+      pi.addEventListener('error', function () {
+        pi.remove();
+        // Visitors never see an empty frame; draft mode keeps it as a reminder
+        if (!root.classList.contains('draft')) portrait.parentNode.classList.add('no-photo');
+      });
     }
   }
 
