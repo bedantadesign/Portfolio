@@ -1,7 +1,6 @@
 /* ==========================================================================
    Flat design system — shared by index.html and the flat case-study pages.
    One column, resume-paced. Type does the work; no grid paper, no ornament.
-   Blueprint pages (shared.css) are untouched until they migrate.
    ========================================================================== */
 
 /* ── Fonts ─────────────────────────────────────────────────────────────────
@@ -757,4 +756,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .cs-figure.is-phone .frame { padding: 3mm; }
   .cs-figure.is-phone img, .cs-gallery.cols-3 .cs-figure.is-phone img { max-width: 45mm; }
   .cs-body > .cs-figure.is-solo { max-width: 60mm; }
+}
+
+/* Naming figure: a name built as a sum (project-cadance.html).
+   <div class="cs-name" role="img" aria-label="…">Cadence <span class="op">+</span>
+   Dance <span class="nowrap"><span class="op">=</span> Ca<em>dance</em></span></div>
+   Plain centred text, so narrow screens break before "=" and the result never
+   sits alone. Operators are decorative (--ink-3); the borrowed part is accent. */
+.cs-name {
+  padding: clamp(36px, 6vw, 88px) clamp(20px, 3vw, 40px);
+  background: var(--paper-2); border-radius: 6px;
+  font-family: var(--serif); font-weight: 400;
+  font-size: var(--fs-xl); line-height: 1.2; letter-spacing: -0.015em;
+  word-spacing: 0.12em; text-align: center;
+}
+.cs-name .op { color: var(--ink-3); }
+.cs-name em { font-style: italic; color: var(--accent); }
+@media print {
+  .cs-name { padding: 8mm; font-size: 20pt; break-inside: avoid; }
 }
