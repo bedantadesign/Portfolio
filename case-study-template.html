@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  CASE STUDY TEMPLATE (flat design)
+  Copy to project-<slug>.html, fill every slot, delete these comments.
+  Spec and word budgets: CASE_STUDY_FORMAT.md. Pilot: project-wheres-my-money.html.
+  Unknown facts: <span class="todo" data-todo="What is missing">–</span>. Visitors see the
+  fallback text; localhost or ?draft shows the note. Never invent them.
+-->
+<head>
+<meta charset="UTF-8" />
+<script>
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Title: "<Project> · Bedanta Mandal" -->
+<title>Project Name · Bedanta Mandal</title>
+<!-- Description: the one-line summary, ≤ 155 characters -->
+<meta name="description" content="One-line summary of the project." />
+<meta property="og:title" content="Project Name · Bedanta Mandal" />
+<meta property="og:description" content="One-line summary of the project." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://bedanta.vercel.app/project-slug.html" />
+<meta property="og:image" content="https://bedanta.vercel.app/assets/slug/hero.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://bedanta.vercel.app/assets/slug/hero.webp" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="site.css" />
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Header: identical on every flat page; links go back to index.html sections -->
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Bedanta Mandal, home">Bedanta <em class="surname">Mandal</em></a>
+    <nav class="nav" aria-label="Site">
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#work" aria-current="page">Work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <div class="head-meta">
+      <span class="clock" id="clock" aria-hidden="true"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="half" d="M8 1.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ───────── Title block + hero artefact (first screen) ───────── -->
+  <section class="cs-head wrap" aria-labelledby="cs-title">
+    <a class="cs-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
+
+    <!-- With a live prototype: keep "has-proto" and the .cs-proto column.
+         With an image hero: drop "has-proto", delete .cs-proto, and use the
+         .cs-hero block below the meta row instead. -->
+    <div class="cs-head-grid has-proto">
+      <div>
+        <!-- Eyebrow: context · domain · client, ≤ 6 words -->
+        <p class="label" data-reveal>Context · Domain · Client</p>
+        <!-- Title: the project name. Italicise one word with <em> if it helps the rhythm. -->
+        <h1 class="cs-title" id="cs-title" data-reveal="1">Project <em>Name</em></h1>
+        <!-- Summary: what it is + who it's for, ≤ 30 words -->
+        <p class="cs-summary" data-reveal="2">What this is and who it's for, in one sentence a recruiter can repeat.</p>
+      </div>
+      <!-- Live prototype: rendered at native 412×874, scaled by --s in site.css -->
+      <div class="cs-proto" data-native-scroll data-reveal="3">
+        <div class="cs-proto-frame">
+          <iframe src="assets/slug/prototype.html" title="Project Name interactive prototype"></iframe>
+        </div>
+        <p class="cs-proto-cap">Live prototype, tap through it <a class="link" href="assets/slug/prototype.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+      </div>
+    </div>
+
+    <!-- Image hero alternative (no prototype). Real width/height, no lazy loading.
+    <figure class="cs-hero" data-reveal="3">
+      <div class="frame"><img src="assets/slug/hero.webp" alt="What the image shows" width="2000" height="1200" fetchpriority="high" decoding="async" /></div>
+    </figure>
+    -->
+
+    <!-- Meta row: ≤ 6 words per cell. Unknown → .todo -->
+    <dl class="cs-meta" data-reveal>
+      <div><dt class="label">Role</dt><dd>What I owned</dd></div>
+      <div><dt class="label">Team</dt><dd>Who else, by role</dd></div>
+      <div><dt class="label">Timeline</dt><dd><span class="todo" data-todo="Timeline TBC">–</span></dd></div>
+      <div><dt class="label">Type</dt><dd>Client / in-house / self-directed</dd></div>
+    </dl>
+
+    <!-- TL;DR: ≤ 30 words each. Outcome is honest: shipped numbers, or "not shipped" + what it produced. -->
+    <div class="cs-tldr" data-reveal>
+      <div>
+        <p class="label">The problem</p>
+        <p>The situation and why it hurts, in the user's terms.</p>
+      </div>
+      <div>
+        <p class="label">What I did</p>
+        <p>The parts I owned, end to end, in one or two sentences.</p>
+      </div>
+      <div>
+        <p class="label">Outcome</p>
+        <p><span class="todo" data-todo="Result, with a number if one exists">–</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <!-- ───────── 01 Problem (required, ≤ 120 words) ───────── -->
+    <section class="cs-section" id="problem" aria-labelledby="h-problem">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">01</span>
+        <h2 class="cs-h2" id="h-problem">The problem</h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>The situation, who it affects and what it costs them. Evidence if you have it.</p>
+        <!-- Optional, one per page: the design question you'd say out loud in the interview -->
+        <blockquote class="cs-quote">The one question this project had to answer.</blockquote>
+      </div>
+    </section>
+
+    <!-- ───────── 02 Role + constraints (required, ≤ 120 words + list) ───────── -->
+    <section class="cs-section" id="role" aria-labelledby="h-role">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">02</span>
+        <h2 class="cs-h2" id="h-role">Role and <em>constraints</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>What I owned, who I worked with, and what I didn't own.</p>
+        <h3 class="cs-h3">Constraints I designed inside</h3>
+        <!-- 2–4 constraints that actually shaped the design -->
+        <ol class="cs-list">
+          <li><span class="n">C1</span><div><b>Constraint name</b><p>What it forced in the design.</p></div></li>
+          <li><span class="n">C2</span><div><b>Constraint name</b><p>What it forced in the design.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ───────── 03 Key decisions (required, 2–4 decisions, ≤ 80 words each + 1–2 figures) ───────── -->
+    <section class="cs-section" id="decisions" aria-labelledby="h-decisions">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-decisions">Key <em>decisions</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <h3 class="cs-h3"><span class="n">01</span>Name the decision, not the step</h3>
+        <p>What you chose, what you rejected, and why. ≤ 80 words.</p>
+
+        <!-- Desktop UI figure: full reading-column width -->
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/slug/screen-01.webp" alt="What the screen shows" width="2000" height="1200" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">01</span><b>Label.</b> What to notice, ≤ 15 words.</figcaption>
+        </figure>
+
+        <h3 class="cs-h3"><span class="n">02</span>Second decision</h3>
+        <p>Why. ≤ 80 words.</p>
+
+        <!-- Phone screens: 2 or 3 per row (add cols-3 for three); swipeable on mobile -->
+        <div class="cs-gallery is-scroller">
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/slug/phone-01.webp" alt="What the screen shows" width="812" height="1724" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">02</span><b>Label.</b> What to notice.</figcaption>
+          </figure>
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/slug/phone-02.webp" alt="What the screen shows" width="812" height="1724" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">03</span><b>Label.</b> What to notice.</figcaption>
+          </figure>
+        </div>
+
+        <!-- A single phone shot: add is-solo so it doesn't fill the column
+        <figure class="cs-figure is-phone is-solo">…</figure>
+        -->
+      </div>
+    </section>
+
+    <!-- ───────── Optional: boundary — what I owned vs what I left to others ─────────
+    <section class="cs-section" id="boundary" aria-labelledby="h-boundary">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">04</span>
+        <h2 class="cs-h2" id="h-boundary">Where I drew <em>the line</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <div class="cs-split">
+          <div><p class="label">What I designed</p><p>…</p></div>
+          <div class="is-locked"><p class="label">Left to others</p><p>…</p></div>
+        </div>
+      </div>
+    </section>
+    -->
+
+    <!-- ───────── 04 Outcome + next (required, ≤ 150 words + list) ───────── -->
+    <section class="cs-section" id="outcome" aria-labelledby="h-outcome">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">04</span>
+        <h2 class="cs-h2" id="h-outcome">Outcome</h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>What shipped and what changed, with numbers if they exist. If it didn't ship or wasn't measured, say so plainly.</p>
+        <h3 class="cs-h3">What I'd do next</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Change or metric</b><p>Why it matters.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Next project: the next row in index.html's work list -->
+    <a class="cs-next" href="project-next.html" data-reveal>
+      <span class="label">Next project</span>
+      <span class="cs-next-title">Next Project <span class="arr" aria-hidden="true">↗</span></span>
+      <span class="cs-next-desc">Its one-line description from index.html, ≤ 12 words.</span>
+    </a>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Bedanta Mandal</span>
+    <a class="to-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <script>
-  /* Before first paint: saved theme (else OS decides via CSS) + js flag so reveal styles never flash */
-  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} })();
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Bedanta Mandal · Product &amp; Brand Designer</title>
@@ -52,9 +55,11 @@
 
 <main id="main">
 
-  <!-- ───────── Profile ───────── -->
+  <!-- ───────── Profile ─────────
+       Fold order is deliberate: who + what (name, lead), where + current
+       (facts), how to reach (CTAs), then the longer intro. -->
   <section class="hero wrap" id="top" aria-labelledby="name">
-    <p class="status" data-reveal><i aria-hidden="true"></i>Available for contract &amp; consulting work</p>
+    <p class="status" data-reveal><i aria-hidden="true"></i>Open to new roles &amp; freelance</p>
     <h1 class="name" id="name">
       <span class="line">Bedanta</span>
       <span class="line"><em>Mandal</em></span>
@@ -63,25 +68,27 @@
       <p class="label" data-reveal>Profile</p>
       <div>
         <p class="lead" data-reveal="1">Product and brand designer at Clear, designing compliance software for finance teams across India, MENA and the EU.</p>
-        <div class="prose" data-reveal="2">
-          <p>I studied UX research at IIT Guwahati and have worked end to end since: interviews, journey maps, interface, identity and developer handoff. The same hands run the usability test and push the pixels.</p>
-        </div>
-        <dl class="facts" data-reveal="3">
+        <dl class="facts" data-reveal="2">
           <div><dt class="label">Currently</dt><dd>Product Designer, Clear</dd></div>
           <div><dt class="label">Previously</dt><dd>Nexuscare, Crew, freelance</dd></div>
           <div><dt class="label">Education</dt><dd>B.Des, IIT Guwahati</dd></div>
           <div><dt class="label">Based</dt><dd>Bangalore, open to remote</dd></div>
         </dl>
-        <div class="cta-row" data-reveal="4">
+        <div class="cta-row" data-reveal="3">
           <a class="btn btn-solid" href="mailto:bedanta.design@gmail.com" data-magnetic>Email me <span class="arr" aria-hidden="true">↗</span></a>
           <a class="btn" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener" data-magnetic>Résumé PDF <span class="arr" aria-hidden="true">↗</span></a>
           <a class="btn" href="https://www.linkedin.com/in/bedanta-mandal/" target="_blank" rel="noopener" data-magnetic>LinkedIn <span class="arr" aria-hidden="true">↗</span></a>
+        </div>
+        <div class="prose intro" data-reveal="4">
+          <p>I studied UX research at IIT Guwahati and have worked end to end since: interviews, journey maps, interface, identity and developer handoff. The same hands run the usability test and push the pixels.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ───────── Experience ───────── -->
+  <!-- ───────── Experience ─────────
+       Unknown facts: <span class="todo" data-todo="What's missing">–</span>.
+       Visitors see the en dash; draft mode (localhost / ?draft) shows the note. -->
   <section class="sec wrap" id="experience" aria-labelledby="xp-title">
     <div class="sec-head" data-reveal>
       <span class="sec-num">01</span>
@@ -89,91 +96,72 @@
     </div>
     <ol class="xp-list">
       <li class="xp" data-reveal>
-        <button class="xp-btn" type="button" aria-expanded="true" aria-controls="xp-clear">
+        <div class="xp-row">
           <span class="xp-when">Jun 2024 – Now</span>
-          <span class="xp-org">Clear</span>
+          <h3 class="xp-org">Clear</h3>
           <span class="xp-role">Product Designer</span>
-          <span class="xp-icon" aria-hidden="true"></span>
-        </button>
-        <div class="xp-panel" id="xp-clear"><div>
-          <div class="xp-body">
-            <p class="label">Formerly ClearTax</p>
-            <div class="prose">
-              <p>India's largest B2B compliance platform. I design GST reconciliation, global e-invoicing and accounts-payable automation for mid-market and enterprise finance teams across India, MENA and the EU.</p>
-              <ul>
-                <li>7 projects shipped on Clear Compliance Cloud</li>
-                <li>E-invoicing for France and Jordan, international workspaces, AP connector</li>
-              </ul>
-              <a class="link" href="project-clear.html">See the Clear work</a>
-            </div>
+        </div>
+        <div class="xp-body">
+          <p class="label">Formerly ClearTax</p>
+          <div class="prose">
+            <p>India's largest B2B compliance platform. I design GST reconciliation, global e-invoicing and accounts-payable automation for mid-market and enterprise finance teams across India, MENA and the EU. 7 projects shipped so far, including e-invoicing for France and Jordan.</p>
+            <a class="link" href="project-clear.html">See the Clear work</a>
           </div>
-        </div></div>
+        </div>
       </li>
       <li class="xp" data-reveal>
-        <button class="xp-btn" type="button" aria-expanded="false" aria-controls="xp-nexus">
-          <span class="xp-when"><span class="todo">Dates TBC</span></span>
-          <span class="xp-org">Nexuscare</span>
-          <span class="xp-role"><span class="todo">Role TBC</span></span>
-          <span class="xp-icon" aria-hidden="true"></span>
-        </button>
-        <div class="xp-panel" id="xp-nexus"><div>
-          <div class="xp-body">
-            <p class="label">Healthtech startup</p>
-            <div class="prose">
-              <p>Designed Medlock+, appointment and treatment management software for physiotherapy clinics. Wireframes, UI and branding, working with three developers and the founders.</p>
-              <a class="link" href="project-medlock.html">See Medlock+</a>
-            </div>
+        <div class="xp-row">
+          <span class="xp-when"><span class="todo" data-todo="Dates TBC">–</span></span>
+          <h3 class="xp-org">Nexuscare</h3>
+          <span class="xp-role"><span class="todo" data-todo="Role TBC">–</span></span>
+        </div>
+        <div class="xp-body">
+          <p class="label">Healthtech startup</p>
+          <div class="prose">
+            <p>Designed Medlock+, appointment and treatment management software for physiotherapy clinics. Wireframes, UI and branding, working with three developers and the founders.</p>
+            <a class="link" href="project-medlock.html">See Medlock+</a>
           </div>
-        </div></div>
+        </div>
       </li>
       <li class="xp" data-reveal>
-        <button class="xp-btn" type="button" aria-expanded="false" aria-controls="xp-crew">
-          <span class="xp-when"><span class="todo">Dates TBC</span></span>
-          <span class="xp-org">Crew</span>
-          <span class="xp-role"><span class="todo">Role TBC</span></span>
-          <span class="xp-icon" aria-hidden="true"></span>
-        </button>
-        <div class="xp-panel" id="xp-crew"><div>
-          <div class="xp-body">
-            <p class="label">Startup</p>
-            <div class="prose">
-              <p>Design in the widest sense: user interviews, journey maps, final UI and developer handoff.</p>
-            </div>
+        <div class="xp-row">
+          <span class="xp-when"><span class="todo" data-todo="Dates TBC">–</span></span>
+          <h3 class="xp-org">Crew</h3>
+          <span class="xp-role"><span class="todo" data-todo="Role TBC">–</span></span>
+        </div>
+        <div class="xp-body">
+          <p class="label">Startup</p>
+          <div class="prose">
+            <p>Design in the widest sense: user interviews, journey maps, final UI and developer handoff.</p>
           </div>
-        </div></div>
+        </div>
       </li>
       <li class="xp" data-reveal>
-        <button class="xp-btn" type="button" aria-expanded="false" aria-controls="xp-free">
-          <span class="xp-when"><span class="todo">Dates TBC</span></span>
-          <span class="xp-org">Freelance</span>
+        <div class="xp-row">
+          <span class="xp-when"><span class="todo" data-todo="Dates TBC">During college</span></span>
+          <h3 class="xp-org">Freelance</h3>
           <span class="xp-role">UX &amp; brand designer</span>
-          <span class="xp-icon" aria-hidden="true"></span>
-        </button>
-        <div class="xp-panel" id="xp-free"><div>
-          <div class="xp-body">
-            <p class="label">During college</p>
-            <div class="prose">
-              <p>UX, branding and website work for several clients, taken on before graduating.</p>
-            </div>
+        </div>
+        <div class="xp-body">
+          <p class="label">Several clients</p>
+          <div class="prose">
+            <p>UX, branding and website work, taken on before graduating.</p>
           </div>
-        </div></div>
+        </div>
       </li>
       <li class="xp" data-reveal>
-        <button class="xp-btn" type="button" aria-expanded="false" aria-controls="xp-iitg">
-          <span class="xp-when"><span class="todo">Dates TBC</span></span>
-          <span class="xp-org">IIT Guwahati</span>
+        <div class="xp-row">
+          <span class="xp-when"><span class="todo" data-todo="Dates TBC">–</span></span>
+          <h3 class="xp-org">IIT Guwahati</h3>
           <span class="xp-role">B.Des</span>
-          <span class="xp-icon" aria-hidden="true"></span>
-        </button>
-        <div class="xp-panel" id="xp-iitg"><div>
-          <div class="xp-body">
-            <p class="label">Education</p>
-            <div class="prose">
-              <p>Bachelor of Design, focused on UX research and interface design, with robotics interaction work on the side.</p>
-              <a class="link" href="project-debunked.html">See DeBunKeD, a research project from here</a>
-            </div>
+        </div>
+        <div class="xp-body">
+          <p class="label">Education</p>
+          <div class="prose">
+            <p>Bachelor of Design, focused on UX research and interface design, with robotics interaction work on the side.</p>
+            <a class="link" href="project-debunked.html">See DeBunKeD, a research project from here</a>
           </div>
-        </div></div>
+        </div>
       </li>
     </ol>
   </section>
@@ -186,48 +174,48 @@
     </div>
     <ul class="work-list">
       <li data-reveal>
-        <a class="work-row" href="project-clear.html" data-img="assets/clear/international-workspaces.webp" data-ratio="16 / 9">
+        <a class="work-row" href="project-clear.html" data-img="assets/thumbs/clear.webp" data-ratio="16 / 9">
           <span class="work-idx">01</span>
           <span class="work-title">Clear<span class="work-desc">Seven shipped projects on an enterprise compliance platform.</span></span>
           <span class="work-meta"><span>Product design</span><span>2024 – Now</span></span>
           <span class="work-arr" aria-hidden="true">↗</span>
-          <span class="work-thumb"><img src="assets/clear/international-workspaces.webp" alt="" loading="lazy" decoding="async" /></span>
+          <span class="work-thumb"><img src="assets/thumbs/clear.webp" alt="" loading="lazy" decoding="async" /></span>
         </a>
       </li>
       <li data-reveal>
-        <a class="work-row" href="project-wheres-my-money.html" data-img="assets/wheres-my-money/01-hero-processing.webp" data-ratio="3 / 4">
+        <a class="work-row" href="project-wheres-my-money.html" data-img="assets/thumbs/wheres-my-money.webp" data-ratio="3 / 4">
           <span class="work-idx">02</span>
           <span class="work-title">Where's My <em>Money?</em><span class="work-desc">An agentic dispute flow for Jupiter, with a working prototype.</span></span>
           <span class="work-meta"><span>Product design</span><span>Self-directed</span></span>
           <span class="work-arr" aria-hidden="true">↗</span>
-          <span class="work-thumb"><img src="assets/wheres-my-money/01-hero-processing.webp" alt="" loading="lazy" decoding="async" /></span>
+          <span class="work-thumb"><img src="assets/thumbs/wheres-my-money.webp" alt="" loading="lazy" decoding="async" /></span>
         </a>
       </li>
       <li data-reveal>
-        <a class="work-row" href="project-medlock.html" data-img="assets/medlock/40.webp" data-ratio="12 / 7">
+        <a class="work-row" href="project-medlock.html" data-img="assets/thumbs/medlock.webp" data-ratio="12 / 7">
           <span class="work-idx">03</span>
           <span class="work-title">Medlock+<span class="work-desc">Appointment and treatment software for physiotherapy clinics.</span></span>
           <span class="work-meta"><span>UI &amp; branding</span><span>2024</span></span>
           <span class="work-arr" aria-hidden="true">↗</span>
-          <span class="work-thumb"><img src="assets/medlock/40.webp" alt="" loading="lazy" decoding="async" /></span>
+          <span class="work-thumb"><img src="assets/thumbs/medlock.webp" alt="" loading="lazy" decoding="async" /></span>
         </a>
       </li>
       <li data-reveal>
-        <a class="work-row" href="project-debunked.html" data-img="assets/debunked/3.webp" data-ratio="4 / 3">
+        <a class="work-row" href="project-debunked.html" data-img="assets/thumbs/debunked.webp" data-ratio="4 / 3">
           <span class="work-idx">04</span>
           <span class="work-title">DeBunKeD<span class="work-desc">A service that checks news articles and verifies or refutes their claims.</span></span>
           <span class="work-meta"><span>UX research</span><span>2024</span></span>
           <span class="work-arr" aria-hidden="true">↗</span>
-          <span class="work-thumb"><img src="assets/debunked/3.webp" alt="" loading="lazy" decoding="async" /></span>
+          <span class="work-thumb"><img src="assets/thumbs/debunked.webp" alt="" loading="lazy" decoding="async" /></span>
         </a>
       </li>
       <li data-reveal>
-        <a class="work-row" href="project-cadance.html" data-img="assets/cadance/32.webp" data-ratio="5 / 3">
+        <a class="work-row" href="project-cadance.html" data-img="assets/thumbs/cadance.webp" data-ratio="5 / 3">
           <span class="work-idx">05</span>
           <span class="work-title">Cadance <em>Run Club</em><span class="work-desc">Naming, identity and collateral for a Bengaluru run club I founded.</span></span>
           <span class="work-meta"><span>Branding</span><span>Personal</span></span>
           <span class="work-arr" aria-hidden="true">↗</span>
-          <span class="work-thumb"><img src="assets/cadance/32.webp" alt="" loading="lazy" decoding="async" /></span>
+          <span class="work-thumb"><img src="assets/thumbs/cadance.webp" alt="" loading="lazy" decoding="async" /></span>
         </a>
       </li>
     </ul>
@@ -239,10 +227,11 @@
       <span class="sec-num">03</span>
       <h2 class="sec-title" id="contact-title">Contact</h2>
     </div>
-    <button class="contact-big" type="button" data-copy="bedanta.design@gmail.com" data-reveal aria-describedby="copyHint">
-      <span class="u">bedanta.design@gmail.com</span>
-    </button>
-    <p class="copy-hint" id="copyHint" aria-live="polite" data-idle="Click to copy. Email is the fastest way to reach me.">Click to copy. Email is the fastest way to reach me.</p>
+    <a class="contact-big" href="mailto:bedanta.design@gmail.com" data-reveal><span class="u">bedanta.design@gmail.com</span></a>
+    <div class="copy-row" data-reveal="1">
+      <button class="copy-btn" type="button" data-copy="bedanta.design@gmail.com" aria-describedby="copyHint">Copy address</button>
+      <p class="copy-hint" id="copyHint" aria-live="polite" data-idle="Email is the fastest way to reach me.">Email is the fastest way to reach me.</p>
+    </div>
 
     <div class="contact-grid">
       <div data-reveal>
@@ -294,5 +283,6 @@
 
 <div class="preview" id="preview" aria-hidden="true"><img alt="" decoding="async" /></div>
 
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

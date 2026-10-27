@@ -7,7 +7,29 @@
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
   root.classList.add('js');
+
+  /* ── Scroll reveal ─────────────────────────────────────────────────────
+     First, so content shows even if a later feature throws. data-reveal="2"
+     staggers an element two steps behind its siblings. Setting __flat tells
+     the head script's 3s safety net that reveals are wired. */
+  var reveals = document.querySelectorAll('[data-reveal]');
+  each(reveals, function (el) {
+    if (el.dataset.reveal) el.style.setProperty('--i', el.dataset.reveal);
+  });
+  if (!('IntersectionObserver' in window) || reduce) {
+    each(reveals, function (el) { el.classList.add('is-in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    each(reveals, function (el) { io.observe(el); });
+  }
+  window.__flat = true;
 
   /* ── Theme ─────────────────────────────────────────────────────────────
      The inline head script already applied a saved choice before paint;
@@ -34,37 +56,56 @@
   }
 
   /* ── Smooth scroll ─────────────────────────────────────────────────────
-     Lerped wheel scrolling on mouse/trackpad devices only. Touch keeps
-     native momentum; reduced-motion keeps native everything. Keyboard,
-     scrollbar drags and find-in-page re-sync the target instead of
-     fighting it. */
+     Eases notched mouse wheels only. Trackpads and touch already have OS
+     momentum, so they stay native; so does everything under reduced motion.
+     Any scroll this code didn't write (keyboard, scrollbar, find-in-page,
+     focus, screen readers, scrollTo from elsewhere) cancels the animation
+     instead of being dragged back. */
   var head = document.querySelector('.site-head');
-  var scroller = { target: window.scrollY, current: window.scrollY, running: false };
   var smoothOn = finePointer && !reduce;
+  var sc = { target: 0, current: 0, written: -1, running: false, last: 0 };
 
   function maxScroll() { return document.documentElement.scrollHeight - window.innerHeight; }
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function step() {
-    scroller.current += (scroller.target - scroller.current) * 0.1;
-    if (Math.abs(scroller.target - scroller.current) < 0.5) {
-      scroller.current = scroller.target;
-      scroller.running = false;
+  function stop() { sc.running = false; }
+  function frame(now) {
+    if (!sc.running) return;
+    if (Math.abs(window.scrollY - sc.written) > 2) { stop(); return; }  // someone else scrolled
+    var dt = Math.min(64, now - (sc.last || now - 16.7));
+    sc.last = now;
+    sc.current += (sc.target - sc.current) * (1 - Math.pow(0.88, dt / 16.7));
+    if (Math.abs(sc.target - sc.current) < 0.5) { sc.current = sc.target; sc.running = false; }
+    window.scrollTo(0, sc.current);
+    sc.written = window.scrollY;
+    if (sc.running) requestAnimationFrame(frame);
+  }
+  function animateTo(y) {
+    sc.target = clamp(y, 0, maxScroll());
+    if (!sc.running) {
+      sc.current = sc.written = window.scrollY;
+      sc.last = 0;
+      sc.running = true;
+      requestAnimationFrame(frame);
     }
-    window.scrollTo(0, scroller.current);
-    if (scroller.running) requestAnimationFrame(step);
   }
   function scrollToY(y) {
-    scroller.target = clamp(y, 0, maxScroll());
-    if (!smoothOn) { window.scrollTo({ top: scroller.target, behavior: reduce ? 'auto' : 'smooth' }); return; }
-    if (!scroller.running) {
-      scroller.current = window.scrollY;
-      scroller.running = true;
-      requestAnimationFrame(step);
-    }
+    if (smoothOn) animateTo(y);
+    else window.scrollTo({ top: clamp(y, 0, maxScroll()), behavior: reduce ? 'auto' : 'smooth' });
   }
-  function resync() {
-    scroller.running = false;
-    scroller.target = scroller.current = window.scrollY;
+  // True if something between the target and <body> can still scroll that way
+  function innerScrollable(el, dy) {
+    for (; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.hasAttribute && el.hasAttribute('data-native-scroll')) return true;
+      var oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) {
+        if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+    }
+    return false;
+  }
+  function isNotched(e) {
+    if (e.deltaMode === 1) return true;                    // Firefox line mode
+    var w = e.wheelDeltaY;                                 // Chromium/WebKit: mouse notches are multiples of 120
+    return typeof w === 'number' && w !== 0 && w % 120 === 0 && Math.abs(e.deltaY) >= 50;
   }
 
   if (smoothOn) {
@@ -72,17 +113,13 @@
     window.addEventListener('wheel', function (e) {
       if (e.ctrlKey || e.defaultPrevented) return;              // pinch-zoom
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;      // sideways swipe
-      if (e.target.closest && e.target.closest('[data-native-scroll], iframe')) return;
+      if (!isNotched(e)) { stop(); return; }                    // trackpad: native momentum
+      if (innerScrollable(e.target, e.deltaY)) return;
       e.preventDefault();
-      var dy = e.deltaY;
-      if (e.deltaMode === 1) dy *= 16;
-      else if (e.deltaMode === 2) dy *= window.innerHeight;
-      if (!scroller.running) scroller.target = window.scrollY;
-      scrollToY(scroller.target + dy);
+      var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      animateTo((sc.running ? sc.target : window.scrollY) + dy);
     }, { passive: false });
-    window.addEventListener('keydown', resync);
-    window.addEventListener('pointerdown', resync);
-    window.addEventListener('resize', function () { scroller.target = clamp(scroller.target, 0, maxScroll()); });
+    window.addEventListener('resize', function () { sc.target = clamp(sc.target, 0, maxScroll()); });
   }
 
   // In-page anchors go through the same scroller and land under the header
@@ -91,22 +128,20 @@
     if (!a) return;
     var id = a.getAttribute('href').slice(1);
     var el = id ? document.getElementById(id) : null;
-    if (!el && id !== 'top') return;
+    if (!el) return;
     e.preventDefault();
-    var offset = head ? head.offsetHeight + 16 : 0;
-    var y = el ? el.getBoundingClientRect().top + window.scrollY - offset : 0;
+    var offset = id === 'top' ? 0 : (head ? head.offsetHeight + 16 : 0);
+    var y = id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - offset;
     scrollToY(y);
     if (history.replaceState) history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
-    if (el) {
-      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-      el.focus({ preventScroll: true });
-    }
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
   });
 
   /* ── Header: hairline once scrolled, tuck away on the way down ───────── */
   if (head) {
     var lastY = window.scrollY;
-    var ticking = false;
+    var headTick = false;
     var onScroll = function () {
       var y = window.scrollY;
       head.classList.toggle('is-scrolled', y > 8);
@@ -114,16 +149,16 @@
       if (down && y > window.innerHeight * 0.6 && !head.contains(document.activeElement)) head.classList.add('is-hidden');
       else if (up || y < 80) head.classList.remove('is-hidden');
       lastY = y;
-      ticking = false;
+      headTick = false;
     };
     window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+      if (!headTick) { headTick = true; requestAnimationFrame(onScroll); }
     }, { passive: true });
     head.addEventListener('focusin', function () { head.classList.remove('is-hidden'); });
     onScroll();
   }
 
-  /* ── Active nav link ───────────────────────────────────────────────── */
+  /* ── Active nav link (index only: links that point at #sections) ─────── */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
   if (navLinks.length && 'IntersectionObserver' in window) {
     var byId = {};
@@ -132,31 +167,34 @@
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         navLinks.forEach(function (a) { a.removeAttribute('aria-current'); });
-        var link = byId[en.target.id];
+        var link = byId[en.target.id];               // #top has no link, so it clears them all
         if (link) link.setAttribute('aria-current', 'true');
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(byId).forEach(function (id) {
+    Object.keys(byId).concat('top').forEach(function (id) {
       var sec = document.getElementById(id);
       if (sec) spy.observe(sec);
     });
   }
 
   /* ── Name: letters rise in on load ───────────────────────────────────
-     Splits each .line into per-letter spans; the h1 keeps an aria-label so
-     screen readers hear the name, not a spelled-out list. */
+     Each .line is split into per-letter spans and hidden from assistive
+     tech; one .sr-only copy carries the readable name. Waits for fonts at
+     most 600ms so the largest element on the page isn't held back. */
   var name = document.querySelector('.name');
   if (name) {
-    name.setAttribute('aria-label', name.textContent.replace(/\s+/g, ' ').trim());
+    var sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = name.textContent.replace(/\s+/g, ' ').trim();
     var n = 0;
-    Array.prototype.forEach.call(name.querySelectorAll('.line'), function (line) {
+    each(name.querySelectorAll('.line'), function (line) {
       line.setAttribute('aria-hidden', 'true');
       var walk = function (node) {
         Array.prototype.slice.call(node.childNodes).forEach(function (c) {
           if (c.nodeType === 3) {
             var frag = document.createDocumentFragment();
             c.textContent.split('').forEach(function (ch) {
-              if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); return; }
+              if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); return; }
               var s = document.createElement('span');
               s.className = 'ch';
               s.style.setProperty('--i', n++);
@@ -171,83 +209,84 @@
       };
       walk(line);
     });
-    var go = function () { requestAnimationFrame(function () { name.classList.add('is-in'); }); };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    name.insertBefore(sr, name.firstChild);
+    var started = false;
+    var go = function () {
+      if (started) return;
+      started = true;
+      requestAnimationFrame(function () { name.classList.add('is-in'); });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    setTimeout(go, 600);
   }
 
-  /* ── Scroll reveal ─────────────────────────────────────────────────── */
-  // data-reveal="2" staggers that element two steps behind its siblings
-  var reveals = document.querySelectorAll('[data-reveal]');
-  Array.prototype.forEach.call(reveals, function (el) {
-    if (el.dataset.reveal) el.style.setProperty('--i', el.dataset.reveal);
-  });
-  if (reveals.length) {
-    if (!('IntersectionObserver' in window) || reduce) {
-      Array.prototype.forEach.call(reveals, function (el) { el.classList.add('is-in'); });
-    } else {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-      Array.prototype.forEach.call(reveals, function (el) { io.observe(el); });
-    }
-  }
-
-  /* ── Experience accordion ──────────────────────────────────────────── */
-  Array.prototype.forEach.call(document.querySelectorAll('.xp-btn'), function (btn) {
-    btn.addEventListener('click', function () {
-      var open = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-    });
-  });
-
-  /* ── Work list: cursor-following preview (fine pointers only) ──────── */
+  /* ── Work list: cursor-following preview (fine pointers only) ──────────
+     The side is picked once per hover (opposite half of the viewport from
+     the cursor) so the card never jumps across the row mid-hover. */
   var preview = document.getElementById('preview');
+  var list = document.querySelector('.work-list');
   var rows = document.querySelectorAll('.work-row[data-img]');
-  if (preview && rows.length && finePointer && !reduce) {
+  if (preview && list && rows.length && finePointer && !reduce) {
     var pImg = preview.querySelector('img');
     var pos = { x: 0, y: 0, tx: 0, ty: 0, s: 0.6 };
-    var active = false, raf = 0;
+    var size = { w: 0, h: 0 };
+    var side = 1, active = false, raf = 0, preloaded = false, hovered = null;
     var tick = function () {
       pos.x += (pos.tx - pos.x) * 0.14;
       pos.y += (pos.ty - pos.y) * 0.14;
       pos.s += ((active ? 1 : 0.6) - pos.s) * 0.16;
-      var w = preview.offsetWidth, h = preview.offsetHeight;
-      // Sit right of the cursor; flip left near the edge; stay inside the viewport vertically
-      var x = pos.x + 28 + w > window.innerWidth - 16 ? pos.x - 28 - w : pos.x + 28;
-      var y = clamp(pos.y - h / 2, 16, window.innerHeight - h - 16);
+      var x = side > 0 ? pos.x + 32 : pos.x - 32 - size.w;
+      x = clamp(x, 16, window.innerWidth - size.w - 16);
+      var y = clamp(pos.y - size.h / 2, 16, window.innerHeight - size.h - 16);
       var tilt = clamp((pos.tx - pos.x) * 0.04, -6, 6);
       preview.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + tilt + 'deg) scale(' + pos.s + ')';
       var moving = Math.abs(pos.tx - pos.x) > 0.5 || Math.abs(pos.ty - pos.y) > 0.5 || Math.abs((active ? 1 : 0.6) - pos.s) > 0.01;
       raf = (active || moving) ? requestAnimationFrame(tick) : 0;
     };
-    // Warm the cache so the first hover isn't blank
-    Array.prototype.forEach.call(rows, function (r) { var i = new Image(); i.src = r.dataset.img; });
-    Array.prototype.forEach.call(rows, function (r) {
-      r.addEventListener('mouseenter', function (e) {
-        if (pImg.getAttribute('src') !== r.dataset.img) pImg.src = r.dataset.img;
-        preview.style.setProperty('--ratio', r.dataset.ratio || '4 / 3');
-        if (!active) { pos.x = pos.tx = e.clientX; pos.y = pos.ty = e.clientY; }
-        active = true;
-        preview.classList.add('is-on');
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
-      r.addEventListener('mouseleave', function () {
-        active = false;
-        preview.classList.remove('is-on');
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
+    var measure = function () { size.w = preview.offsetWidth; size.h = preview.offsetHeight; };
+    var show = function (r, cx, cy) {
+      hovered = r;
+      if (pImg.getAttribute('src') !== r.dataset.img) pImg.src = r.dataset.img;
+      preview.style.setProperty('--ratio', r.dataset.ratio || '4 / 3');
+      if (!active) {
+        pos.x = pos.tx = cx; pos.y = pos.ty = cy;
+        side = cx < window.innerWidth / 2 ? 1 : -1;
+      }
+      active = true;
+      preview.classList.add('is-on');
+      measure();
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    var hide = function () {
+      hovered = null;
+      active = false;
+      preview.classList.remove('is-on');
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    pImg.addEventListener('load', measure);
+    list.addEventListener('mouseenter', function () {
+      if (preloaded) return;
+      preloaded = true;
+      each(rows, function (r) { var i = new Image(); i.src = r.dataset.img; });
     });
-    window.addEventListener('mousemove', function (e) { pos.tx = e.clientX; pos.ty = e.clientY; }, { passive: true });
-    window.addEventListener('scroll', function () {
-      if (active) { active = false; preview.classList.remove('is-on'); }
+    each(rows, function (r) {
+      r.addEventListener('mouseenter', function (e) { show(r, e.clientX, e.clientY); });
+      r.addEventListener('mouseleave', hide);
+    });
+    window.addEventListener('mousemove', function (e) {
+      pos.tx = e.clientX; pos.ty = e.clientY;
+      if (!active) {
+        var r = e.target.closest && e.target.closest('.work-row[data-img]');
+        if (r) show(r, e.clientX, e.clientY);
+      }
     }, { passive: true });
+    // Scrolling moves rows under a still cursor: hide now, the next mousemove re-shows
+    window.addEventListener('scroll', function () { if (active) hide(); }, { passive: true });
   }
 
   /* ── Magnetic pull on primary buttons ──────────────────────────────── */
   if (finePointer && !reduce) {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-magnetic]'), function (el) {
+    each(document.querySelectorAll('[data-magnetic]'), function (el) {
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
         var dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
@@ -262,17 +301,20 @@
     });
   }
 
-  /* ── Copy email ────────────────────────────────────────────────────── */
-  var copyBtns = document.querySelectorAll('[data-copy]');
+  /* ── Copy to clipboard ─────────────────────────────────────────────── */
   var hint = document.getElementById('copyHint');
-  Array.prototype.forEach.call(copyBtns, function (btn) {
+  each(document.querySelectorAll('[data-copy]'), function (btn) {
+    var idleLabel = btn.textContent;
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy');
       var done = function (ok) {
-        if (!hint) return;
-        hint.innerHTML = ok ? '<b>Copied.</b> Paste it anywhere.' : 'Copy blocked by the browser. Address: <b>' + text + '</b>';
+        btn.textContent = ok ? 'Copied' : idleLabel;
+        if (hint) hint.textContent = ok ? 'Copied to your clipboard.' : 'Copy was blocked. The address is ' + text + '.';
         clearTimeout(btn._t);
-        btn._t = setTimeout(function () { hint.textContent = hint.dataset.idle || ''; }, 2600);
+        btn._t = setTimeout(function () {
+          btn.textContent = idleLabel;
+          if (hint) hint.textContent = hint.dataset.idle || '';
+        }, 2600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
@@ -293,25 +335,28 @@
 
   /* ── Portrait: show the photo once it actually loads ───────────────── */
   var portrait = document.querySelector('.portrait');
-  if (portrait) {
-    var pi = portrait.querySelector('img');
-    if (pi) {
-      var ok = function () { portrait.classList.add('has-img'); };
-      if (pi.complete && pi.naturalWidth) ok();
-      else {
-        pi.addEventListener('load', ok);
-        pi.addEventListener('error', function () { pi.remove(); });
-      }
-      // Gentle parallax inside the frame
-      if (!reduce) {
-        var para = function () {
-          var r = portrait.getBoundingClientRect();
-          var p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
-          if (pi.isConnected) pi.style.transform = 'scale(1.12) translateY(' + (p * -6) + '%)';
-        };
-        window.addEventListener('scroll', function () { requestAnimationFrame(para); }, { passive: true });
-        para();
-      }
+  var pi = portrait && portrait.querySelector('img');
+  if (pi) {
+    var ok = function () {
+      portrait.classList.add('has-img');
+      if (reduce) return;
+      // Gentle parallax inside the frame, only once there is a photo to move
+      var paraTick = false;
+      var para = function () {
+        var r = portrait.getBoundingClientRect();
+        var p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        pi.style.transform = 'scale(1.12) translateY(' + (p * -6) + '%)';
+        paraTick = false;
+      };
+      window.addEventListener('scroll', function () {
+        if (!paraTick) { paraTick = true; requestAnimationFrame(para); }
+      }, { passive: true });
+      para();
+    };
+    if (pi.complete && pi.naturalWidth) ok();
+    else {
+      pi.addEventListener('load', ok);
+      pi.addEventListener('error', function () { pi.remove(); });
     }
   }
 
