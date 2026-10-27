@@ -567,6 +567,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-top: 1px solid var(--line-strong);
 }
 .has-proto .cs-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 34rem; }
+/* Image hero on desktop: the meta sits as a 2×2 beside the summary instead of
+   a row below it, so the space right of the summary isn't empty and the hero
+   rises into the first screen. Eyebrow and title still span the full width. */
+@media screen and (min-width: 821px) {
+  .cs-head-grid:not(.has-proto) > div {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 80px); align-items: end;
+  }
+  .cs-head-grid:not(.has-proto) > div > .label,
+  .cs-head-grid:not(.has-proto) .cs-title { grid-column: 1 / -1; }
+  .cs-head-grid:not(.has-proto) .cs-summary { grid-column: 1; }
+  .cs-head-grid:not(.has-proto) .cs-meta {
+    grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0;
+  }
+}
 .cs-meta dt { margin-bottom: 6px; }
 .cs-meta dd { font-size: var(--fs-sm); line-height: 1.45; }
 
@@ -652,6 +667,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cs-list .n { font-size: var(--fs-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 0.15em; }
 .cs-list b { display: block; font-weight: 500; margin-bottom: 2px; }
 .cs-list p { color: var(--ink-2); }
+/* Index rows that link somewhere: the whole row is the target (44px+), not just the name */
+.cs-list li:has(.cs-row-link) { position: relative; }
+.cs-row-link::after { content: ""; position: absolute; inset: 0; }
+.cs-list li:has(.cs-row-link):hover .cs-row-link { color: var(--accent); }
 
 /* Pull quote: one per page, the sentence you'd say in the interview */
 .cs-quote {
