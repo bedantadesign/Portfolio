@@ -36,8 +36,8 @@ show me the thing. Depth comes after, for the few who keep reading.
 - Images: WebP, max 2000px long edge, `loading="lazy" decoding="async"`
   except the hero (`fetchpriority="high"`). Meaningful `alt` text.
 - No inline `style=""`. Use type-scale tokens, not bare px font sizes.
-- Fonts: PP Editorial New (serif) + PP Neue Montreal (sans), with
-  Instrument Serif / Inter Tight fallbacks. No third family.
+- Fonts: PP Editorial New (serif) + PP Neue Montreal (sans), self-hosted
+  in assets/fonts/. Sans weights 400 and 600 only. No third family.
 - Keep prose plain and specific. No marketing filler, no stacked em dashes.
 
 ## Report back

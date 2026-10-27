@@ -5,10 +5,10 @@
 
 /* ── Fonts ─────────────────────────────────────────────────────────────────
    PP Editorial New + PP Neue Montreal (Pangram Pangram, free personal-use
-   licence), self-hosted from assets/fonts/. Editorial New is in place and
-   preloaded by every page. Neue Montreal files are still to come; until they
-   land the sans stack falls through to Inter Tight (Google Fonts, loaded in
-   each page's <head>). */
+   licence), self-hosted from assets/fonts/ as Latin subsets (~21 KB each).
+   The owner's Neue Montreal set has Regular, Italic and Semibold (no
+   Medium), so the sans uses two weights: 400 for text, labels and buttons,
+   600 for bold lead-ins and small headings. No third-party fonts. */
 @font-face {
   font-family: "PP Editorial New";
   src: url("assets/fonts/PPEditorialNew-Regular.woff2") format("woff2");
@@ -21,13 +21,18 @@
 }
 @font-face {
   font-family: "PP Neue Montreal";
-  src: url("assets/fonts/PPNeueMontreal-Book.woff2") format("woff2");
+  src: url("assets/fonts/PPNeueMontreal-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "PP Neue Montreal";
-  src: url("assets/fonts/PPNeueMontreal-Medium.woff2") format("woff2");
-  font-weight: 500; font-style: normal; font-display: swap;
+  src: url("assets/fonts/PPNeueMontreal-Italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("assets/fonts/PPNeueMontreal-Semibold.woff2") format("woff2");
+  font-weight: 600 700; font-style: normal; font-display: swap;
 }
 
 /* ── Tokens ────────────────────────────────────────────────────────────── */
@@ -44,7 +49,7 @@
   --live: #1a8a4a;
 
   --serif: "PP Editorial New", Georgia, serif;
-  --sans: "PP Neue Montreal", "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "PP Neue Montreal", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Type scale — reach for a step, never a bare px size */
   --fs-xs: clamp(12px, 0.78vw, 13px);
@@ -120,7 +125,7 @@ body {
   font-family: var(--sans);
   font-size: var(--fs-base);
   line-height: var(--lh-body);
-  font-feature-settings: "ss01", "kern";
+  font-feature-settings: "kern";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -151,7 +156,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Shared text roles */
 .label {
   font-size: var(--fs-xs);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -281,7 +286,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: relative; display: inline-flex; align-items: center; gap: 10px;
   height: 46px; padding: 0 22px; border-radius: var(--radius);
   border: 1px solid var(--line-strong);
-  font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
+  font-size: var(--fs-sm); font-weight: 400; white-space: nowrap;
   overflow: hidden; isolation: isolate;
   transition: color var(--t-med) var(--ease-out), border-color var(--t-fast) ease;
 }
@@ -379,7 +384,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .copy-btn:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .copy-hint { font-size: var(--fs-sm); color: var(--ink-2); }
-.copy-hint b { font-weight: 500; color: var(--ink); }
+.copy-hint b { font-weight: 600; color: var(--ink); }
 .contact-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap);
   margin-top: clamp(40px, 5vw, 72px);
@@ -616,7 +621,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: none; align-items: center; gap: 8px;
   min-height: 44px; padding: 0 20px; border-radius: var(--radius);
   background: var(--ink); color: var(--paper);
-  font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
+  font-size: var(--fs-sm); font-weight: 400; white-space: nowrap;
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 .cs-proto-load:focus-visible { outline-color: var(--paper); outline-offset: -5px; }
@@ -653,7 +658,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cs-body > p, .cs-body > ul { max-width: var(--measure); }
 .cs-body > .cs-gallery, .cs-body > .cs-figure, .cs-body > .cs-split, .cs-body > .cs-quote { margin-top: clamp(24px, 3vw, 40px); }
 .cs-h3 {
-  font-size: var(--fs-lg); font-weight: 500; line-height: 1.3; letter-spacing: -0.005em;
+  font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; letter-spacing: -0.005em;
   margin-top: clamp(36px, 4.4vw, 60px); max-width: var(--measure);
 }
 .cs-h3:first-child { margin-top: 0; }
@@ -666,7 +671,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 14px 0; border-bottom: 1px solid var(--line);
 }
 .cs-list .n { font-size: var(--fs-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 0.15em; }
-.cs-list b { display: block; font-weight: 500; margin-bottom: 2px; }
+.cs-list b { display: block; font-weight: 600; margin-bottom: 2px; }
 .cs-list p { color: var(--ink-2); }
 /* Index rows that link somewhere: the whole row is the target (44px+), not just the name */
 .cs-list li:has(.cs-row-link) { position: relative; }
@@ -706,7 +711,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* A lone phone shot shouldn't sit on a full-width plate */
 .cs-body > .cs-figure.is-solo { max-width: calc(50% - var(--gap) / 2); }
 .cs-figure figcaption { margin-top: 12px; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
-.cs-figure figcaption b { font-weight: 500; color: var(--ink); }
+.cs-figure figcaption b { font-weight: 600; color: var(--ink); }
 .cs-figure figcaption .n { color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: 0.4em; }
 
 /* Contact strip + next project: the page ends on an action, then the footer */

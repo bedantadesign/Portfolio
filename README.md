@@ -6,7 +6,7 @@ Product and brand design portfolio. One résumé-paced landing page (profile, ex
 
 - Plain HTML + CSS + vanilla JS. No build step, no frameworks, no client-side dependencies.
 - `site.css` holds the design system; `site.js` holds the runtime (theme, smooth wheel scrolling, scroll reveals, project previews, copy-to-clipboard, poster-first prototype embeds).
-- Fonts: PP Editorial New + PP Neue Montreal (Pangram Pangram, personal-use licence), falling back to Instrument Serif + Inter Tight from Google Fonts until the font files are added to `assets/fonts/`.
+- Fonts: PP Editorial New + PP Neue Montreal (Pangram Pangram, personal-use licence), self-hosted from `assets/fonts/`. No third-party font requests.
 - Hosted on Vercel: every branch gets a preview, `main` is production.
 
 ## Pages

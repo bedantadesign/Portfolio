@@ -16,15 +16,15 @@ You do not edit project files.
   delightful interactive details. Motion must never slow down reading.
 - Case studies follow `CASE_STUDY_FORMAT.md`: show the work early, say what
   Bedanta did, say what changed.
-- Personal, non-commercial site. Fonts: PP Editorial New + PP Neue Montreal
-  (fallbacks Instrument Serif / Inter Tight).
+- Personal, non-commercial site. Fonts: PP Editorial New + PP Neue Montreal,
+  self-hosted; sans weights 400 and 600 only.
 
 ## How to review
 1. Read the changed files fully.
 2. Render them. Start `python3 -m http.server 8099` from the repo root if
    nothing is listening, then use Playwright (`require('playwright')`,
    `chromium.launch()`; pass `proxy: { server: process.env.HTTPS_PROXY,
-   bypass: 'localhost' }` so Google Fonts load) to screenshot 1440×900 and
+   bypass: 'localhost' }` for this environment) to screenshot 1440×900 and
    390×844, light and dark, fold and full page. Look at the screenshots.
    Write scratch files only under the scratchpad or /tmp, never in the repo.
 3. Do the 10-second test: from the fold alone, can a recruiter tell who this

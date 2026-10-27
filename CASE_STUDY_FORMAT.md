@@ -191,7 +191,7 @@ scroll back up to act.
 
 ## Technical rules
 
-- Load `site.css` + `site.js` + the Google Fonts link + the inline head
+- Load `site.css` + `site.js` + the three font preload links + the inline head
   script exactly as `index.html` does. Never load `shared.css`,
   `shared.js` or three.js on a flat page.
 - No inline `style=""`. Stagger reveals with `data-reveal="1"`, `"2"`, …
