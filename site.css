@@ -5,9 +5,10 @@
 
 /* ── Fonts ─────────────────────────────────────────────────────────────────
    PP Editorial New + PP Neue Montreal (Pangram Pangram, free personal-use
-   license). Drop the woff2 files into assets/fonts/ with these exact names.
-   Until they exist the stacks fall through to Instrument Serif / Inter Tight
-   (Google Fonts, loaded in each page's <head>). */
+   licence), self-hosted from assets/fonts/. Editorial New is in place and
+   preloaded by every page. Neue Montreal files are still to come; until they
+   land the sans stack falls through to Inter Tight (Google Fonts, loaded in
+   each page's <head>). */
 @font-face {
   font-family: "PP Editorial New";
   src: url("assets/fonts/PPEditorialNew-Regular.woff2") format("woff2");
@@ -42,7 +43,7 @@
   --accent-soft: rgba(31, 43, 196, 0.08);
   --live: #1a8a4a;
 
-  --serif: "PP Editorial New", "Instrument Serif", Georgia, serif;
+  --serif: "PP Editorial New", Georgia, serif;
   --sans: "PP Neue Montreal", "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Type scale — reach for a step, never a bare px size */
@@ -256,7 +257,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: var(--fs-display); line-height: 0.88; letter-spacing: -0.035em;
   margin: clamp(18px, 2.4vw, 32px) 0 clamp(24px, 3vw, 44px);
 }
-.name .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.name .line { display: block; overflow: hidden; padding: 0.14em 0.1em 0.08em 0.04em; margin: -0.14em -0.1em 0 -0.04em; }
 @media screen and (min-width: 821px) { .name .line { display: inline-block; vertical-align: top; } }
 .name em { font-style: italic; }
 .name .ch { display: inline-block; }
@@ -553,7 +554,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cs-head-grid.has-proto { grid-template-columns: minmax(0, 1fr) auto; }
 .cs-title {
   font-family: var(--serif); font-weight: 400;
-  font-size: var(--fs-display); line-height: 0.9; letter-spacing: -0.03em;
+  font-size: var(--fs-display); line-height: 0.98; letter-spacing: -0.03em;
   margin: clamp(12px, 1.4vw, 18px) 0 clamp(18px, 2.2vw, 28px);
 }
 .cs-title em { font-style: italic; }
@@ -723,7 +724,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cs-next-title {
   display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap);
   margin-top: 10px;
-  font-family: var(--serif); font-size: var(--fs-display); line-height: 0.95; letter-spacing: -0.03em;
+  font-family: var(--serif); font-size: var(--fs-display); line-height: 1; letter-spacing: -0.03em;
   transition: color var(--t-fast) ease;
 }
 .cs-next-title em { font-style: italic; }
