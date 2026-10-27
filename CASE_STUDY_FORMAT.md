@@ -2,9 +2,8 @@
 
 The format every `project-*.html` page follows on the Flat_Design branch.
 Start from `case-study-template.html`. Styles live in `site.css` under the
-`── Case study ──` block; behaviour comes from `site.js` (nothing
-case-study-specific is needed there). The pilot is
-`project-wheres-my-money.html`.
+`── Case study ──` block. The only case-study behaviour in `site.js` is the
+poster-first prototype embed. The pilot is `project-wheres-my-money.html`.
 
 ## Who this is for
 
@@ -13,7 +12,7 @@ study 60 to 90 seconds. In that time the page has to answer four questions,
 in this order:
 
 1. What was this? (title, one-line summary)
-2. What did Bedanta do? (meta row, "What I did")
+2. What did Bedanta do? (meta, "What I did")
 3. What changed because of it? (outcome)
 4. Show me the thing. (hero artefact)
 
@@ -24,57 +23,70 @@ so someone can stop at any section boundary and still leave with the story.
 
 | # | Block | Class | Budget |
 |---|---|---|---|
-| 1 | Header (same markup as `index.html`, links point to `index.html#…`) | `.site-head` | — |
+| 1 | Header (same markup as `index.html`; links point to `index.html#…`; `aria-current="true"` on Work) | `.site-head` | n/a |
 | 2 | Back link to `index.html#work` | `.cs-back` | 2 words |
 | 3 | Eyebrow: context, domain, client | `.label` | ≤ 6 words |
 | 4 | Title | `.cs-title` | the project name |
 | 5 | One-line summary: what it is + who it's for | `.cs-summary` | ≤ 30 words |
-| 6 | Hero artefact: live prototype **or** strongest image | `.cs-proto` / `.cs-hero` | 1 item |
-| 7 | Meta row: Role · Team · Timeline · Type | `.cs-meta` | ≤ 6 words per cell |
+| 6 | Meta: Role · Team · Timeline · Type | `.cs-meta` | ≤ 6 words per cell |
+| 7 | Hero artefact: prototype **or** strongest image | `.cs-proto` / `.cs-hero` | 1 item |
 | 8 | TL;DR strip: The problem · What I did · Outcome | `.cs-tldr` | ≤ 30 words per cell |
 | 9 | Sections (below) | `.cs-section` | see below |
-| 10 | Next project link | `.cs-next` | title + ≤ 12 words |
-| 11 | Footer (same as `index.html`) | `.site-foot` | — |
+| 10 | Contact strip: Email · Résumé | `.cs-contact` | 1 line |
+| 11 | Next project link | `.cs-next` | title + ≤ 12 words |
+| 12 | Footer (same as `index.html`) | `.site-foot` | n/a |
 
-Items 3 to 6 must be visible in the first screen at 1440×900. With a
-prototype hero, the title block and prototype sit side by side
-(`.cs-head-grid.has-proto`); with an image hero, the image follows the
-summary at full width.
+**First screen rule.** At 1440×900 the first screen must show the eyebrow,
+title, summary, the meta and the hero artefact (or the top of it).
+
+- **Prototype hero:** `.cs-head-grid.has-proto`. Blocks 3 to 6 stack in the
+  left column, with the meta as a 2×2 grid. The prototype sits in the right
+  column. Both columns are top-aligned.
+- **Image hero:** no `has-proto`. Blocks 3 to 6 run full width (meta as a
+  4-up row), then the `.cs-hero` image full width directly below the meta.
+
+On screens ≤ 820px everything stacks in source order.
 
 ## Sections
 
-Each section is a `.cs-section`: a sticky label column (number + short
-serif heading) and a reading column. Headings are plain statements of what
-the section shows, not "§ 03 Mapping the Flow".
+Each section is a `.cs-section`: a sticky label column (number + serif
+heading) and a reading column. Section ids and heading wording are fixed, so
+every case study reads the same way. You may italicise the last word of a
+heading with `<em>`. Number sections `01`, `02`, … in the order they appear.
 
 ### Required
 
-| Section | What goes in it | Budget |
-|---|---|---|
-| **The problem** | The situation and why it hurts, in the user's terms. Evidence if you have it. Optional single pull quote (`.cs-quote`) stating the design question. | ≤ 120 words |
-| **Role and constraints** | What you owned, who else was involved, and the 2–4 constraints that shaped the design (`.cs-list`). | ≤ 120 words + list |
-| **The work / key decisions** | 2–4 decisions that changed the design. Each: `.cs-h3` heading naming the decision, ≤ 80 words on why, then 1–2 figures that prove it. Process steps that didn't change anything get cut. | ≤ 80 words per decision |
-| **Outcome / what I'd do next** | Shipped results with numbers if they exist. If unshipped or unmeasured, say so and name what you'd measure. What you'd change. | ≤ 150 words + list |
+| Order | id | Heading | What goes in it | Budget |
+|---|---|---|---|---|
+| 1 | `#problem` | The problem | The situation and why it hurts, in the user's terms. Evidence only if it's sourced. Optional single pull quote (`.cs-quote`) stating the design question. | ≤ 120 words |
+| 2 | `#role` | Role and constraints | What you owned, who else was involved, and the 2–4 constraints that shaped the design (`.cs-list`). | ≤ 120 words + list |
+| 3 | `#decisions` | Key decisions | 2–4 decisions that changed the design. Each: a `.cs-h3` naming the decision, ≤ 80 words on why, then the figure(s) that prove it. Process steps that didn't change anything get cut. | ≤ 80 words per decision |
+| last | `#outcome` | Outcome and next | Shipped results with numbers if they exist. If unshipped or unmeasured, say so plainly and name what you'd measure. What you'd change. Always the final section. | ≤ 150 words + list |
 
 ### Optional (use only when they carry weight)
 
-- **The flow / system** — one overview figure or 3-up gallery when the
-  structure itself is the insight.
-- **Boundary** (`.cs-split`) — what you owned vs. what you deliberately
-  left to others. Use when scope judgement is part of the story.
-- **Research findings** — max 3–4 findings as a `.cs-list`, each tied to a
-  design decision later on the page. Findings that don't lead anywhere get cut.
-- **Tools / AI workflow** — a short `.cs-list`, only when how you worked is
-  part of the pitch.
+Slot them in at the position shown. 6 sections maximum.
 
-Total body copy: aim for **≤ 1,000 words**. 6 sections maximum.
+| Position | id | Heading | Use when |
+|---|---|---|---|
+| after `#role` | `#research` | What research showed | 3–4 findings as a `.cs-list`, each tied to a decision below. Findings that don't lead anywhere get cut. |
+| before `#decisions` | `#flow` | The flow | The structure itself is the insight. One overview figure or a three-up gallery. |
+| after `#decisions` | `#boundary` | Where I drew the line | Scope judgement is part of the story. A `.cs-split`: what you owned vs. what you left to others. Don't restate it elsewhere. |
+| before `#outcome` | `#tools` | How I used AI | How you worked is part of the pitch. A short `.cs-list` + one sentence on where your own judgement went. |
+
+Say each point once. If a constraint, a decision and a boundary all make the
+same point, keep it in the one place it matters most.
+
+**Total words:** ≤ 1,100 in `<main>` (labels and captions included), counted
+with the command under "Checks".
 
 ## Images
 
 - **Count:** 4 to 10 figures per page. Fewer, larger, better.
 - **One idea per figure.** If two screenshots make the same point, keep the
-  stronger one. Near-duplicates (same screen, different thread or state
-  that isn't the point) get cut.
+  stronger one. Several scroll positions of one conversation count as one
+  idea. A figure must show what its caption claims; if the right state
+  doesn't exist as a screenshot, capture it from the prototype.
 - **Captions say what to notice**, not what the image is:
   `<span class="n">04</span><b>Mid-check.</b> One step confirmed, the next
   still running.` A bold 1–3 word label, then ≤ 15 words.
@@ -82,49 +94,75 @@ Total body copy: aim for **≤ 1,000 words**. 6 sections maximum.
   - Desktop UI / mockups: 16:9 to 4:3, full reading-column width
     (`.cs-gallery.cols-1` or a bare `.cs-figure`).
   - Phone screens: `.cs-figure.is-phone` (tinted plate, bezel corners
-    clipped, normalised to 9:19). Group in 2s or 3s with
-    `.cs-gallery.is-scroller` (`cols-3` for three); a lone phone shot gets
-    `.is-solo` so it doesn't sit on a full-width plate. On mobile these
-    become a swipeable row.
+    clipped, normalised to 9:19). A lone shot gets `.is-solo`. Two go in a
+    `.cs-gallery.is-scroller`. Three go in `.cs-gallery.cols-3.is-scroller`,
+    which drops the plate so each screen stays legible. On mobile all of
+    these become a swipeable row.
   - Brand / identity: full width; let it breathe.
 - **Files:** WebP, ≤ 2000px long edge, quality 80, in `assets/<slug>/`.
-- **Markup:** always `width`/`height` attributes (real pixel size, prevents
-  layout shift), meaningful `alt`, `loading="lazy" decoding="async"`. The
-  hero image only gets `fetchpriority="high"` and no lazy loading.
+- **Markup:** real pixel `width`/`height` attributes (prevents layout shift),
+  meaningful `alt`, `loading="lazy" decoding="async"`. The hero image or
+  prototype poster gets `fetchpriority="high"` and no lazy loading.
+
+## Social card
+
+Every case study has its own `assets/<slug>/og.jpg`: 1200×630 JPEG, light
+mode, title in the serif, one-line summary, and one or two hero screens.
+It has to look designed, not like a cropped screenshot. Point `og:image` and
+`twitter:image` at it with `og:image:width` 1200, `og:image:height` 630,
+`og:image:type` image/jpeg and an `og:image:alt`.
 
 ## Prototype embeds
 
-- Wrap in `.cs-proto` with `data-native-scroll` (the smooth scroller then
-  leaves wheel events inside it alone).
+- **Poster first.** The frame (`.cs-proto-frame[data-proto-src]`) ships a
+  poster image of the prototype's first screen. `site.js` swaps the live
+  iframe in: on wide screens once the page is idle after load, and on
+  screens ≤ 820px only when the visitor taps "Tap to try the prototype".
+  The frame's size is fixed, so the swap never shifts layout. Never put a
+  bare `<iframe>` in the first screen.
+- **Size budget.** A prototype should be ≤ 500 KB and must not compile code
+  in the browser. Poster-first keeps a heavier one from blocking first
+  paint, but it still costs a mobile visitor who taps. Where's My Money?'s
+  is 1.1 MB with an in-browser JSX compiler: re-bundle it before reusing
+  that setup.
 - The iframe renders at the app's native size (412×874 for phone
-  prototypes) and is scaled with `--s` on `.cs-proto`; never squeeze the
-  iframe itself or the app grows internal scrollbars. Adjust the native
-  size in `site.css` if a prototype isn't phone-sized.
-- Always pair it with an **Open full screen ↗** link (`.cs-proto-cap`), so
-  it still works if the embed fails or on small screens.
-- A hero prototype loads eagerly; any other embed gets `loading="lazy"`.
-- Give the iframe a `title`.
+  prototypes) and is scaled with `--s` on `.cs-proto`. Never squeeze the
+  iframe itself or the app grows internal scrollbars. Adjust the native size
+  in `site.css` if a prototype isn't phone-sized.
+- Wrap it in `.cs-proto` with `data-native-scroll`, so the smooth scroller
+  leaves wheel events inside it alone.
+- Always pair it with an **Open full screen ↗** link (`.cs-proto-cap`).
+- Set `data-proto-title`; it becomes the iframe's `title`.
 - Prototypes must be self-contained files in `assets/<slug>/`.
+- In print, the poster stands in for the prototype.
 
 ## Missing facts
 
-Never invent a date, metric, quote or outcome. Mark the gap as
+Never invent a date, metric, quote, source or outcome. Mark the gap as
 `<span class="todo" data-todo="Timeline TBC">–</span>`. Visitors see the
-fallback text (an en dash, or a vague-but-true phrase like "During
-college"). Draft mode (localhost, `file://` or `?draft` on any URL) adds the
-`data-todo` note in accent colour with a dashed underline, so gaps are
-obvious on review. Print hides them. List every `.todo` in the PR or commit
-message. Find them all with:
+fallback text (an en dash, a vague-but-true phrase like "During college",
+or nothing at all for an inline source note). Draft mode (localhost,
+`file://` or `?draft` on any URL) shows the `data-todo` note in accent
+colour with a dashed underline, so gaps are obvious on review. Print hides
+them. A claim that needs a source keeps its sentence and gets an empty
+`.todo` right after it, e.g.
+`<span class="todo" data-todo="Source: where/how many reviews?"></span>`.
+List every `.todo` in the PR or commit message.
 
-```bash
-grep -n 'class="todo"' index.html project-*.html
-```
+## Contact strip
+
+One line above the next-project link: a `Get in touch` label, the email
+address as a `mailto:` link, and `Résumé PDF ↗` linking to the résumé
+(the same URLs as `index.html`). A reader who's convinced shouldn't have to
+scroll back up to act.
 
 ## Writing
 
 - Plain and specific. First person. Short sentences.
 - Name the decision, then the reason. Skip "I conducted extensive research".
-- No marketing filler, no stacked em dashes, no "seamless", "robust",
+- Describe what the user sees, in the product's own words. Don't use
+  internal labels the UI never shows.
+- No marketing filler, no stacked dashes, no "seamless", "robust",
   "delightful".
 - Numbers as digits. Product names spelled the way the product spells them.
 
@@ -136,21 +174,34 @@ grep -n 'class="todo"' index.html project-*.html
 - No inline `style=""`. Stagger reveals with `data-reveal="1"`, `"2"`, …
 - Type comes from the tokens (`--fs-*`, `.label`, `.cs-h2`, `.cs-h3`); no
   bare px font sizes.
-- New case-study layout goes in the `── Case study ──` block of
-  `site.css`, not in an inline `<style>`.
-- Section `id`s are short and lowercase (`#problem`, `#decisions`).
+- New case-study layout goes in the `── Case study ──` block of `site.css`,
+  not in an inline `<style>`. Layout media queries are
+  `@media screen and (max-width: 820px)` so print keeps the desktop grid.
+
+## Checks
+
+```bash
+# every unfilled fact
+grep -n 'class="todo"' index.html project-*.html
+
+# words in <main>, labels and captions included (budget: ≤ 1,100)
+python3 -c "import re,sys,html;s=open(sys.argv[1],encoding='utf-8').read();m=s[s.index('<main'):s.index('</main>')];m=re.sub(r'<!--.*?-->|<(script|style)\b.*?</\1>','',m,flags=re.S);print(len(html.unescape(re.sub(r'<[^>]+>',' ',m)).split()))" project-<slug>.html
+```
 
 ## Checklist before a case study ships
 
-- [ ] First screen at 1440×900 shows eyebrow, title, summary and the hero artefact.
-- [ ] Meta row has Role, Team, Timeline, Type (gaps marked `.todo`).
+- [ ] First screen at 1440×900 shows eyebrow, title, summary, meta and the hero artefact.
+- [ ] Meta has Role, Team, Timeline, Type (gaps marked `.todo`).
 - [ ] TL;DR strip answers problem / what I did / outcome in ≤ 30 words each.
-- [ ] Every section is under budget; total body copy ≤ 1,000 words.
-- [ ] Every decision has a figure that proves it; no orphan images.
-- [ ] No near-duplicate images; every caption says what to notice.
-- [ ] All images have real `width`/`height`, `alt`, lazy loading (hero excepted).
-- [ ] Prototype (if any) has the full-screen link and `data-native-scroll`.
-- [ ] No invented facts; every `.todo` listed for the user.
+- [ ] Section ids, headings and order match the tables above; outcome is last.
+- [ ] Every section is under budget; ≤ 1,100 words in `<main>`.
+- [ ] Every decision has a figure that proves it, and each figure shows what its caption says.
+- [ ] No near-duplicate images; no point made in more than one section.
+- [ ] All images have real `width`/`height`, `alt`, lazy loading (hero/poster excepted).
+- [ ] Prototype is poster-first, has the full-screen link, `data-native-scroll` and `data-proto-title`.
+- [ ] `og.jpg` is 1200×630 and the meta tags point at it.
+- [ ] Contact strip and next-project link are present.
+- [ ] No invented facts or unsourced claims; every `.todo` listed for the user.
 - [ ] No console errors (the PP font 404s are expected until the files land).
-- [ ] No horizontal scroll at 390px; tested light and dark.
+- [ ] No horizontal scroll at 320px and 390px; tested light and dark; print preview checked.
 - [ ] Next-project link points at the next row in `index.html`'s work list.

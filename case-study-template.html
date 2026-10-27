@@ -25,9 +25,16 @@
 <meta property="og:description" content="One-line summary of the project." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://bedanta.vercel.app/project-slug.html" />
-<meta property="og:image" content="https://bedanta.vercel.app/assets/slug/hero.webp" />
+<!-- Social card: a designed 1200×630 JPEG at assets/<slug>/og.jpg (see spec, "Social card") -->
+<meta property="og:image" content="https://bedanta.vercel.app/assets/slug/og.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Project Name case study by Bedanta Mandal" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://bedanta.vercel.app/assets/slug/hero.webp" />
+<meta name="twitter:title" content="Project Name · Bedanta Mandal" />
+<meta name="twitter:description" content="One-line summary of the project." />
+<meta name="twitter:image" content="https://bedanta.vercel.app/assets/slug/og.jpg" />
 <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
@@ -40,13 +47,14 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- Header: identical on every flat page; links go back to index.html sections -->
+<!-- Header: identical on every flat page; links go back to index.html sections.
+     aria-current="true" on Work gives it the active underline. -->
 <header class="site-head">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Bedanta Mandal, home">Bedanta <em class="surname">Mandal</em></a>
     <nav class="nav" aria-label="Site">
       <a href="index.html#experience">Experience</a>
-      <a href="index.html#work" aria-current="page">Work</a>
+      <a href="index.html#work" aria-current="true">Work</a>
       <a href="index.html#contact">Contact</a>
     </nav>
     <div class="head-meta">
@@ -60,13 +68,14 @@
 
 <main id="main">
 
-  <!-- ───────── Title block + hero artefact (first screen) ───────── -->
+  <!-- ───────── Title block + meta + hero artefact (all in the first screen at 1440×900) ───────── -->
   <section class="cs-head wrap" aria-labelledby="cs-title">
     <a class="cs-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
 
-    <!-- With a live prototype: keep "has-proto" and the .cs-proto column.
-         With an image hero: drop "has-proto", delete .cs-proto, and use the
-         .cs-hero block below the meta row instead. -->
+    <!-- PROTOTYPE HERO (shown): keep "has-proto". Eyebrow, title, summary and
+         meta stack on the left (meta becomes 2×2); the prototype sits right.
+         IMAGE HERO: drop "has-proto" and the .cs-proto column, then uncomment
+         the .cs-hero figure directly after this grid (below the meta). -->
     <div class="cs-head-grid has-proto">
       <div>
         <!-- Eyebrow: context · domain · client, ≤ 6 words -->
@@ -75,29 +84,32 @@
         <h1 class="cs-title" id="cs-title" data-reveal="1">Project <em>Name</em></h1>
         <!-- Summary: what it is + who it's for, ≤ 30 words -->
         <p class="cs-summary" data-reveal="2">What this is and who it's for, in one sentence a recruiter can repeat.</p>
+        <!-- Meta: ≤ 6 words per cell. Unknown → .todo -->
+        <dl class="cs-meta" data-reveal="3">
+          <div><dt class="label">Role</dt><dd>What I owned</dd></div>
+          <div><dt class="label">Team</dt><dd>Who else, by role</dd></div>
+          <div><dt class="label">Timeline</dt><dd><span class="todo" data-todo="Timeline TBC">–</span></dd></div>
+          <div><dt class="label">Type</dt><dd>Client / in-house / self-directed</dd></div>
+        </dl>
       </div>
-      <!-- Live prototype: rendered at native 412×874, scaled by --s in site.css -->
+      <!-- Prototype: poster first. site.js swaps in the iframe from data-proto-src
+           (idle on desktop, "Tap to try" on ≤ 820px). Poster = the prototype's
+           first screen, real width/height, fetchpriority high. Budget: ≤ 500 KB,
+           no in-browser compiling (spec, "Prototype embeds"). -->
       <div class="cs-proto" data-native-scroll data-reveal="3">
-        <div class="cs-proto-frame">
-          <iframe src="assets/slug/prototype.html" title="Project Name interactive prototype"></iframe>
+        <div class="cs-proto-frame" data-proto-src="assets/slug/prototype.html" data-proto-title="Project Name interactive prototype">
+          <img class="cs-proto-poster" src="assets/slug/poster.webp" alt="What the prototype's first screen shows" width="824" height="1748" fetchpriority="high" decoding="async" />
+          <button class="cs-proto-load" type="button">Tap to try the prototype</button>
         </div>
         <p class="cs-proto-cap">Live prototype, tap through it <a class="link" href="assets/slug/prototype.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
       </div>
     </div>
 
-    <!-- Image hero alternative (no prototype). Real width/height, no lazy loading.
-    <figure class="cs-hero" data-reveal="3">
+    <!-- IMAGE HERO alternative: directly below the meta, full width. No lazy loading.
+    <figure class="cs-hero" data-reveal="4">
       <div class="frame"><img src="assets/slug/hero.webp" alt="What the image shows" width="2000" height="1200" fetchpriority="high" decoding="async" /></div>
     </figure>
     -->
-
-    <!-- Meta row: ≤ 6 words per cell. Unknown → .todo -->
-    <dl class="cs-meta" data-reveal>
-      <div><dt class="label">Role</dt><dd>What I owned</dd></div>
-      <div><dt class="label">Team</dt><dd>Who else, by role</dd></div>
-      <div><dt class="label">Timeline</dt><dd><span class="todo" data-todo="Timeline TBC">–</span></dd></div>
-      <div><dt class="label">Type</dt><dd>Client / in-house / self-directed</dd></div>
-    </dl>
 
     <!-- TL;DR: ≤ 30 words each. Outcome is honest: shipped numbers, or "not shipped" + what it produced. -->
     <div class="cs-tldr" data-reveal>
@@ -118,20 +130,23 @@
 
   <div class="wrap">
 
-    <!-- ───────── 01 Problem (required, ≤ 120 words) ───────── -->
+    <!-- Section ids, headings and order are fixed (spec, "Sections"). Number them
+         01, 02, … in the order they appear. Max 6 sections; #outcome is always last. -->
+
+    <!-- ───────── #problem · The problem (required, ≤ 120 words) ───────── -->
     <section class="cs-section" id="problem" aria-labelledby="h-problem">
       <div class="cs-section-label" data-reveal>
         <span class="sec-num">01</span>
         <h2 class="cs-h2" id="h-problem">The problem</h2>
       </div>
       <div class="cs-body" data-reveal="1">
-        <p>The situation, who it affects and what it costs them. Evidence if you have it.</p>
+        <p>The situation, who it affects and what it costs them. Evidence only if it's sourced.</p>
         <!-- Optional, one per page: the design question you'd say out loud in the interview -->
         <blockquote class="cs-quote">The one question this project had to answer.</blockquote>
       </div>
     </section>
 
-    <!-- ───────── 02 Role + constraints (required, ≤ 120 words + list) ───────── -->
+    <!-- ───────── #role · Role and constraints (required, ≤ 120 words + list) ───────── -->
     <section class="cs-section" id="role" aria-labelledby="h-role">
       <div class="cs-section-label" data-reveal>
         <span class="sec-num">02</span>
@@ -148,7 +163,35 @@
       </div>
     </section>
 
-    <!-- ───────── 03 Key decisions (required, 2–4 decisions, ≤ 80 words each + 1–2 figures) ───────── -->
+    <!-- ───────── #research · What research showed (optional, after #role) ─────────
+    <section class="cs-section" id="research" aria-labelledby="h-research">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-research">What research <em>showed</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>How many people, which method, when. One sentence.</p>
+        <ol class="cs-list">
+          <li><span class="n">R1</span><div><b>Finding</b><p>The decision below it led to.</p></div></li>
+        </ol>
+      </div>
+    </section>
+    -->
+
+    <!-- ───────── #flow · The flow (optional, before #decisions) ─────────
+    <section class="cs-section" id="flow" aria-labelledby="h-flow">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-flow">The <em>flow</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>The shape of the flow in one or two sentences, and why it's shaped that way.</p>
+        <div class="cs-gallery cols-3 is-scroller">… three .cs-figure.is-phone, one per branch …</div>
+      </div>
+    </section>
+    -->
+
+    <!-- ───────── #decisions · Key decisions (required, 2–4 decisions, ≤ 80 words each) ───────── -->
     <section class="cs-section" id="decisions" aria-labelledby="h-decisions">
       <div class="cs-section-label" data-reveal>
         <span class="sec-num">03</span>
@@ -156,7 +199,7 @@
       </div>
       <div class="cs-body" data-reveal="1">
         <h3 class="cs-h3"><span class="n">01</span>Name the decision, not the step</h3>
-        <p>What you chose, what you rejected, and why. ≤ 80 words.</p>
+        <p>What you chose, what you rejected, and why, describing what the user sees. ≤ 80 words.</p>
 
         <!-- Desktop UI figure: full reading-column width -->
         <figure class="cs-figure">
@@ -167,7 +210,9 @@
         <h3 class="cs-h3"><span class="n">02</span>Second decision</h3>
         <p>Why. ≤ 80 words.</p>
 
-        <!-- Phone screens: 2 or 3 per row (add cols-3 for three); swipeable on mobile -->
+        <!-- Phone screens. One: .cs-figure.is-phone.is-solo (no gallery).
+             Two: .cs-gallery.is-scroller. Three: .cs-gallery.cols-3.is-scroller.
+             Each shot must show what its caption claims. -->
         <div class="cs-gallery is-scroller">
           <figure class="cs-figure is-phone">
             <div class="frame"><img src="assets/slug/phone-01.webp" alt="What the screen shows" width="812" height="1724" loading="lazy" decoding="async" /></div>
@@ -178,14 +223,10 @@
             <figcaption><span class="n">03</span><b>Label.</b> What to notice.</figcaption>
           </figure>
         </div>
-
-        <!-- A single phone shot: add is-solo so it doesn't fill the column
-        <figure class="cs-figure is-phone is-solo">…</figure>
-        -->
       </div>
     </section>
 
-    <!-- ───────── Optional: boundary — what I owned vs what I left to others ─────────
+    <!-- ───────── #boundary · Where I drew the line (optional, after #decisions) ───────── -->
     <section class="cs-section" id="boundary" aria-labelledby="h-boundary">
       <div class="cs-section-label" data-reveal>
         <span class="sec-num">04</span>
@@ -193,27 +234,54 @@
       </div>
       <div class="cs-body" data-reveal="1">
         <div class="cs-split">
-          <div><p class="label">What I designed</p><p>…</p></div>
-          <div class="is-locked"><p class="label">Left to others</p><p>…</p></div>
+          <div>
+            <p class="label">What I designed</p>
+            <p>The parts I owned.</p>
+          </div>
+          <div class="is-locked">
+            <p class="label"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Left to others</p>
+            <p>What I deliberately didn't design, and who owns it.</p>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ───────── #tools · How I used AI (optional, before #outcome) ─────────
+    <section class="cs-section" id="tools" aria-labelledby="h-tools">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">05</span>
+        <h2 class="cs-h2" id="h-tools">How I used <em>AI</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Tool</b><p>What it did, concretely.</p></div></li>
+        </ol>
+        <p>Where my own judgement went, in one sentence.</p>
       </div>
     </section>
     -->
 
-    <!-- ───────── 04 Outcome + next (required, ≤ 150 words + list) ───────── -->
+    <!-- ───────── #outcome · Outcome and next (required, always last, ≤ 150 words + list) ───────── -->
     <section class="cs-section" id="outcome" aria-labelledby="h-outcome">
       <div class="cs-section-label" data-reveal>
-        <span class="sec-num">04</span>
-        <h2 class="cs-h2" id="h-outcome">Outcome</h2>
+        <span class="sec-num">05</span>
+        <h2 class="cs-h2" id="h-outcome">Outcome and <em>next</em></h2>
       </div>
       <div class="cs-body" data-reveal="1">
         <p>What shipped and what changed, with numbers if they exist. If it didn't ship or wasn't measured, say so plainly.</p>
-        <h3 class="cs-h3">What I'd do next</h3>
+        <h3 class="cs-h3">What I'd measure</h3>
         <ol class="cs-list">
-          <li><span class="n">01</span><div><b>Change or metric</b><p>Why it matters.</p></div></li>
+          <li><span class="n">01</span><div><b>Metric</b><p>What it would tell you.</p></div></li>
         </ol>
       </div>
     </section>
+
+    <!-- Contact strip: one line, same URLs as index.html -->
+    <p class="cs-contact" data-reveal>
+      <span class="label">Get in touch</span>
+      <a class="link" href="mailto:bedanta.design@gmail.com">bedanta.design@gmail.com</a>
+      <a class="link" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener">Résumé PDF ↗</a>
+    </p>
 
     <!-- Next project: the next row in index.html's work list -->
     <a class="cs-next" href="project-next.html" data-reveal>

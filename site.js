@@ -360,6 +360,43 @@
     }
   }
 
+  /* ── Case-study prototype: poster first, live app on demand ────────────
+     .cs-proto-frame[data-proto-src] ships a poster image. Small screens get
+     a "Tap to try" button; wider screens swap the iframe in once the page is
+     idle after load, so a heavy prototype never competes with first paint.
+     The frame's size is fixed in CSS, so the swap can't shift layout. */
+  each(document.querySelectorAll('.cs-proto-frame[data-proto-src]'), function (frame) {
+    var btn = frame.querySelector('.cs-proto-load');
+    var small = window.matchMedia('screen and (max-width: 820px)');
+    var started = false;
+    var load = function (focusAfter) {
+      if (started) return;
+      started = true;
+      if (btn) { btn.textContent = 'Loading…'; btn.setAttribute('aria-busy', 'true'); }
+      var f = document.createElement('iframe');
+      f.title = frame.getAttribute('data-proto-title') || 'Interactive prototype';
+      f.addEventListener('load', function () {
+        frame.classList.add('is-live');
+        if (focusAfter) f.focus();
+      });
+      f.src = frame.getAttribute('data-proto-src');
+      frame.appendChild(f);
+    };
+    if (btn) btn.addEventListener('click', function () { load(true); });
+    var whenIdle = function () {
+      var run = function () { if (!small.matches) load(false); };
+      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
+      else setTimeout(run, 1200);
+    };
+    if (small.matches) {
+      // Widening past the breakpoint hides the button, so load it for them
+      if (small.addEventListener) small.addEventListener('change', function (e) { if (!e.matches) whenIdle(); });
+      return;
+    }
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle);
+  });
+
   /* ── Footer year ───────────────────────────────────────────────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
