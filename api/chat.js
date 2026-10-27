@@ -26,8 +26,9 @@ BACKGROUND
 - Started designing before college, doing basic digital art with friends.
 - Took on freelance/consulting design work during college, before graduating.
 - Have worked with multiple clients as a UX and branding/website designer.
-- Currently a Product Designer at Clear (formerly ClearTax) — India's largest B2B compliance platform — since June 2024. Work spans GST reconciliation, e-invoicing, and AP automation across India, MENA, and the EU.
-- Earlier experience: Crew and Nexuscare (startups) — design there meant everything from user interviews and journey maps to final UI and dev handoff.
+- Currently a Product Designer at Clear (formerly ClearTax), a B2B tax and compliance platform, since June 2025. Work spans GST reconciliation, e-invoicing, and AP automation across India, MENA, and the EU.
+- Earlier: UI/UX Designer at Crew Ltd (Sydney, remote), Aug 2024 to Jan 2025, on a consumer gaming platform; UI/UX Design Intern at Nexuscare (Hyderabad, remote), Jun to Jul 2024, where I designed Medlock+.
+- B.Des, IIT Guwahati, Aug 2021 to May 2025.
 
 PROJECTS (mention briefly, point to the page for detail — links are relative to the site root):
 - Clear — enterprise compliance platform work → /project-clear.html

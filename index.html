@@ -3,1083 +3,288 @@
 <head>
 <meta charset="UTF-8" />
 <script>
-  /* Apply saved theme before first paint — prevents light flash for dark-mode users */
-  (function () { try { var t = localStorage.getItem('draftsman-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Bedanta Mandal — Product & Brand Designer. Blueprint-precision portfolio: UX research, product design, branding." />
-<meta property="og:title" content="Bedanta.m — Design Portfolio" />
-<meta property="og:description" content="Bedanta Mandal — Product & Brand Designer. Blueprint-precision portfolio: UX research, product design, branding." />
+<title>Bedanta Mandal · Product &amp; Brand Designer</title>
+<meta name="description" content="Bedanta Mandal, product and brand designer at Clear in Bangalore. Experience, selected work and contact on one page." />
+<meta property="og:title" content="Bedanta Mandal · Product &amp; Brand Designer" />
+<meta property="og:description" content="Product and brand designer at Clear in Bangalore. Experience, selected work and contact on one page." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://bedanta.vercel.app/" />
 <meta property="og:image" content="https://bedanta.vercel.app/assets/og-card.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Bedanta Mandal, product and brand designer: portfolio card with screens from Clear, Medlock+ and Cadance Run Club" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Bedanta.m — Design Portfolio" />
-<meta name="twitter:description" content="Bedanta Mandal — Product & Brand Designer. Blueprint-precision portfolio: UX research, product design, branding." />
+<meta name="twitter:title" content="Bedanta Mandal · Product &amp; Brand Designer" />
+<meta name="twitter:description" content="Product and brand designer at Clear in Bangalore. Experience, selected work and contact on one page." />
 <meta name="twitter:image" content="https://bedanta.vercel.app/assets/og-card.jpg" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bc4'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23e8e8e5' stroke-width='2'/%3E%3C/svg%3E" />
-<title>Bedanta.m — Archive_Vol.01</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="shared.js" defer></script>
-<link rel="stylesheet" href="shared.css" />
-<style>
-/* Page-specific styles — shared infra lives in shared.css */
-/* ─────────── Hero ─────────── */
-  .hero {
-    position: relative;
-    /* Under a full screen so the first project card peeks above the fold —
-       still plenty of empty sheet for the drag-to-frame tool. */
-    min-height: 84dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: clamp(40px, 6vw, 80px) var(--pad-x) clamp(20px, 2.4vw, 32px);
-  }
-/* ─── Live drafting sheet — auto-dimensioned wordmark + drag-to-measure ─── */
-  .dim-layer {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 2;
-    overflow: visible;
-  }
-.dim-layer line, .dim-layer path, .dim-layer polyline {
-    stroke: var(--ink);
-    fill: none;
-    stroke-width: 1;
-  }
-.dim-layer .dl-soft { stroke: var(--line); }
-.dim-layer .dl-dash { stroke: var(--line); stroke-dasharray: 4 6; }
-.dim-layer text {
-    fill: var(--ink);
-    font-family: "JetBrains Mono", monospace;
-    font-size: var(--fs-label);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-.dim-layer .dl-mut { fill: var(--ink-faint); font-size: 9px; }
-.dim-layer .dl-frame { fill: var(--line-soft); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.dim-layer .dl-frame-img { fill: none; stroke-dasharray: none; }
-.dim-layer .dl-box { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
-.dim-layer .anim { transition: stroke-dashoffset 0.55s ease; }
-.dim-layer .fade { opacity: 0; transition: opacity 0.3s ease; }
-.dim-layer .fade.on { opacity: 1; }
-.dim-layer g.user-dim { opacity: 1; transition: opacity 0.5s ease; }
-.dim-layer g.user-dim.out { opacity: 0; }
-.hero-tool {
-    position: absolute;
-    top: clamp(16px, 2.4vw, 32px);
-    left: var(--pad-x);
-    z-index: 2;
-    font-size: var(--fs-label);
-    letter-spacing: 0.14em;
-    color: var(--ink-soft);
-    transition: opacity 0.35s ease;
-  }
-.hero.measuring, .hero.measuring * { user-select: none; -webkit-user-select: none; }
-@media (hover: none), (max-width: 820px) {
-  .hero-tool { display: none; }
-}
-.hero-main {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: var(--gap);
-    flex-wrap: wrap;
-  }
-.wordmark {
-    font-family: "Spectral", serif;
-    font-weight: 500;
-    font-size: clamp(60px, 17vw, 242px);
-    line-height: 0.82;
-    letter-spacing: -0.02em;
-  }
-.hero-main .vol {
-    font-family: "JetBrains Mono", monospace;
-    font-size: clamp(14px, 1.4vw, 20px);
-    font-weight: 500;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-.hero-footline {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 12px var(--gap);
-    margin-top: clamp(16px, 2vw, 28px);
-  }
-.hero-spec {
-    font-size: var(--fs-label);
-    color: var(--ink-faint);
-  }
-/* ─────────── Lower ─────────── */
-  .lower {
-    display: grid;
-    grid-template-columns: minmax(300px, 430px) 1fr;
-    border-top: 2px solid var(--line);
-  }
-.work-main { padding: var(--gap) var(--gap) 0; border: 2px solid var(--line); min-width: 0; }
-.info-col {
-    padding: clamp(24px, 3vw, 40px) var(--gap) clamp(24px, 3vw, 40px) var(--pad-x);
-    border-right: 2px solid var(--line);
-    font-size: var(--fs-meta);
-    line-height: var(--lh-body);
-    min-width: 0;
-  }
-.info-col .mission { margin-bottom: clamp(40px, 6vw, 72px); }
-.info-col .mission p + p { margin-top: 1em; }
-.info-col .mission p { max-width: var(--measure); }
-.info-col .mission .email { margin-top: 1.4em; font-size: var(--fs-meta); letter-spacing: 0.02em; }
-.info-col .mission .email a { color: inherit; text-decoration: underline; text-underline-offset: 3px; transition: opacity 0.18s ease; }
-.info-col .mission .email a:hover { opacity: 0.7; }
-.info-col h4 {
-    font-size: var(--fs-label);
-    color: var(--ink-soft);
-    border-bottom: 2px solid var(--line);
-    padding-bottom: 10px;
-    margin-bottom: 16px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-.tools { color: var(--ink); font-size: var(--fs-meta); line-height: 2; margin-bottom: clamp(32px, 5vw, 56px); }
-.tools:has(+ .frame) { margin-bottom: 14px; }
-.work-list { color: var(--ink); font-size: var(--fs-meta); line-height: 2; margin-bottom: clamp(32px, 5vw, 56px); }
-.work-row { display: flex; justify-content: space-between; gap: var(--gap); }
-.work-row span:last-child { color: var(--ink-soft); white-space: nowrap; }
-/* ─────────── Index ─────────── */
-  .index { position: relative; margin-top: clamp(48px, 6vw, 88px); }
-.index a.row { text-decoration: none; color: inherit; }
-.index .row {
-    display: grid;
-    grid-template-columns: 80px 1fr 240px;
-    align-items: center;
-    border-bottom: 2px solid var(--line);
-    padding: 0 var(--pad-x);
-    height: clamp(56px, 6.2vw, 68px);
-    cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
-  }
-.index .row.head {
-    height: 50px;
-    background: var(--line-soft);
-    cursor: default;
-    font-size: var(--fs-label);
-    color: var(--ink-soft);
-  }
-.index .row.head .id, .index .row.head .cat { font-size: var(--fs-label); }
-.index a.row:hover {
-    background: var(--ink);
-    color: var(--invert);
-    padding-left: calc(var(--pad-x) + 10px);
-  }
-.index .row .id { font-size: var(--fs-meta); color: var(--ink-soft); }
-.index .row .name {
-    font-weight: 700;
-    font-size: clamp(14px, 1.6vw, 17px);
-    letter-spacing: 0.02em;
-  }
-.index .row.head .name { font-weight: 500; }
-.index div.row:not(.head) { color: var(--ink-soft); cursor: default; }
-.index .row .cat {
-    text-align: right;
-    font-size: var(--fs-meta);
-    color: var(--ink-soft);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-.index a.row:hover .cat { color: var(--invert-soft); }
-.index::after {
-    content: "";
-    position: absolute;
-    top: 0; bottom: 0;
-    left: calc(100% - 240px);
-    width: 1px;
-    background: var(--line);
-    pointer-events: none;
-  }
-/* ─────────── Project overview cards (Clear / Medlock) ─────────── */
-  .ov-card { border: 2px solid var(--line); background: var(--line-soft); }
-  .ov-card + .ov-card { margin-top: clamp(20px, 2.5vw, 32px); }
-  .ov-topbar { display: flex; align-items: stretch; border-bottom: 2px solid var(--line); }
-  .ov-pill { background: var(--ink); color: var(--invert); padding: clamp(14px, 1.6vw, 20px) clamp(18px, 2vw, 24px); font-size: clamp(16px, 1.7vw, 22px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; transition: background 0.35s ease, color 0.35s ease; }
-  .ov-meta { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--gap); padding: 0 clamp(18px, 2vw, 24px); font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-  .ov-ticker { overflow: hidden; background: var(--line-soft); border-bottom: 2px solid var(--line); padding: 10px 0; }
-  .ov-ticker-track { display: flex; white-space: nowrap; width: max-content; animation: ov-scroll 26s linear infinite; font-size: var(--fs-micro); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-  .ov-ticker-track > * { margin-right: 10px; }
-  .ov-ticker-track .dot { opacity: 0.5; }
-  @keyframes ov-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .ov-body { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-bottom: 2px solid var(--line); background: var(--paper); transition: background 0.35s ease; }
-  .ov-headline { font-family: "Spectral", serif; font-weight: 400; font-size: var(--fs-lead); line-height: 1.5; letter-spacing: 0; color: var(--ink); max-width: var(--measure); margin-bottom: clamp(16px, 2vw, 24px); }
-  .ov-desc { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); max-width: var(--measure); margin-bottom: clamp(20px, 2.5vw, 32px); }
-  .ov-fields { display: grid; grid-template-columns: 1fr 2fr; gap: var(--gap); }
-  .ov-flabel { font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
-  .ov-fval { font-size: var(--fs-meta); letter-spacing: 0.04em; color: var(--ink-soft); line-height: 1.7; }
-  .ov-imgs { padding: 0 var(--pad-x); margin: clamp(24px, 3vw, 40px) 0; border-top: 2px solid var(--line); }
-  .ov-row { display: flex; border-bottom: 2px solid var(--line); }
-  .ov-cell { position: relative; background: var(--paper); transition: background 0.35s ease; border-right: 2px solid var(--line); padding: clamp(16px, 2vw, 24px); }
-  .ov-cell:last-child { border-right: none; }
-  .ov-cell.small { flex: 0 0 38%; }
-  .ov-cell.large { flex: 1; }
-  .ov-cell-img { position: relative; aspect-ratio: 16 / 10; background: var(--line-soft); overflow: hidden; }
-  .ov-cell-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-  .ov-cap { margin-top: clamp(14px, 1.6vw, 20px); }
-  .ov-cap-title { display: block; font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
-  .ov-cap-desc { display: block; font-size: var(--fs-meta); line-height: 1.7; color: var(--ink-soft); max-width: 46ch; }
-  .ov-cta { display: inline-flex; align-items: center; gap: 10px; margin: 0 var(--pad-x) clamp(28px, 3.5vw, 40px); padding: clamp(12px, 1.4vw, 16px) clamp(18px, 2vw, 26px); border: 2px solid var(--ink); background: var(--paper); font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: background 0.18s ease, color 0.18s ease, gap 0.18s ease; }
-  .ov-cta .ov-cta-arrow { transition: transform 0.18s ease; }
-  .ov-cta:hover { background: var(--ink); color: var(--invert); gap: 16px; }
-  .ov-cta:hover .ov-cta-arrow { transform: translateX(2px); }
-  @media (prefers-reduced-motion: reduce) { .ov-ticker-track { animation: none; } }
-/* ─────────── Responsive ─────────── */
-
-  /* ─────────── About ─────────── */
-#about { scroll-margin-top: 80px; }
-.about-sec { border-top: 4px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x); }
-.about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--gap); }
-.about-statement { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.2; letter-spacing: -0.01em; max-width: 18ch; margin-bottom: clamp(20px, 2.5vw, 32px); }
-.about-body { font-size: var(--fs-body); line-height: var(--lh-body); max-width: var(--measure); }
-.about-body p + p { margin-top: 1em; }
-.spec-table { border-top: 2px solid var(--line); }
-.spec-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 2px solid var(--line); }
-.spec-key { font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); padding-top: 3px; }
-.spec-val { font-size: var(--fs-meta); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.7; }
-
-/* ─────────── Lab strip ─────────── */
-  #work, #lab, #contact { scroll-margin-top: 80px; }
-.lab-strip { border-top: 4px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x); }
-.plate-label { font-size: var(--fs-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: clamp(16px, 2vw, 24px); display: flex; align-items: center; gap: 14px; }
-.plate-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
-.lab-cell { background: var(--paper); padding: clamp(20px, 2.5vw, 32px); min-height: clamp(120px, 14vw, 180px); display: flex; flex-direction: column; justify-content: space-between; transition: background 0.35s ease; }
-.lab-cell .lc-id { font-size: var(--fs-label); letter-spacing: 0.12em; color: var(--ink-soft); }
-.lab-cell .lc-name { font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.lab-cell .lc-status { font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); border: 2px dashed var(--line); padding: 4px 10px; align-self: flex-start; }
-.lab-cell-3d { padding-top: clamp(14px, 1.8vw, 22px); padding-bottom: clamp(14px, 1.8vw, 22px); }
-.lab-canvas { flex: 1; min-height: 0; width: 100%; cursor: grab; touch-action: none; }
-.lab-canvas:active { cursor: grabbing; }
-.lab-toggle-canvas { width: 100%; aspect-ratio: 2.5 / 1; cursor: pointer; }
-.fb-row { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: clamp(6px, 1vw, 10px); margin: clamp(10px, 1.4vw, 16px) 0; }
-.fb-btn {
-  flex: 1;
-  margin: 0 4px 4px 0;
-  font-family: "JetBrains Mono", monospace;
-  font-size: clamp(12px, 1.3vw, 14px);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  cursor: pointer;
-  transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease, box-shadow 0.08s ease, margin 0.08s ease;
-}
-.fb-btn:hover { background: var(--line-soft); }
-.fb-btn:active, .fb-btn.is-pressed {
-  background: var(--ink);
-  color: var(--invert);
-  margin: 4px 0 0 4px;
-  transform: scale(0.98);
-  box-shadow: 0 0 0 var(--ink);
-}
-/* ─────────── Contact ─────────── */
-  .contact-sec { border-top: 4px solid var(--ink); padding: clamp(40px, 6vw, 80px) var(--pad-x) clamp(48px, 7vw, 96px); }
-.contact-headline { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(36px, 6vw, 88px); line-height: 1.02; letter-spacing: -0.02em; max-width: 14em; margin-bottom: clamp(32px, 4vw, 56px); }
-.contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
-.contact-cell { padding: clamp(20px, 2.6vw, 36px) clamp(16px, 2vw, 28px); border-right: 2px solid var(--line); text-decoration: none; color: var(--ink); display: block; transition: background 0.18s ease, color 0.18s ease; }
-.contact-cell:last-child { border-right: none; }
-.contact-cell:hover { background: var(--ink); color: var(--invert); }
-.contact-cell .cc-label { font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; transition: color 0.18s ease; }
-.contact-cell:hover .cc-label { color: var(--invert-soft); }
-.contact-cell .cc-value { font-size: clamp(14px, 1.5vw, 17px); font-weight: 700; letter-spacing: 0.04em; word-break: break-word; }
-.contact-cell .cc-hint { font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-top: 12px; transition: color 0.18s ease; }
-.contact-cell:hover .cc-hint { color: var(--invert-soft); }
-@media (max-width: 820px) {
-  .caliper-nav { overflow: visible; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
-  .cal-scale, .jaw-slide, .jaw-fixed { display: none; }
-  .nav-burger { display: flex; align-self: flex-end; }
-  .cal-links {
-    position: absolute; top: 100%; left: 0; right: 0; z-index: 9;
-    flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0;
-    max-height: 0; padding: 0 var(--pad-x); overflow: hidden;
-    background: var(--paper); border-bottom: 2px solid var(--ink);
-    transition: max-height 0.3s ease, padding 0.3s ease, background 0.35s ease, border-color 0.35s ease;
-  }
-  .caliper-nav.nav-open .cal-links { max-height: 420px; padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
-  .cal-links a { width: 100%; padding: 10px 0; }
-  #themeToggle { margin: 10px 0 6px; }
-  /* No drag tool on touch, so no reason to hold an empty screen above the name. */
-  .hero { min-height: auto; padding-top: clamp(48px, 16vw, 96px); }
-  .lower { grid-template-columns: 1fr; }
-  .work-main { padding: 0; border: none; }
-  .info-col { border-right: none; border-bottom: 2px solid var(--line); }
-  .index .row { grid-template-columns: 44px 1fr 100px; height: auto; min-height: clamp(56px, 6.2vw, 68px); padding-top: 10px; padding-bottom: 10px; }
-  .index .row .name { line-height: 1.3; }
-  .index a.row:hover { padding-left: calc(var(--pad-x) + 6px); }
-  .index::after { left: calc(100% - 100px); }
-  .about-grid { grid-template-columns: 1fr; }
-  .lab-grid { grid-template-columns: 1fr; }
-  .contact-grid { grid-template-columns: 1fr; }
-  .contact-cell { border-right: none; border-bottom: 2px solid var(--line); }
-  .contact-cell:last-child { border-bottom: none; }
-  .ov-topbar { flex-direction: column; align-items: flex-start; }
-  .ov-meta { flex-direction: column; align-items: flex-start; gap: 6px; padding: clamp(10px, 1.6vw, 14px) clamp(18px, 2vw, 24px); }
-  .ov-fields { grid-template-columns: 1fr; }
-  .ov-row { flex-direction: column; }
-  .ov-cell.small, .ov-cell.large { flex: 1 1 auto; }
-  .ov-cell { border-right: none; border-bottom: 2px solid var(--line); }
-  .ov-cell:last-child { border-bottom: none; }
-  /* Mobile nav is a collapsed burger bar (taller padding than the desktop 66px
-     bar, plus its dropdown can be open) — widen the anchor offset so
-     #work/#about/#lab/#contact don't land under it. */
-  #work, #about, #lab, #contact { scroll-margin-top: 180px; }
-}
-</style>
+<meta name="twitter:image:alt" content="Bedanta Mandal, product and brand designer: portfolio card with screens from Clear, Medlock+ and Cadance Run Club" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
+<link rel="preload" href="assets/fonts/PPEditorialNew-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/PPEditorialNew-Italic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/PPNeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="site.css" />
+<script src="site.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-
-<a class="skip-link mono" href="#main">Skip to content</a>
-<div class="crosshair" id="crosshair">
-  <span class="h-line"></span>
-  <span class="v-line"></span>
-  <span class="coord mono" id="coord">X:0000 Y:0000</span>
-</div>
-
-<main class="sheet">
-
-  <!-- Caliper Nav -->
-  <header class="caliper-nav" id="caliperNav">
-    <div class="cal-scale"></div>
-    <button type="button" class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="calLinks">
-      <span class="nb-bar"></span>
-      <span class="nb-bar"></span>
-      <span class="nb-bar"></span>
-    </button>
-    <nav class="cal-links" id="calLinks">
-      <a href="#" class="active" data-section="home">Home</a>
-      <a href="#work" data-section="work">Work</a>
-      <a href="#about" data-section="about">About</a>
-      <a href="#lab" data-section="lab">Interaction Lab</a>
-      <a href="#contact" data-section="contact">Contact Me</a>
-      <canvas id="themeToggle" aria-label="Toggle theme"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Bedanta Mandal, back to top">Bedanta <em class="surname">Mandal</em></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#experience">Experience</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
     </nav>
-    <!-- sliding jaw — positioned by JS, translates to hovered item -->
-    <div class="jaw-slide" id="jawSlide">
-      <div class="jaw-window">
-        <span class="jaw-mm" id="jawMm">000.0</span>
-        <span class="jaw-unit">MM</span>
-      </div>
-      <div class="jaw-tooth"></div>
-    </div>
-    <!-- fixed jaw reference mark — positioned by JS at Home link -->
-    <div class="jaw-fixed" id="jawFixed"></div>
-  </header>
-
-  <!-- hero -->
-  <section class="hero" id="main">
-    <!-- Live drafting layer — auto-dimensions + visitor measurements drawn here by JS -->
-    <svg class="dim-layer" id="dimLayer" aria-hidden="true"></svg>
-    <div class="hero-tool mono" id="heroTool">✚ Tool: Frame — Drag anywhere to place an image slot</div>
-    <div class="hero-main">
-      <h1 class="wordmark">Bedanta.m</h1>
-      <span class="vol">Portfolio_vol.01</span>
-    </div>
-    <div class="hero-footline">
-      <span class="hero-spec mono">Grid unit: 8 px · Material: Brain + AI</span>
-    </div>
-  </section>
-
-  <!-- lower -->
-  <div class="lower" id="work">
-    <aside class="info-col">
-      <div class="mission">
-        <p class="mission-p">Interaction with any digital element that fulfils need...functionally, with a memorable experience, a small appreciation is a great design.</p>
-        <p class="mission-p">This is my mantra for any work like branding, website, software.</p>
-        <p class="mission-p">Human centric design & big bucks for the team.</p>
-        <p class="email"><a href="mailto:bedanta.design@gmail.com">Bedanta.design@gmail.com</a></p>
-        <p class="email"><a href="https://cal.com/bedanta-m" target="_blank" rel="noopener">Cal.com/bedanta-m</a></p>
-      </div>
-      <h4 class="mono">Tools &amp; Apparatus</h4>
-      <div class="tools mono">
-        Figma<br>
-        Cavelry<br>
-        Claude<br>
-        &amp; More
-      </div>
-      <h4 class="mono">Work</h4>
-      <div class="work-list mono">
-        <div class="work-row"><span>Clear</span><span>Jun 24–Present</span></div>
-        <div class="work-row"><span>Crew</span><span>Aug 24–Jan 25</span></div>
-        <div class="work-row"><span>Nexuscare</span><span>Apr 24–Jul 24</span></div>
-      </div>
-      <h4 class="mono">Where</h4>
-      <div class="tools mono">Bangalore, India</div>
-      <div class="frame">
-        <video class="img-fluid" src="assets/where-loop.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Bangalore — location loop"></video>
-      </div>
-    </aside>
-
-    <div class="work-main">
-
-      <!-- Project overview — Clear -->
-      <section class="ov-card" aria-labelledby="ov-clear-title">
-        <div class="ov-topbar">
-          <span class="ov-pill">Clear Inc.</span>
-          <div class="ov-meta">
-            <span>Product Designer</span>
-            <span>Jun 2024 – Present</span>
-          </div>
-        </div>
-        <div class="ov-ticker" aria-hidden="true">
-          <div class="ov-ticker-track">
-            <span>Enterprise SaaS</span><span class="dot">•</span>
-            <span>B2B Finance</span><span class="dot">•</span>
-            <span>GST Compliance</span><span class="dot">•</span>
-            <span>E-Invoicing</span><span class="dot">•</span>
-            <span>AP Automation</span><span class="dot">•</span>
-            <span>Regulatory Product</span><span class="dot">•</span>
-            <span>Enterprise SaaS</span><span class="dot">•</span>
-            <span>B2B Finance</span><span class="dot">•</span>
-            <span>GST Compliance</span><span class="dot">•</span>
-            <span>E-Invoicing</span><span class="dot">•</span>
-            <span>AP Automation</span><span class="dot">•</span>
-            <span>Regulatory Product</span><span class="dot">•</span>
-          </div>
-        </div>
-        <div class="ov-body">
-          <h3 class="ov-headline" id="ov-clear-title">Enterprise compliance platform spanning GST reconciliation, global e-invoicing, and AP automation — serving mid-market and enterprise finance teams across India, MENA, and the EU.</h3>
-          <p class="ov-desc">Clear (formerly ClearTax) is India's largest B2B compliance platform — GST filing, ITC reconciliation, e-invoicing across India and international markets. At Clear I work embedded in the compliance cloud product team, designing across the full stack: platform infrastructure, regulatory products, and enterprise tooling.</p>
-          <div class="ov-fields">
-            <div><div class="ov-flabel">Role</div><div class="ov-fval">Product Designer</div></div>
-            <div><div class="ov-flabel">Focus Areas</div><div class="ov-fval">Enterprise SaaS · B2B Finance · GST Compliance · E-Invoicing · AP Automation · Regulatory Product</div></div>
-          </div>
-        </div>
-        <div class="ov-imgs">
-          <div class="ov-row">
-            <div class="ov-cell small">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/clear/international-workspaces.webp" alt="Region switcher — Wave Media Group workspaces across Belgium, India, France" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">International Workspaces</span><span class="ov-cap-desc">Multi-region workspace management for global e-invoicing compliance — EU, MENA, SEA — from a single authenticated session.</span></div>
-            </div>
-            <div class="ov-cell large">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/clear/jordan-einvoicing.webp" alt="Portal Credentials — Jordan branch/device connection status table" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">Jordan eInvoicing</span><span class="ov-cap-desc">End-to-end design for Jordan's JoFotara CTC system — real-time government clearance, live production from day one.</span></div>
-            </div>
-          </div>
-          <div class="ov-row">
-            <div class="ov-cell large">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/clear/ap-connector.webp" alt="Audit trail — AP/VIM delivery status and retry action" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">AP Connector</span><span class="ov-cap-desc">Intelligent routing engine connecting cleared e-invoices to enterprise AP systems — Ariba, Coupa, cXML.</span></div>
-            </div>
-            <div class="ov-cell small">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/clear/france-einvoicing.webp" alt="Document status reference table — 12 lifecycle statuses for French PPF e-invoicing" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">France eInvoicing Lifecycle</span><span class="ov-cap-desc">Invoice lifecycle system for France's PPF mandate — 15 statuses, 2 actor perspectives, zero ambiguous states.</span></div>
-            </div>
-          </div>
-        </div>
-        <a href="project-clear.html" class="ov-cta">View Full Case Study <span class="ov-cta-arrow" aria-hidden="true">→</span></a>
-      </section>
-
-      <!-- Project overview — Medlock+ -->
-      <section class="ov-card" aria-labelledby="ov-medlock-title">
-        <div class="ov-topbar">
-          <span class="ov-pill">Medlock+</span>
-          <div class="ov-meta">
-            <span>Product Design · Wireframe · Branding</span>
-            <span>Jun – Jul 2024</span>
-          </div>
-        </div>
-        <div class="ov-ticker" aria-hidden="true">
-          <div class="ov-ticker-track">
-            <span>Healthcare</span><span class="dot">•</span>
-            <span>SaaS</span><span class="dot">•</span>
-            <span>Flutter</span><span class="dot">•</span>
-            <span>UI Design</span><span class="dot">•</span>
-            <span>Wireframing</span><span class="dot">•</span>
-            <span>Product Dev</span><span class="dot">•</span>
-            <span>Branding</span><span class="dot">•</span>
-            <span>Healthcare</span><span class="dot">•</span>
-            <span>SaaS</span><span class="dot">•</span>
-            <span>Flutter</span><span class="dot">•</span>
-            <span>UI Design</span><span class="dot">•</span>
-            <span>Wireframing</span><span class="dot">•</span>
-            <span>Product Dev</span><span class="dot">•</span>
-            <span>Branding</span><span class="dot">•</span>
-          </div>
-        </div>
-        <div class="ov-body">
-          <h3 class="ov-headline" id="ov-medlock-title">Physiotherapist appointment and treatment management software — streamlining clinical operations for a 20,000+ clinic market in India.</h3>
-          <p class="ov-desc">Clinics were running on manual registers, fragmented communication tools, and browser-based portals that broke on mobile. Appointments were missed, exercise instructions were forgotten, billing was re-entered by hand, and patients had no visibility into their own progress.</p>
-          <div class="ov-fields">
-            <div><div class="ov-flabel">Role</div><div class="ov-fval">UI Design · Wireframe · Branding</div></div>
-            <div><div class="ov-flabel">Team</div><div class="ov-fval">3 Dev · 1 Designer · Founders</div></div>
-          </div>
-        </div>
-        <div class="ov-imgs">
-          <div class="ov-row">
-            <div class="ov-cell small">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/medlock/57.webp" alt="Doctor dashboard — Patient List, queue, daily earnings" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">Doctor Dashboard</span><span class="ov-cap-desc">Patient List, treatment queue, and daily earnings at a glance.</span></div>
-            </div>
-            <div class="ov-cell large">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/medlock/53.webp" alt="Front desk dashboard — Patients today, Available Doctors" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">Front Desk Dashboard</span><span class="ov-cap-desc">Today's patients and available doctors for high-volume scheduling.</span></div>
-            </div>
-          </div>
-          <div class="ov-row">
-            <div class="ov-cell large">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/medlock/54.webp" alt="Booking appointment — doctor selection carousel" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">Booking Flow — Doctor Selection</span><span class="ov-cap-desc">Step 1 of the appointment booking flow.</span></div>
-            </div>
-            <div class="ov-cell small">
-              <div class="ov-cell-img"><img class="img-cover" src="assets/medlock/58.webp" alt="Prescription list — patient prescriptions with preview sidebar" loading="lazy" decoding="async" /></div>
-              <div class="ov-cap"><span class="ov-cap-title">Digital Prescriptions</span><span class="ov-cap-desc">Patient prescriptions with preview sidebar.</span></div>
-            </div>
-          </div>
-        </div>
-        <a href="project-medlock.html" class="ov-cta">View Full Case Study <span class="ov-cta-arrow" aria-hidden="true">→</span></a>
-      </section>
-
-      <section class="index mono">
-      <div class="row head">
-        <div class="id">ID</div>
-        <div class="name">Project Nomenclature</div>
-        <div class="cat">Category</div>
-      </div>
-      <a href="project-debunked.html" class="row"><div class="id">01</div><div class="name">DeBunKeD</div><div class="cat">UX Research</div></a>
-      <a href="project-cadance.html" class="row"><div class="id">02</div><div class="name">Cadance Run Club</div><div class="cat">Branding</div></a>
-      <a href="project-wheres-my-money.html" class="row"><div class="id">03</div><div class="name">Where's My Money?</div><div class="cat">Product Design</div></a>
-      <div class="row"><div class="id">04</div><div class="name">In progress</div><div class="cat">More soon</div></div>
-      </section>
-
+    <div class="head-meta">
+      <span class="clock" id="clock" aria-hidden="true"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="half" d="M8 1.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      </button>
     </div>
   </div>
+</header>
 
-  <section id="about" class="about-sec">
-    <div class="plate-label mono">Operator_Profile // About</div>
-    <div class="about-grid">
+<main id="main">
+
+  <!-- ───────── Profile ─────────
+       Fold order is deliberate: who + what (name, lead), where + current
+       (facts), how to reach (CTAs), then the longer intro. -->
+  <section class="hero wrap" id="top" aria-labelledby="name">
+    <p class="status" data-reveal><i aria-hidden="true"></i>Open to new roles &amp; freelance</p>
+    <h1 class="name" id="name">
+      <span class="line">Bedanta</span>
+      <span class="line"><em>Mandal</em></span>
+    </h1>
+    <div class="hero-grid">
+      <p class="label" data-reveal>Profile</p>
       <div>
-        <div class="about-statement">Designer trained in research, biased toward shipping.</div>
-        <div class="about-body">
-          <p>I'm Bedanta — product and brand designer, currently building enterprise compliance products at Clear. Trained in user research design at IIT Guwahati; sharpened across three startups where design meant everything from interviews and journey maps to final UI and dev handoff.</p>
-          <p>I work end to end: research, strategy, interface, identity. Same hands that run the usability test push the pixels — and occasionally print the run-club posters.</p>
+        <p class="lead" data-reveal="1">Product and brand designer at Clear, designing compliance software for finance teams across India, MENA and the EU.</p>
+        <dl class="facts" data-reveal="2">
+          <div><dt class="label">Currently</dt><dd>Product Designer, Clear</dd></div>
+          <div><dt class="label">Previously</dt><dd>Crew, Nexuscare, freelance</dd></div>
+          <div><dt class="label">Education</dt><dd>B.Des, IIT Guwahati</dd></div>
+          <div><dt class="label">Based</dt><dd>Bangalore, open to remote</dd></div>
+        </dl>
+        <div class="cta-row" data-reveal="3">
+          <a class="btn btn-solid" href="mailto:bedanta.design@gmail.com" data-magnetic>Email me <span class="arr" aria-hidden="true">↗</span></a>
+          <a class="btn" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener" data-magnetic>Résumé PDF <span class="arr" aria-hidden="true">↗</span></a>
+          <a class="btn" href="https://www.linkedin.com/in/bedanta-mandal/" target="_blank" rel="noopener" data-magnetic>LinkedIn <span class="arr" aria-hidden="true">↗</span></a>
+        </div>
+        <div class="prose intro" data-reveal="4">
+          <p>I studied UX research at IIT Guwahati and have worked end to end since: interviews, journey maps, interface, identity and developer handoff. The same hands run the usability test and push the pixels.</p>
         </div>
       </div>
-      <div class="spec-table mono">
-        <div class="spec-row"><span class="spec-key">Currently</span><span class="spec-val">Product Designer — Clear</span></div>
-        <div class="spec-row"><span class="spec-key">Previously</span><span class="spec-val">Crew · Nexuscare</span></div>
-        <div class="spec-row"><span class="spec-key">Education</span><span class="spec-val">B.Des, UX Research — IIT Guwahati</span></div>
-        <div class="spec-row"><span class="spec-key">Practice</span><span class="spec-val">UX Research · Product Design · Branding · Interaction</span></div>
-        <div class="spec-row"><span class="spec-key">Methods</span><span class="spec-val">Interviews · Usability Testing · IA · Journey Mapping · A/B</span></div>
-        <div class="spec-row"><span class="spec-key">Base</span><span class="spec-val">Bangalore, India</span></div>
-      </div>
     </div>
   </section>
 
-  <section id="lab" class="lab-strip">
-    <div class="plate-label mono">Interaction_Lab // Experiments</div>
-    <div class="lab-grid mono">
-      <div class="lab-cell">
-        <span class="lc-id">LAB_01</span>
-        <canvas id="labToggle" class="lab-toggle-canvas" aria-label="Toggle theme"></canvas>
-        <span class="lc-status">Live — drag or click</span>
-      </div>
-      <div class="lab-cell">
-        <span class="lc-id">LAB_02</span>
-        <div class="fb-row" role="group" aria-label="Satisfying button demo — press, listen, feel">
-          <button type="button" class="fb-btn">01</button>
-          <button type="button" class="fb-btn">02</button>
-          <button type="button" class="fb-btn">03</button>
-          <button type="button" class="fb-btn">04</button>
+  <!-- ───────── Experience ─────────
+       Unknown facts: <span class="todo" data-todo="What's missing">–</span>.
+       Visitors see the en dash; draft mode (localhost / ?draft) shows the note. -->
+  <section class="sec wrap" id="experience" aria-labelledby="xp-title">
+    <div class="sec-head" data-reveal>
+      <span class="sec-num">01</span>
+      <h2 class="sec-title" id="xp-title">Experience</h2>
+    </div>
+    <ol class="xp-list">
+      <li class="xp" data-reveal>
+        <div class="xp-row">
+          <span class="xp-when">Jun 2025 – Now</span>
+          <h3 class="xp-org">Clear</h3>
+          <span class="xp-role">Product Designer</span>
         </div>
-        <span class="lc-status">Live — press me</span>
+        <div class="xp-body">
+          <p class="label">Formerly ClearTax · Bengaluru</p>
+          <div class="prose">
+            <p>End-to-end UX for GST invoicing and e-invoicing tools used by 500K+ SMB users, plus e-invoicing compliance for Jordan and France. Jordan's JoFotara module cut filing-error support tickets by about 30%; a status system covering 15+ invoice states cut per-status design time by 60%. 7 projects shipped so far.</p>
+            <a class="link" href="project-clear.html">See the Clear work</a>
+          </div>
+        </div>
+      </li>
+      <li class="xp" data-reveal>
+        <div class="xp-row">
+          <span class="xp-when">Aug 2024 – Jan 2025</span>
+          <h3 class="xp-org">Crew</h3>
+          <span class="xp-role">UI/UX Designer</span>
+        </div>
+        <div class="xp-body">
+          <p class="label">Remote · Sydney</p>
+          <div class="prose">
+            <p>Interfaces for a consumer gaming platform, with design and development teams across India and Australia. High-fidelity Figma screens and prototypes, UX documentation of research, flows and decisions, and close handoff with engineers.</p>
+          </div>
+        </div>
+      </li>
+      <li class="xp" data-reveal>
+        <div class="xp-row">
+          <span class="xp-when">Jun – Jul 2024</span>
+          <h3 class="xp-org">Nexuscare</h3>
+          <span class="xp-role">UI/UX Design Intern</span>
+        </div>
+        <div class="xp-body">
+          <p class="label">Remote · Hyderabad</p>
+          <div class="prose">
+            <p>Designed Medlock+, appointment and treatment management software for physiotherapy clinics. Wireframes, UI and branding, working with three developers and the founders. Work efficiency and engagement rose about 30% in usability testing.</p>
+            <a class="link" href="project-medlock.html">See Medlock+</a>
+          </div>
+        </div>
+      </li>
+      <li class="xp" data-reveal>
+        <div class="xp-row">
+          <span class="xp-when"><span class="todo" data-todo="Dates TBC">During college</span></span>
+          <h3 class="xp-org">Freelance</h3>
+          <span class="xp-role">UX &amp; brand designer</span>
+        </div>
+        <div class="xp-body">
+          <p class="label">Several clients</p>
+          <div class="prose">
+            <p>UX, branding and website work, taken on before graduating.</p>
+          </div>
+        </div>
+      </li>
+      <li class="xp" data-reveal>
+        <div class="xp-row">
+          <span class="xp-when">Aug 2021 – May 2025</span>
+          <h3 class="xp-org">IIT Guwahati</h3>
+          <span class="xp-role">B.Des</span>
+        </div>
+        <div class="xp-body">
+          <p class="label">Education</p>
+          <div class="prose">
+            <p>Bachelor of Design, focused on UX research and interface design, with robotics interaction work on the side.</p>
+            <a class="link" href="project-debunked.html">See DeBunKeD, a research project from here</a>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ───────── Work ───────── -->
+  <section class="sec wrap" id="work" aria-labelledby="work-title">
+    <div class="sec-head" data-reveal>
+      <span class="sec-num">02</span>
+      <h2 class="sec-title" id="work-title">Selected <em>work</em></h2>
+    </div>
+    <ul class="work-list">
+      <li data-reveal>
+        <a class="work-row" href="project-clear.html" data-img="assets/thumbs/clear.webp" data-ratio="16 / 9">
+          <span class="work-idx">01</span>
+          <span class="work-title">Clear<span class="work-desc">7 shipped projects on an enterprise compliance platform.</span></span>
+          <span class="work-meta"><span>Product design</span><span>2025 – Now</span></span>
+          <span class="work-arr" aria-hidden="true">↗</span>
+          <span class="work-thumb"><img src="assets/thumbs/clear.webp" alt="" loading="lazy" decoding="async" /></span>
+        </a>
+      </li>
+      <li data-reveal>
+        <a class="work-row" href="project-wheres-my-money.html" data-img="assets/thumbs/wheres-my-money.webp" data-ratio="3 / 4">
+          <span class="work-idx">02</span>
+          <span class="work-title">Where's My <em>Money?</em><span class="work-desc">An agentic dispute flow for Jupiter, with a working prototype.</span></span>
+          <span class="work-meta"><span>Product design</span><span>Self-directed</span></span>
+          <span class="work-arr" aria-hidden="true">↗</span>
+          <span class="work-thumb"><img src="assets/thumbs/wheres-my-money.webp" alt="" loading="lazy" decoding="async" /></span>
+        </a>
+      </li>
+      <li data-reveal>
+        <a class="work-row" href="project-medlock.html" data-img="assets/thumbs/medlock.webp" data-ratio="12 / 7">
+          <span class="work-idx">03</span>
+          <span class="work-title">Medlock+<span class="work-desc">Appointment and treatment software for physiotherapy clinics, now live.</span></span>
+          <span class="work-meta"><span>UI &amp; branding</span><span>2024</span></span>
+          <span class="work-arr" aria-hidden="true">↗</span>
+          <span class="work-thumb"><img src="assets/thumbs/medlock.webp" alt="" loading="lazy" decoding="async" /></span>
+        </a>
+      </li>
+      <li data-reveal>
+        <a class="work-row" href="project-debunked.html" data-img="assets/thumbs/debunked.webp" data-ratio="4 / 3">
+          <span class="work-idx">04</span>
+          <span class="work-title">DeBunKeD<span class="work-desc">A service that checks news articles and verifies or refutes their claims.</span></span>
+          <span class="work-meta"><span>UX research</span><span>2024</span></span>
+          <span class="work-arr" aria-hidden="true">↗</span>
+          <span class="work-thumb"><img src="assets/thumbs/debunked.webp" alt="" loading="lazy" decoding="async" /></span>
+        </a>
+      </li>
+      <li data-reveal>
+        <a class="work-row" href="project-cadance.html" data-img="assets/thumbs/cadance.webp" data-ratio="5 / 3">
+          <span class="work-idx">05</span>
+          <span class="work-title">Cadance <em>Run Club</em><span class="work-desc">Naming, identity and collateral for a Bengaluru run club I founded.</span></span>
+          <span class="work-meta"><span>Branding</span><span>Personal</span></span>
+          <span class="work-arr" aria-hidden="true">↗</span>
+          <span class="work-thumb"><img src="assets/thumbs/cadance.webp" alt="" loading="lazy" decoding="async" /></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ───────── Contact ───────── -->
+  <section class="sec wrap" id="contact" aria-labelledby="contact-title">
+    <div class="sec-head" data-reveal>
+      <span class="sec-num">03</span>
+      <h2 class="sec-title" id="contact-title">Contact</h2>
+    </div>
+    <a class="contact-big" href="mailto:bedanta.design@gmail.com" data-reveal><span class="u">bedanta.design@gmail.com</span></a>
+    <div class="copy-row" data-reveal="1">
+      <button class="copy-btn" type="button" data-copy="bedanta.design@gmail.com" aria-describedby="copyHint">Copy address</button>
+      <p class="copy-hint" id="copyHint" aria-live="polite" data-idle="Email is the fastest way to reach me.">Email is the fastest way to reach me.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div data-reveal>
+        <p class="label">Elsewhere</p>
+        <ul class="contact-links">
+          <li><a href="https://www.linkedin.com/in/bedanta-mandal/" target="_blank" rel="noopener"><span>LinkedIn</span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://cal.com/bedanta-m" target="_blank" rel="noopener"><span>Book a call</span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener"><span>Résumé PDF</span><span aria-hidden="true">↗</span></a></li>
+        </ul>
       </div>
-      <div class="lab-cell lab-cell-3d">
-        <span class="lc-id">LAB_03</span>
-        <canvas class="lab-canvas" id="labCanvas" role="img" aria-label="Interactive wireframe solid — drag to rotate"></canvas>
-        <span class="lc-status">Live — drag to rotate</span>
+      <div data-reveal="1">
+        <p class="label">Availability</p>
+        <dl class="avail">
+          <dt>Full-time roles</dt><dd>One month notice</dd>
+          <dt>Freelance &amp; contract</dt><dd>Can start now</dd>
+          <dt>Location</dt><dd>Bangalore. Remote works; relocation depends on the role.</dd>
+        </dl>
+      </div>
+      <div data-reveal="2">
+        <p class="label">How I work</p>
+        <p class="muted">I use AI tools heavily in my process. The craft stays mine: the visual and interaction quality of what ships.</p>
       </div>
     </div>
   </section>
 
-  <section id="contact" class="contact-sec">
-    <div class="plate-label mono">Contact_Sheet // Reach_Out</div>
-    <h2 class="contact-headline">Human centric design & big bucks for the team.</h2>
-    <div class="contact-grid mono">
-      <a class="contact-cell" href="mailto:bedanta.design@gmail.com">
-        <div class="cc-label">Email</div>
-        <div class="cc-value">bedanta.design@gmail.com</div>
-        <div class="cc-hint">Fastest response</div>
-      </a>
-      <a class="contact-cell" href="https://www.linkedin.com/in/bedanta-mandal/" target="_blank" rel="noopener">
-        <div class="cc-label">LinkedIn</div>
-        <div class="cc-value">in/bedanta-mandal</div>
-        <div class="cc-hint">Open to work</div>
-      </a>
-      <a class="contact-cell" href="https://cal.com/bedanta-m" target="_blank" rel="noopener">
-        <div class="cc-label">Calendar</div>
-        <div class="cc-value">cal.com/bedanta-m</div>
-        <div class="cc-hint">Book a slot</div>
-      </a>
-      <a class="contact-cell" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener">
-        <div class="cc-label">CV</div>
-        <div class="cc-value">Download PDF</div>
-        <div class="cc-hint">One page, current</div>
-      </a>
+  <!-- ───────── Photo ───────── -->
+  <section class="portrait-sec wrap" aria-label="About me">
+    <div class="portrait-grid">
+      <div data-reveal>
+        <p class="signoff">Thanks for reading. <span class="nowrap">Off-screen</span> I <em>run, play tennis</em> and tinker with robots.</p>
+        <p>I also founded Cadance Run Club in Bengaluru.</p>
+      </div>
+      <figure class="portrait" data-reveal="1">
+        <!-- 4:5 portrait, 1040×1300 WebP. Swap the file to change the photo; keep the size. -->
+        <img src="assets/profile/portrait.webp" alt="Bedanta Mandal in black running gear and sunglasses, drinking from a cup in front of a bright red storefront" width="1040" height="1300" loading="lazy" decoding="async" />
+        <figcaption class="portrait-ph">Photo coming soon</figcaption>
+      </figure>
     </div>
   </section>
-
-  <footer class="foot">
-    <div class="foot-explode" id="footExplode">
-      <div class="fb-scale" aria-hidden="true"></div>
-    </div>
-    <div class="foot-copy">
-      <span>&copy; <span id="year"></span> Bedanta.m_Labs</span>
-      <span>End_Of_Index</span>
-    </div>
-  </footer>
 
 </main>
 
-<script>
-  // Scroll-driven active nav (landing only) — waits for shared.js (deferred)
-  document.addEventListener('DOMContentLoaded', function () {
-    var navLinks = document.querySelectorAll('.cal-links a[data-section]');
-    var sections = ['home', 'work', 'about', 'lab', 'contact'];
-    function setActive(id) {
-      navLinks.forEach(function (a) {
-        var on = a.dataset.section === id;
-        a.classList.toggle('active', on);
-        if (on) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-      if (!window.draftsman.isNavHovered()) {
-        var el = document.querySelector('.cal-links a[data-section="' + id + '"]');
-        if (el) window.draftsman.setJawTo(el, false);
-      }
-    }
-    var navEl = document.getElementById('caliperNav');
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY + (navEl ? navEl.offsetHeight + 14 : 80);
-      var current = 'home';
-      sections.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el && el.offsetTop <= y) current = id;
-      });
-      setActive(current);
-    }, { passive: true });
-  });
-
-  // Live drafting sheet — auto-dimensions the wordmark like a technical
-  // drawing, then hands the visitor the tool: drag anywhere in the hero to
-  // place an image-frame rectangle with a live mm readout. Snaps to the
-  // 8px grid, keeps the last 10 frames. Frames render as an empty dashed
-  // placeholder until IMG_SLOTS below is populated with real image URLs.
-  document.addEventListener('DOMContentLoaded', function () {
-    var hero = document.querySelector('.hero');
-    var svgL = document.getElementById('dimLayer');
-    var wm = document.querySelector('.wordmark');
-    var tool = document.getElementById('heroTool');
-    if (!hero || !svgL || !wm) return;
-
-    var NS = 'http://www.w3.org/2000/svg';
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var PX2MM = 25.4 / 96;
-
-    function el(name, attrs, parent) {
-      var n = document.createElementNS(NS, name);
-      for (var k in attrs) n.setAttribute(k, attrs[k]);
-      (parent || svgL).appendChild(n);
-      return n;
-    }
-    function fmtMm(px) {
-      var s = (px * PX2MM).toFixed(1);
-      return ('000' + s).slice(-Math.max(5, s.length)) + ' MM';
-    }
-    function fmtNum(px) {
-      var s = (px * PX2MM).toFixed(1);
-      return ('000' + s).slice(-Math.max(5, s.length));
-    }
-    // 45° architectural slash tick across the line at (x,y), line angle a
-    function tick(x, y, a, parent, cls) {
-      var t = a + Math.PI / 4, dx = Math.cos(t) * 5, dy = Math.sin(t) * 5;
-      return el('line', { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, 'class': cls || '' }, parent);
-    }
-    // Label with paper-filled box, centred at (x,y)
-    function label(x, y, str, parent, cls) {
-      var t = el('text', { x: x, y: y + 3.5, 'text-anchor': 'middle', 'class': cls || '' }, parent);
-      t.textContent = str;
-      var w = t.getComputedTextLength() + 14;
-      el('rect', { x: x - w / 2, y: y - 9, width: w, height: 18, 'class': 'dl-box' }, parent);
-      parent.appendChild(t); // re-append text above its box
-      return t;
-    }
-    // Full dimension figure: slash ticks + line + boxed label at midpoint
-    function drawDim(parent, x1, y1, x2, y2, cls) {
-      var a = Math.atan2(y2 - y1, x2 - x1);
-      el('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': cls || '' }, parent);
-      tick(x1, y1, a, parent, cls); tick(x2, y2, a, parent, cls);
-      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      var horiz = Math.abs(y2 - y1) < 1;
-      label(horiz ? mx : mx + 8, horiz ? my - 14 : my - 14, fmtMm(Math.hypot(x2 - x1, y2 - y1)), parent);
-    }
-
-    // Image slots — each carries its native aspect ratio (w/h) so the
-    // frame tool can pick whichever slot's ratio is closest to the
-    // rectangle just drawn, instead of cycling in order.
-    var IMG_SLOTS = [
-      { src: 'assets/hero/hero-01.webp', ratio: 2000 / 441 },
-      { src: 'assets/hero/hero-02.webp', ratio: 2000 / 1254 },
-      { src: 'assets/hero/hero-03.webp', ratio: 972 / 224 },
-      { src: 'assets/hero/hero-04.webp', ratio: 948 / 594 },
-      { src: 'assets/hero/hero-05.webp', ratio: 1034 / 594 },
-      { src: 'assets/hero/hero-06.webp', ratio: 802 / 502 },
-      { src: 'assets/hero/hero-07.webp', ratio: 2000 / 1254 },
-      { src: 'assets/hero/hero-08.webp', ratio: 2000 / 689 },
-      { src: 'assets/hero/hero-09.webp', ratio: 1408 / 2000 },
-      { src: 'assets/hero/hero-10.webp', ratio: 2000 / 1333 },
-      { src: 'assets/hero/hero-11.webp', ratio: 956 / 1178 },
-      { src: 'assets/hero/hero-12.webp', ratio: 2000 / 1143 },
-      { src: 'assets/hero/hero-13.webp', ratio: 804 / 1748 },
-      { src: 'assets/hero/hero-14.webp', ratio: 1624 / 2000 },
-      { src: 'assets/hero/hero-15.webp', ratio: 2000 / 513 },
-      { src: 'assets/hero/hero-16.webp', ratio: 2000 / 1021 },
-      { src: 'assets/hero/hero-17.webp', ratio: 640 / 1354 },
-      { src: 'assets/hero/hero-18.webp', ratio: 2000 / 1521 },
-      { src: 'assets/hero/hero-19.webp', ratio: 1415 / 2000 },
-      { src: 'assets/hero/hero-20.webp', ratio: 1012 / 1012 },
-      { src: 'assets/hero/hero-21.webp', ratio: 1334 / 2000 },
-      { src: 'assets/hero/hero-22.webp', ratio: 1600 / 2000 },
-      { src: 'assets/hero/hero-23.webp', ratio: 1600 / 2000 },
-      { src: 'assets/hero/hero-24.webp', ratio: 1254 / 788 },
-      { src: 'assets/hero/hero-25.webp', ratio: 630 / 630 },
-      { src: 'assets/hero/hero-26.webp', ratio: 630 / 630 },
-      { src: 'assets/hero/hero-27.webp', ratio: 770 / 1392 },
-      { src: 'assets/hero/hero-28.webp', ratio: 630 / 630 },
-      { src: 'assets/hero/hero-29.webp', ratio: 630 / 630 },
-      { src: 'assets/hero/hero-30.webp', ratio: 630 / 630 },
-      { src: 'assets/hero/hero-31.webp', ratio: 1121 / 2000 },
-      { src: 'assets/hero/hero-32.webp', ratio: 1030 / 2000 },
-      { src: 'assets/hero/hero-33.webp', ratio: 1125 / 2000 }
-    ];
-    // Closest-aspect-ratio match (log-scale so 2:1 and 1:2 are equally
-    // "far" from 1:1) — not round-robin.
-    function pickImage(w, h) {
-      if (!IMG_SLOTS.length) return null;
-      var target = Math.log(w / h);
-      var best = IMG_SLOTS[0], bestD = Infinity;
-      for (var i = 0; i < IMG_SLOTS.length; i++) {
-        var d = Math.abs(Math.log(IMG_SLOTS[i].ratio) - target);
-        if (d < bestD) { bestD = d; best = IMG_SLOTS[i]; }
-      }
-      return best.src;
-    }
-    var frameCount = 0;
-
-    // Image-frame figure: rect (image if available, else placeholder) +
-    // corner registration ticks + a WxH mm readout at the bottom-right.
-    function drawFrame(parent, x1, y1, x2, y2) {
-      var x = Math.min(x1, x2), y = Math.min(y1, y2);
-      var w = Math.max(1, Math.abs(x2 - x1)), h = Math.max(1, Math.abs(y2 - y1));
-      var src = pickImage(w, h);
-      var hasImg = !!src;
-      if (hasImg) {
-        el('image', { x: x, y: y, width: w, height: h, preserveAspectRatio: 'xMidYMid slice', href: src }, parent);
-      }
-      el('rect', { x: x, y: y, width: w, height: h, 'class': hasImg ? 'dl-frame dl-frame-img' : 'dl-frame' }, parent);
-      [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(function (p) {
-        el('line', { x1: p[0] - 5, y1: p[1], x2: p[0] + 5, y2: p[1] }, parent);
-        el('line', { x1: p[0], y1: p[1] - 5, x2: p[0], y2: p[1] + 5 }, parent);
-      });
-      if (!IMG_SLOTS.length && w > 70 && h > 34) {
-        label(x + w / 2, y + h / 2, 'IMG_' + ('0' + (frameCount + 1)).slice(-2), parent, 'dl-mut');
-      }
-      if (w > 40 && h > 20) {
-        var t = el('text', { x: x + w - 4, y: y + h + 16, 'text-anchor': 'end', 'class': 'dl-mut' }, parent);
-        t.textContent = fmtNum(w) + ' × ' + fmtNum(h) + ' MM';
-      }
-    }
-
-    /* ── Auto-dimensions around the wordmark ── */
-    var auto = null;
-    function drawAuto(animate) {
-      if (auto) auto.remove();
-      auto = el('g', {});
-      var hr = hero.getBoundingClientRect();
-      var wr = wm.getBoundingClientRect();
-      var L = wr.left - hr.left, T = wr.top - hr.top, R = wr.right - hr.left, B = wr.bottom - hr.top, W = wr.width, H = wr.height;
-
-      var lines = [], texts = [];
-      function aline(x1, y1, x2, y2, cls) { lines.push(el('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': cls || '' }, auto)); }
-
-      // Width dimension above the wordmark
-      var dy = T - 34;
-      aline(L, T - 4, L, dy - 6, 'dl-soft'); // extension lines
-      aline(R, T - 4, R, dy - 6, 'dl-soft');
-      aline(L, dy, R, dy);
-      lines.push(tick(L, dy, 0, auto)); lines.push(tick(R, dy, 0, auto));
-      texts.push(label(L + W / 2, dy - 14, fmtMm(W), auto));
-
-      // Height dimension left of the wordmark
-      var dx = Math.max(14, L - 30);
-      aline(L - 4, T, dx - 6, T, 'dl-soft');
-      aline(L - 4, B, dx - 6, B, 'dl-soft');
-      aline(dx, T, dx, B);
-      lines.push(tick(dx, T, Math.PI / 2, auto)); lines.push(tick(dx, B, Math.PI / 2, auto));
-      var vt = el('text', { x: dx - 8, y: T + H / 2, 'text-anchor': 'middle', transform: 'rotate(-90 ' + (dx - 8) + ' ' + (T + H / 2) + ')' }, auto);
-      vt.textContent = fmtMm(H);
-      texts.push(vt);
-
-      // Baseline — dashed, full sheet width
-      aline(0, B, hr.width, B, 'dl-dash');
-      var bt = el('text', { x: hr.width - 8, y: B - 6, 'text-anchor': 'end', 'class': 'dl-mut' }, auto);
-      bt.textContent = 'BASELINE_00';
-      texts.push(bt);
-
-      // Type spec callout (only when there's room)
-      if (W > 560) {
-        var cx = L + W * 0.68;
-        aline(cx, T + 2, cx, T - 16, 'dl-soft');
-        aline(cx, T - 16, cx + 14, T - 16, 'dl-soft');
-        var st = el('text', { x: cx + 20, y: T - 13, 'class': 'dl-mut' }, auto);
-        st.textContent = 'SPECTRAL 500 · −0.02EM · LH 0.82';
-        texts.push(st);
-      }
-
-      if (animate && !reduce) {
-        lines.forEach(function (ln, i) {
-          var len = Math.hypot(ln.x2.baseVal.value - ln.x1.baseVal.value, ln.y2.baseVal.value - ln.y1.baseVal.value);
-          ln.style.strokeDasharray = len;
-          ln.style.strokeDashoffset = len;
-          ln.classList.add('anim');
-          setTimeout(function () { ln.style.strokeDashoffset = 0; }, 150 + i * 70);
-        });
-        texts.forEach(function (t, i) {
-          var box = t.previousElementSibling && t.previousElementSibling.classList.contains('dl-box') ? t.previousElementSibling : null;
-          [t, box].forEach(function (n) { if (n) { n.classList.add('fade'); setTimeout(function () { n.classList.add('on'); }, 700 + i * 120); } });
-        });
-        // label boxes drawn via label() sit before their text — fade those too
-        Array.prototype.slice.call(auto.querySelectorAll('.dl-box')).forEach(function (n, i) {
-          n.classList.add('fade'); setTimeout(function () { n.classList.add('on'); }, 700 + i * 120);
-        });
-      }
-    }
-
-    document.fonts.ready.then(function () { drawAuto(true); });
-    var rT;
-    window.addEventListener('resize', function () {
-      clearTimeout(rT); rT = setTimeout(function () { drawAuto(false); }, 150);
-    });
-
-    /* ── Visitor image-frame tool (hover devices only) ── */
-    if (!window.matchMedia('(hover: hover)').matches) return;
-
-    var userDims = [];
-    var live = null, start = null, heroRect = null, used = false;
-    var snap = function (v) { return Math.round(v / 8) * 8; };
-
-    hero.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      if (e.target.closest('a, button, canvas')) return;
-      heroRect = hero.getBoundingClientRect();
-      start = { x: snap(e.clientX - heroRect.left), y: snap(e.clientY - heroRect.top) };
-      live = el('g', { 'class': 'user-dim' });
-      hero.classList.add('measuring');
-      hero.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-
-    hero.addEventListener('pointermove', function (e) {
-      if (!live) return;
-      var x = snap(e.clientX - heroRect.left), y = snap(e.clientY - heroRect.top);
-      while (live.firstChild) live.removeChild(live.firstChild);
-      drawFrame(live, start.x, start.y, x, y);
-    });
-
-    function finish(e) {
-      if (!live) return;
-      hero.classList.remove('measuring');
-      var x = snap(e.clientX - heroRect.left), y = snap(e.clientY - heroRect.top);
-      if (Math.abs(x - start.x) < 16 && Math.abs(y - start.y) < 16) {
-        live.remove(); // treat as a stray click
-      } else {
-        frameCount++;
-        userDims.push(live);
-        if (userDims.length > 10) {
-          var old = userDims.shift();
-          old.classList.add('out');
-          setTimeout(function () { old.remove(); }, 500);
-        }
-        if (!used && tool) { used = true; tool.style.opacity = '0.45'; }
-      }
-      live = null; start = null;
-    }
-    hero.addEventListener('pointerup', finish);
-    hero.addEventListener('pointercancel', function () {
-      if (live) { live.remove(); live = null; }
-      hero.classList.remove('measuring');
-    });
-  });
-</script>
-<script>
-  // Interaction Lab — LAB_02: 4 buttons demonstrating satisfying tactile
-  // feedback — press animation, a synthesized click (Web Audio, no asset
-  // files), and haptic vibrate where the device supports it.
-  document.addEventListener('DOMContentLoaded', function () {
-    var buttons = document.querySelectorAll('.fb-btn');
-    if (!buttons.length) return;
-    var ctx = null;
-    function getCtx() {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      return ctx;
-    }
-    function click(freq) {
-      try {
-        var c = getCtx();
-        var t = c.currentTime;
-        var osc = c.createOscillator();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, t);
-        var gain = c.createGain();
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.2, t + 0.002);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-        osc.connect(gain).connect(c.destination);
-        osc.start(t);
-        osc.stop(t + 0.06);
-      } catch (e) {}
-    }
-    Array.prototype.forEach.call(buttons, function (btn, i) {
-      var freq = 260 + i * 70;
-      function press() {
-        btn.classList.add('is-pressed');
-        click(freq);
-        if (navigator.vibrate) navigator.vibrate(12);
-      }
-      function release() { btn.classList.remove('is-pressed'); }
-      btn.addEventListener('pointerdown', press);
-      btn.addEventListener('pointerup', release);
-      btn.addEventListener('pointerleave', release);
-      btn.addEventListener('pointercancel', release);
-    });
-  });
-
-  // Interaction Lab — LAB_01: second instance of the nav's 3D theme toggle,
-  // scaled to fit the lab cell. Stays in sync via shared.js's data-theme
-  // MutationObserver — no extra wiring needed here.
-  document.addEventListener('DOMContentLoaded', function () {
-    var labToggle = document.getElementById('labToggle');
-    if (labToggle && window.draftsman && window.draftsman.initThemeToggle) {
-      window.draftsman.initThemeToggle(labToggle);
-    }
-  });
-
-  // Interaction Lab — LAB_03: drag-to-rotate wireframe solid (Three.js).
-  // Idle auto-spin when untouched, inertia on release, theme-aware line color.
-  document.addEventListener('DOMContentLoaded', function () {
-    var canvas = document.getElementById('labCanvas');
-    if (!canvas || typeof THREE === 'undefined') return;
-
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
-    camera.position.set(0, 0, 4.2);
-
-    var solidGeo = new THREE.IcosahedronGeometry(1.35, 0);
-    var edges = new THREE.EdgesGeometry(solidGeo);
-    var lineMat = new THREE.LineBasicMaterial({ color: 0x1f2bc4, transparent: true, opacity: 0.85 });
-    var wireframe = new THREE.LineSegments(edges, lineMat);
-    scene.add(wireframe);
-
-    var vertMat = new THREE.PointsMaterial({ color: 0x1f2bc4, size: 0.05, sizeAttenuation: true });
-    var verts = new THREE.Points(solidGeo, vertMat);
-    scene.add(verts);
-
-    function syncLineColor() {
-      var v = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
-      if (!v) return;
-      lineMat.color.setStyle(v);
-      vertMat.color.setStyle(v);
-    }
-    syncLineColor();
-    new MutationObserver(syncLineColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-    function resize() {
-      var w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    resize();
-    new ResizeObserver(resize).observe(canvas);
-
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var dragging = false, lastX = 0, lastY = 0, velX = 0, velY = 0;
-
-    canvas.addEventListener('pointerdown', function (e) {
-      dragging = true; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - lastX, dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
-      velY = dx * 0.008; velX = dy * 0.008;
-      wireframe.rotation.y += velY; wireframe.rotation.x += velX;
-      verts.rotation.copy(wireframe.rotation);
-    });
-    function endDrag() { dragging = false; }
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!dragging) {
-        if (!reduce) {
-          velX *= 0.94; velY *= 0.94;
-          if (Math.abs(velX) < 0.0008) velX = 0;
-          if (Math.abs(velY) < 0.0008) velY = 0;
-          wireframe.rotation.x += velX;
-          wireframe.rotation.y += velY + 0.0022; // idle drift
-        }
-        verts.rotation.copy(wireframe.rotation);
-      }
-      renderer.render(scene, camera);
-    }
-    animate();
-  });
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
-<div class="chat-widget" id="chatWidget">
-  <button type="button" class="chat-fab" id="chatFab" aria-label="Chat with Bedanta's AI avatar" aria-expanded="false">
-    <span class="cf-open">✦</span>
-    <span class="cf-close">✕</span>
-  </button>
-  <div class="chat-panel" id="chatPanel" hidden>
-    <div class="chat-head">
-      <span>Ask_Bedanta.AI</span>
-      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
-    </div>
-    <div class="chat-log" id="chatLog"></div>
-    <form class="chat-form" id="chatForm">
-      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about my work..." autocomplete="off" maxlength="500" />
-      <button class="chat-send" id="chatSend" type="submit" aria-label="Send">→</button>
-    </form>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Bedanta Mandal</span>
+    <a class="to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </div>
-</div>
+</footer>
+
+<div class="preview" id="preview" aria-hidden="true"><img alt="" decoding="async" /></div>
+
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
