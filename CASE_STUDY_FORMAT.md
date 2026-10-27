@@ -80,6 +80,29 @@ same point, keep it in the one place it matters most.
 **Total words:** ≤ 1,100 in `<main>` (labels and captions included), counted
 with the command under "Checks".
 
+## Compilation variant (several shipped projects on one page)
+
+Use when one page covers 3+ related projects from the same employer or
+client (e.g. Clear). Reference: `project-clear.html`.
+
+- Top of page is unchanged: back link, eyebrow (start it with "Work
+  compilation"), title = the company or product, summary, meta (Type says
+  how many projects), image hero with a one-line caption naming the project
+  it comes from (`.cs-hero.cs-figure`), and the TL;DR summed up across all
+  the projects.
+- Then an unnumbered `.cs-section#projects` headed "N live projects": ≤ 30
+  words of context, then a `<nav>` with a `.cs-list` (number, linked project
+  name, "Category. What it is", ≤ 8 words).
+- Then one `.cs-section` per project, numbered to match the index, with an
+  id slug, its name as the `.cs-h2`, and a fixed body: problem paragraph
+  (≤ 35 words), then one figure if a real screenshot exists (no
+  placeholders), then `.cs-h3` "What I did" + a 2–3 item `.cs-list` (≤ 20
+  words each), then `.cs-h3` "Outcome" + ≤ 30 words.
+- `#problem`, `#role`, `#decisions` and `#outcome` are replaced: the TL;DR
+  and index intro carry the shared context, and each project's Outcome
+  replaces the closing section. The 6-section cap doesn't apply; the word
+  budget (≤ 1,100) and 4–10 figures still do.
+
 ## Images
 
 - **Count:** 4 to 10 figures per page. Fewer, larger, better.
@@ -177,6 +200,10 @@ scroll back up to act.
 - New case-study layout goes in the `── Case study ──` block of `site.css`,
   not in an inline `<style>`. Layout media queries are
   `@media screen and (max-width: 820px)` so print keeps the desktop grid.
+
+- Wrap the next-project title in its own `<span>` inside `.cs-next-title`
+  (`<span>Cadance <em>Run Club</em></span>`). The title is a space-between
+  flex row, so unwrapped words and `<em>` spread across the line.
 
 ## Checks
 

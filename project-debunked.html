@@ -3,680 +3,224 @@
 <head>
 <meta charset="UTF-8" />
 <script>
-  /* Apply saved theme before first paint — prevents light flash for dark-mode users */
-  (function () { try { var t = localStorage.getItem('draftsman-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="DeBunKeD — UX research case study. Combating misinformation with detective mode, news analysis, and browser extension design." />
-<meta property="og:title" content="DeBunKeD · Bedanta.m" />
-<meta property="og:description" content="DeBunKeD — UX research case study. Combating misinformation with detective mode, news analysis, and browser extension design." />
-<meta property="og:type" content="website" />
+<title>DeBunKeD · Bedanta Mandal</title>
+<meta name="description" content="UX research and product design for DeBunKeD, a fact-checking service that verifies news claims and writes corrections people can forward. IIT Guwahati." />
+<meta property="og:title" content="DeBunKeD · Bedanta Mandal" />
+<meta property="og:description" content="Fact-checking for news that arrives as a forward. Research into how misinformation spreads, turned into verdicts that name the fallacy and corrections built to be sent back." />
+<meta property="og:type" content="article" />
 <meta property="og:url" content="https://bedanta.vercel.app/project-debunked.html" />
-<meta property="og:image" content="https://bedanta.vercel.app/assets/debunked/3.webp" />
+<meta property="og:image" content="https://bedanta.vercel.app/assets/debunked/og.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DeBunKeD case study by Bedanta Mandal, with a Detective mode verdict and the WhatsApp bot's reply" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://bedanta.vercel.app/assets/debunked/3.webp" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bc4'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23e8e8e5' stroke-width='2'/%3E%3C/svg%3E" />
-<title>DeBunKeD · Bedanta.m</title>
+<meta name="twitter:title" content="DeBunKeD · Bedanta Mandal" />
+<meta name="twitter:description" content="Fact-checking for news that arrives as a forward. Research into how misinformation spreads, turned into verdicts that name the fallacy and corrections built to be sent back." />
+<meta name="twitter:image" content="https://bedanta.vercel.app/assets/debunked/og.jpg" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="shared.js" defer></script>
-<link rel="stylesheet" href="shared.css" />
-<style>
-/* Page-specific styles — shared infra lives in shared.css */
-/* ── Caliper Nav ── */
-/* ── Crosshair ── */
-/* ── Back strip ── */
-/* ── Project Header ── */
-.proj-header { padding: clamp(48px, 7vw, 96px) var(--pad-x) 0; border-bottom: 4px solid var(--ink); }
-.proj-eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(20px, 2.5vw, 32px); }
-.proj-eyebrow .eid { font-size: var(--fs-label); letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
-.proj-eyebrow .divider { width: 32px; height: 1px; background: var(--line); }
-.proj-eyebrow .ecat { font-size: var(--fs-label); letter-spacing: 0.14em; color: var(--ink-soft); text-transform: uppercase; }
-.proj-title { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(56px, 10vw, 160px); line-height: 0.88; letter-spacing: -0.02em; margin-bottom: clamp(16px, 2vw, 24px); }
-.proj-subtitle { font-size: var(--fs-lead); color: var(--ink); line-height: 1.55; margin-bottom: clamp(40px, 5vw, 72px); max-width: var(--measure); }
-.proj-meta-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line); }
-.meta-cell { padding: clamp(14px, 1.8vw, 22px) clamp(16px, 2vw, 28px); border-right: 2px solid var(--line); }
-.meta-cell:first-child { padding-left: 0; }
-.meta-cell:last-child { border-right: none; }
-.meta-label { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
-.meta-value { font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-/* ── Hero image (MacBook mockup full-bleed) ── */
-.proj-hero-img { width: 100%; border-bottom: 2px solid var(--line); overflow: hidden; background: var(--line-soft); transition: background 0.35s ease; }
-.proj-hero-img img { width: 100%; height: auto; display: block; }
-/* ── Body grid ── */
-.proj-body { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; }
-.section-label { padding: clamp(28px, 3.5vw, 48px) var(--pad-x); border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); position: sticky; top: 66px; align-self: start; z-index: 2; background: var(--paper); transition: background 0.35s ease; scroll-margin-top: 66px;}
-.section-label .sec-num { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 10px; }
-.section-label .sec-name { font-size: clamp(14px, 1.5vw, 17px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.4;}
-.section-content { padding: clamp(32px, 4vw, 64px) var(--pad-x) clamp(40px, 5vw, 72px); border-bottom: 2px solid var(--line); }
-/* ── Text ── */
-.body-text { font-size: var(--fs-body); line-height: var(--lh-body); max-width: var(--measure); }
-.sub-label { font-size: var(--fs-label); color: var(--ink); letter-spacing: 0.14em; text-transform: uppercase; padding-bottom: 12px; margin-bottom: clamp(18px, 2vw, 26px); border-bottom: 2px solid var(--line); font-weight: 700;}
-/* ── Tags ── */
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag { font-size: var(--fs-label); font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; border: 2px solid var(--line); padding: 7px 14px; color: var(--ink-soft); transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
-.tag:hover { background: var(--ink); color: var(--invert); border-color: var(--ink); }
-/* ── Pull quote ── */
-.pull-quote { border-left: 4px solid var(--ink); padding: clamp(16px, 2vw, 24px) clamp(20px, 2.5vw, 32px); margin: clamp(20px, 2.5vw, 32px) 0; font-size: clamp(19px, 2.2vw, 26px); line-height: 1.5; font-style: italic; font-family: "Spectral", serif; max-width: var(--measure); color: var(--ink);}
-.pull-quote cite { display: block; margin-top: 12px; font-size: var(--fs-label); font-style: normal; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; font-family: "JetBrains Mono", monospace;}
-/* ── Stat grid ── */
-.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); margin-bottom: clamp(24px, 3vw, 40px); }
-.stat-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
-.stat-cell { background: var(--paper); padding: clamp(20px, 2.5vw, 32px) clamp(14px, 1.8vw, 22px); transition: background 0.35s ease; }
-.stat-val { font-family: "Spectral", serif; font-weight: 500; font-size: clamp(32px, 4vw, 56px); line-height: 1; margin-bottom: 8px; }
-.stat-label { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.65; }
-/* ── Image primitives ── */
-.img-wrap { margin-bottom: 1px; overflow: hidden; }
-.img-wrap img { width: 100%; height: auto; display: block; }
-.img-wrap.cover { position: relative; overflow: hidden; }
-.img-wrap.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.img-wrap.h-400 { height: clamp(220px, 28vw, 400px); }
-.img-wrap.h-280 { height: clamp(160px, 20vw, 280px); }
-/* registration-mark frame variant */
-.img-frame { position: relative; border: 2px solid var(--line); overflow: hidden; }
-.img-frame img { width: 100%; height: auto; display: block; }
-.img-frame.cover img { height: 100%; object-fit: cover; }
-.img-frame .reg-mark { position: absolute; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--line); pointer-events: none; line-height: 1; z-index: 1; }
-.img-frame .reg-mark.tl { top: 10px; left: 14px; }
-.img-frame .reg-mark.tr { top: 10px; right: 14px; }
-.img-frame .reg-mark.bl { bottom: 10px; left: 14px; }
-.img-frame .reg-mark.br { bottom: 10px; right: 14px; }
-.img-caption { font-family: "JetBrains Mono", monospace; font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); padding: 10px 0; border-top: 2px dashed var(--line); margin-bottom: clamp(16px, 2vw, 28px); line-height: 1.7;}
-/* phone grid (portrait screenshots) */
-.phone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); margin-bottom: 1px; }
-.phone-grid .img-frame { background: var(--line-soft); }
-.phone-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-/* 2-col image grid */
-.img-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-bottom: 1px; }
-/* ── Findings list ── */
-.findings { display: flex; flex-direction: column; }
-.finding { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: clamp(14px, 1.8vw, 22px) 0; border-bottom: 2px solid var(--line); font-size: var(--fs-body); line-height: var(--lh-body); }
-.finding:last-child { border-bottom: none; }
-.finding-num { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.1em; padding-top: 2px; }
-.finding-title { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
-/* ── Persona cards ── */
-.persona-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); margin-bottom: clamp(24px, 3vw, 36px); }
-.persona-card { background: var(--paper); padding: clamp(20px, 2.5vw, 32px) clamp(16px, 2vw, 24px); transition: background 0.35s ease; }
-.persona-name { font-size: clamp(15px, 1.7vw, 19px); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
-.persona-role { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--line); }
-.persona-section-title { font-size: var(--fs-label); color: var(--ink); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; margin-top: 14px; font-weight: 700;}
-.persona-list { font-size: var(--fs-meta); line-height: 1.8; list-style: none; }
-.persona-list li::before { content: '— '; color: var(--ink-soft); }
-.persona-quote { font-size: var(--fs-meta); font-style: italic; color: var(--ink-soft); line-height: 1.75; margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--line); }
-/* ── HMW ── */
-.hmw-list { display: flex; flex-direction: column; }
-.hmw-item { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 2px solid var(--line); font-size: var(--fs-body); line-height: var(--lh-body); }
-.hmw-item:last-child { border-bottom: none; }
-.hmw-num { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.08em; padding-top: 2px; }
-/* ── Feature blocks ── */
-.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); margin-bottom: 1px; }
-.feature-cell { background: var(--paper); padding: clamp(18px, 2.2vw, 28px) clamp(16px, 2vw, 24px); transition: background 0.35s ease; }
-.feature-title { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
-.feature-desc { font-size: var(--fs-meta); line-height: 1.8; color: var(--ink-soft); max-width: var(--measure);}
-/* ── Project footer nav ── */
-.proj-nav { display: grid; grid-template-columns: 1fr 1fr; border-top: 4px solid var(--ink); }
-.pnav-item { padding: clamp(20px, 3vw, 40px) var(--pad-x); text-decoration: none; color: var(--ink); display: block; transition: background 0.18s ease, color 0.18s ease; }
-.pnav-item:hover { background: var(--ink); color: var(--invert); }
-.pnav-item:first-child { border-right: 2px solid var(--line); }
-.pnav-item.next { text-align: right; }
-.pnav-dir { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; transition: color 0.18s ease; }
-.pnav-item:hover .pnav-dir { color: var(--invert-soft); }
-.pnav-title { font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-/* ── Footer ── */
-/* ── Responsive ── */
-@media (max-width: 820px) {
-  .caliper-nav { overflow: visible; height: auto; padding: var(--pad-y) var(--pad-x); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
-  .cal-scale, .jaw-slide, .jaw-fixed { display: none; }
-  .nav-burger { display: flex; align-self: flex-end; }
-  .cal-links {
-    position: absolute; top: 100%; left: 0; right: 0; z-index: 9;
-    flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0;
-    max-height: 0; padding: 0 var(--pad-x); overflow: hidden;
-    background: var(--paper); border-bottom: 2px solid var(--ink);
-    transition: max-height 0.3s ease, padding 0.3s ease, background 0.35s ease, border-color 0.35s ease;
-  }
-  .caliper-nav.nav-open .cal-links { max-height: 420px; padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
-  .cal-links a { width: 100%; padding: 10px 0; }
-  #themeToggle { margin: 10px 0 6px; }
-  .proj-meta-bar { grid-template-columns: 1fr 1fr; }
-  .meta-cell:nth-child(2) { border-right: none; }
-  .meta-cell:nth-child(3) { padding-left: 0; }
-  .meta-cell:nth-child(3) { border-right: 2px solid var(--line); }
-  .proj-body { grid-template-columns: 1fr; }
-  .section-label { position: static; border-right: none; border-bottom: none; padding-bottom: 0; }
-  .stat-row { grid-template-columns: 1fr 1fr; }
-  .stat-row.cols-3 { grid-template-columns: 1fr; }
-  .persona-grid { grid-template-columns: 1fr; }
-  .feature-grid { grid-template-columns: 1fr; }
-  .img-grid-2 { grid-template-columns: 1fr; }
-  .phone-grid { grid-template-columns: 1fr; }
-  .phone-grid.cols-2 { grid-template-columns: 1fr; }
-  .crosshair { display: none; }
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="site.css" />
+<script src="site.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-
-<a class="skip-link mono" href="#main">Skip to content</a>
-<div class="crosshair" id="crosshair">
-  <span class="h-line"></span>
-  <span class="v-line"></span>
-  <span class="coord mono" id="coord">X:0000 Y:0000</span>
-</div>
-
-<div class="sheet">
-
-  <!-- Caliper Nav -->
-  <header class="caliper-nav" id="caliperNav">
-    <div class="cal-scale"></div>
-    <button type="button" class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="calLinks">
-      <span class="nb-bar"></span>
-      <span class="nb-bar"></span>
-      <span class="nb-bar"></span>
-    </button>
-    <nav class="cal-links" id="calLinks">
-      <a href="index.html" data-section="home">Home</a>
-      <a href="index.html#work" class="active" aria-current="page" data-section="work">Work</a>
-      <a href="index.html#about" data-section="about">About</a>
-      <a href="index.html#lab" data-section="lab">Interaction Lab</a>
-      <a href="index.html#contact" data-section="contact">Contact Me</a>
-      <canvas id="themeToggle" aria-label="Toggle theme"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Bedanta Mandal, home">Bedanta <em class="surname">Mandal</em></a>
+    <nav class="nav" aria-label="Site">
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#work" aria-current="true">Work</a>
+      <a href="index.html#contact">Contact</a>
     </nav>
-    <div class="jaw-slide" id="jawSlide">
-      <div class="jaw-window">
-        <span class="jaw-mm" id="jawMm">000.0</span>
-        <span class="jaw-unit">MM</span>
-      </div>
-      <div class="jaw-tooth"></div>
+    <div class="head-meta">
+      <span class="clock" id="clock" aria-hidden="true"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="half" d="M8 1.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      </button>
     </div>
-    <div class="jaw-fixed" id="jawFixed"></div>
-    <div class="read-progress" id="readProgress" aria-hidden="true"><i></i></div>
-  </header>
-
-  <!-- Breadcrumb -->
-  <div class="back-strip mono">
-    <a href="index.html">← Index</a>
-    <span class="sep">/</span>
-    <span class="crumb">DeBunKeD</span>
   </div>
+</header>
 
-  <!-- Project Header -->
-  <section class="proj-header" id="main">
-    <div class="proj-eyebrow mono">
-      <span class="eid">UX Research + Product Design</span>
-      <div class="divider"></div>
-      <span class="ecat">Monsoon 2024</span>
+<main id="main">
+
+  <!-- ───────── Title block + meta, image hero below ───────── -->
+  <section class="cs-head wrap" aria-labelledby="cs-title">
+    <a class="cs-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <div class="cs-head-grid">
+      <div>
+        <p class="label" data-reveal>Academic · Misinformation · IIT Guwahati</p>
+        <h1 class="cs-title" id="cs-title" data-reveal="1">DeBunKeD</h1>
+        <p class="cs-summary" data-reveal="2">A news and fact-checking service for people who get their news from forwards and feeds. It checks a claim, shows the evidence and writes a correction you can share.</p>
+        <dl class="cs-meta" data-reveal="3">
+          <div><dt class="label">Role</dt><dd>UX research and product design</dd></div>
+          <div><dt class="label">Team</dt><dd><span class="todo" data-todo="Team TBC: solo or group? Name others by role">–</span></dd></div>
+          <div><dt class="label">Timeline</dt><dd>10 weeks, Jul–Sep 2024</dd></div>
+          <div><dt class="label">Type</dt><dd>Semester project, Monsoon 2024</dd></div>
+        </dl>
+      </div>
     </div>
-    <h1 class="proj-title">DeBunKeD</h1>
-    <p class="proj-subtitle">Misinformation awareness and debunking fake news service — a platform that analyzes articles, gathers relevant information, and assesses data to verify or refute claims.</p>
-    <div class="proj-meta-bar mono">
-      <div class="meta-cell">
-        <div class="meta-label">Duration</div>
-        <div class="meta-value">10 Weeks</div>
+
+    <figure class="cs-hero" data-reveal="4">
+      <div class="frame"><img src="assets/debunked/hero-home.webp" alt="DeBunKeD homepage: a pixel-type logo, a banner asking 'WhatsApp uncle sending too many fake articles on the group?' with a Try detective mode now button, and news stories tagged Verified" width="1915" height="1077" fetchpriority="high" decoding="async" /></div>
+    </figure>
+
+    <div class="cs-tldr" data-reveal>
+      <div>
+        <p class="label">The problem</p>
+        <p>False stories outrun their corrections, and they spread through forwards and reposts. Fact-check sites exist, but few people visit them, and correcting a friend often starts an argument.</p>
       </div>
-      <div class="meta-cell">
-        <div class="meta-label">Period</div>
-        <div class="meta-value">Jul – Sep 2024</div>
+      <div>
+        <p class="label">What I did</p>
+        <p>Literature review, user interviews, stakeholder and PESTEL maps, then six surfaces: a verified news feed, Detective mode, News analysis, a browser extension, a WhatsApp bot and voice.</p>
       </div>
-      <div class="meta-cell">
-        <div class="meta-label">Role</div>
-        <div class="meta-value">UX + Research</div>
-      </div>
-      <div class="meta-cell">
-        <div class="meta-label">Semester</div>
-        <div class="meta-value">Monsoon 2024</div>
+      <div>
+        <p class="label">Outcome</p>
+        <p>A semester concept, not shipped. High-fidelity screens for all six surfaces and an ad-free revenue model.<span class="todo" data-todo="Tested with users? Any critique or grade?"></span></p>
       </div>
     </div>
   </section>
 
-  <!-- Hero MacBook mockup -->
-  <div class="proj-hero-img">
-    <img src="assets/debunked/3.webp" alt="DeBunKeD platform on MacBook" fetchpriority="high" decoding="async" />
-  </div>
+  <div class="wrap">
 
-  <nav class="sec-rail" aria-label="Case study sections">
-    <span class="sr-label">6 Sections</span>
-    <a href="#s01"><span class="sr-num">01</span>Overview</a>
-    <a href="#s02"><span class="sr-num">02</span>Problem</a>
-    <a href="#s03"><span class="sr-num">03</span>Research</a>
-    <a href="#s04"><span class="sr-num">04</span>Define</a>
-    <a href="#s05"><span class="sr-num">05</span>Design</a>
-    <a href="#s06"><span class="sr-num">06</span>Outcome</a>
-  </nav>
+    <!-- ───────── 01 The problem ───────── -->
+    <section class="cs-section" id="problem" aria-labelledby="h-problem">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">01</span>
+        <h2 class="cs-h2" id="h-problem">The problem</h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>A forward lands in the family group. It looks like news and comes from someone familiar, so it gets believed and passed on. DeBunKeD's homepage names the moment: "WhatsApp uncle sending too many fake articles on the group?"</p>
+        <p>Corrections lose that race. In one study, the truth took about six times as long as falsehood to reach 1,500 people.<span class="todo" data-todo="Source: cite the study"></span> The World Economic Forum ranks misinformation the top short-term global risk.</p>
+        <blockquote class="cs-quote">How might we tackle the misinformation sharing problem at source?</blockquote>
+      </div>
+    </section>
 
-  <div class="proj-body">
+    <!-- ───────── 02 Role and constraints ───────── -->
+    <section class="cs-section" id="role" aria-labelledby="h-role">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">02</span>
+        <h2 class="cs-h2" id="h-role">Role and <em>constraints</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>I did the UX research and the product design, from the literature review to high-fidelity screens.<span class="todo" data-todo="Who else worked on it, and what did they own?"></span></p>
+        <h3 class="cs-h3">Constraints I designed inside</h3>
+        <ol class="cs-list">
+          <li><span class="n">C1</span><div><b>No ads</b><p>Debunking platforms stall because their business models don't pay. Ads were no answer: my stakeholder map showed advertisers paying social and news media for attention, a loop that rewards sensational headlines. DeBunKeD earns from subscriptions, professional debunking services and its social channels instead.</p></div></li>
+          <li><span class="n">C2</span><div><b>Never repeat the myth on its own</b><p>The literature review set the rules for any correction. Repetition makes a false claim feel true, and the emotional story outlasts its correction. What works is a factual alternative and naming the logical fallacy.</p></div></li>
+        </ol>
+      </div>
+    </section>
 
-    <!-- §01 Overview -->
-    <div class="section-label mono" id="s01">
-      <div class="sec-num">§ 01</div>
-      <div class="sec-name">Overview</div>
-    </div>
-    <div class="section-content">
-      <p class="body-text">Platform similar to Google News that analyzes articles, gathers relevant information, and assesses data to verify or refute claims. Mission: provide content that guides readers toward verified, de-sensationalized news.</p>
-      <div class="pull-quote">"Provide content that guides readers toward verified, de-sensationalized news."</div>
-      <div class="sub-label mono mt-lg">Disciplines</div>
-      <div class="tags">
-        <span class="tag">Desk Research</span>
-        <span class="tag">Literature Review</span>
-        <span class="tag">User Interview</span>
-        <span class="tag">Interface Design</span>
-        <span class="tag">Design Thinking</span>
+    <!-- ───────── 03 What research showed ───────── -->
+    <section class="cs-section" id="research" aria-labelledby="h-research">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-research">What research <em>showed</em></h2>
       </div>
-    </div>
+      <div class="cs-body" data-reveal="1">
+        <p>User interviews<span class="todo" data-todo="How many people, and who?"></span> produced five insights. Three changed the design.</p>
+        <ol class="cs-list">
+          <li><span class="n">R1</span><div><b>Fact-check sites go unseen</b><p>People got their news from reposts and shares. Most had never heard of Factly or Snopes, which have poor UX and little reach. <a class="link" href="#d4">Decision 04</a></p></div></li>
+          <li><span class="n">R2</span><div><b>Correcting someone starts a fight</b><p>Refuting a forward often turned into an argument that hurt the relationship. <a class="link" href="#d2">Decision 02</a></p></div></li>
+          <li><span class="n">R3</span><div><b>Stories change, attention doesn't last</b><p>News evolves over months, but interest fades fast and corrections get missed. People did check several sources, yet trusted the familiar ones over the reliable ones. <a class="link" href="#d3">Decision 03</a></p></div></li>
+        </ol>
+      </div>
+    </section>
 
-    <!-- §02 Problem -->
-    <div class="section-label mono" id="s02">
-      <div class="sec-num">§ 02</div>
-      <div class="sec-name">Problem</div>
-    </div>
-    <div class="section-content">
-      <div class="stat-row">
-        <div class="stat-cell">
-          <div class="stat-val">40%</div>
-          <div class="stat-label mono">People who trust the news they consume</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-val">10×</div>
-          <div class="stat-label mono">Faster fake news spreads vs true news</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-val">6×</div>
-          <div class="stat-label mono">Longer truth takes to reach 1,500 people</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-val">63%</div>
-          <div class="stat-label mono">Indian respondents who encountered misinformation</div>
-        </div>
+    <!-- ───────── 04 Key decisions ───────── -->
+    <section class="cs-section" id="decisions" aria-labelledby="h-decisions">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">04</span>
+        <h2 class="cs-h2" id="h-decisions">Key <em>decisions</em></h2>
       </div>
+      <div class="cs-body" data-reveal="1">
+        <h3 class="cs-h3" id="d1"><span class="n">01</span>Every verdict names the trick, not just the lie</h3>
+        <p>Paste a link or upload a screenshot and Detective mode returns a verdict: the false claim marked in red, the evidence in green, a note on how it was checked, and the fallacy behind the story. Because repeating a myth can strengthen it, the claim never appears without the evidence beside it.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/debunked/detective-fallacy.webp" alt="Detective mode result: the false claim highlighted in red, the truth highlighted in green, and a panel that names the fallacy used as Hasty generalization" width="1405" height="745" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">01</span><b>Claim, truth, trick.</b> Red marks the false claim, green the evidence, and the fallacy gets a name.</figcaption>
+        </figure>
 
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/4.webp" alt="Protest crowd — misinformation in society" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_01 · Misinformation in Society</div>
+        <h3 class="cs-h3" id="d2"><span class="n">02</span>The correction is written to be forwarded</h3>
+        <p>Every verdict has a Share as explanation panel. It turns the check into a ready message for WhatsApp, YouTube, Instagram or Twitter: the image stamped FAKE, a plain explanation and a link. Tags like More casual and Shorter rewrite it with AI, so a correction can go to the family group without reading as an attack.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/debunked/share-explanation.webp" alt="Detective mode with the Share as explanation panel open: a WhatsApp message with the FAKE-stamped image, an explanation and a link, above AI tags for More casual and Shorter" width="1320" height="960" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">02</span><b>Share as explanation.</b> The verdict becomes a WhatsApp message, and AI tags soften or shorten it.</figcaption>
+        </figure>
 
-      <div class="img-grid-2 mt-sm">
-        <div class="img-frame">
-          <img src="assets/debunked/5.webp" alt="WEF Figure 1.5 — Misinformation ranked #1 risk" loading="lazy" decoding="async" />
-        </div>
-        <div class="img-frame">
-          <img src="assets/debunked/6.webp" alt="World map — global misinformation spread" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="img-caption mono">FIG_02 · Misinformation ranked #1 global risk (WEF 2023–24) · FIG_03 · Geographic spread heatmap</div>
+        <h3 class="cs-h3" id="d3"><span class="n">03</span>Show how the story changed, and who to trust</h3>
+        <p>News analysis lays a topic out as a timeline. Each development carries its date and source count, and the fake one is flagged in yellow. Alongside, each outlet's coverage is tagged Trustable or Untrustworthy with an originality score, so trust comes from a track record rather than a familiar name.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/debunked/15.webp" alt="News analysis for Covid vaccine: a timeline of dated developments with source counts, the fake one flagged in yellow, beside coverage from Hindustan Times and Times of India tagged Trustable and The Indian Express tagged Untrustworthy, each with an originality score" width="1024" height="576" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">03</span><b>News analysis.</b> The fake development sits inside the story's timeline; every source carries a rating.</figcaption>
+        </figure>
 
-      <p class="body-text mt-md">Exposure to antivaccine content on Twitter led approximately 750,000 individuals in the U.S. to refuse vaccination, resulting in 29,000 additional cases and 430 deaths.</p>
-      <div class="pull-quote">
-        "The brain often pulls out the misinformation over the corrective information. Since the misinformation is often highly emotional…"
-        <cite>Psychology of Fake News — Lit Review 1.3</cite>
+        <h3 class="cs-h3" id="d4"><span class="n">04</span>Check the news where it's read and shared</h3>
+        <p>People weren't going to visit a fact-check site, so the checks go to them. A browser extension flags claims on the article you're reading. Forward a link to DBNKD News on WhatsApp and the verdict comes back in the chat; if a story can't be verified yet, the reply says so and offers Request Verification. Premium users can also ask Google Assistant to debunk an article by voice.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/debunked/browser-extension.webp" alt="A Guardian article on the Pfizer vaccine with the DeBunKeD extension open: the article is flagged as more than 3 years old and a popup labels it Fake News, with what really happened" width="1200" height="645" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">04</span><b>Extension.</b> On the Guardian's own page: the article's age, and what really happened.</figcaption>
+        </figure>
+        <figure class="cs-figure is-phone is-solo">
+          <div class="frame"><img src="assets/debunked/25.webp" alt="WhatsApp chat with DBNKD News: a forwarded Guardian link answered with a Verified reply that summarises the medical data, with an Open Full Article button" width="898" height="2000" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">05</span><b>WhatsApp bot.</b> Forward a link to DBNKD News; the verdict and its reasoning arrive in the chat.</figcaption>
+        </figure>
       </div>
-    </div>
+    </section>
 
-    <!-- §03 Research -->
-    <div class="section-label mono" id="s03">
-      <div class="sec-num">§ 03</div>
-      <div class="sec-name">Research</div>
-    </div>
-    <div class="section-content">
-      <div class="sub-label mono">Literature Review</div>
-      <div class="findings">
-        <div class="finding">
-          <span class="finding-num mono">1.1</span>
-          <div>
-            <div class="finding-title mono">Spread of True and False News Online</div>
-            <p>Misinformation ranked #1 risk 2023–24. 58% of Indian voters believed misinformation affected voting decisions. Top news platforms: YouTube (31%), WhatsApp (21%), Twitter/X (10%).</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">1.3</span>
-          <div>
-            <div class="finding-title mono">Psychology of Fake News</div>
-            <p>Illusory truth: people believe repeatedly exposed information even if false. Continued influence effect: original false beliefs persist despite corrections. Social judgements strongly determined by emotional valence — not source trustworthiness.</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">1.4</span>
-          <div>
-            <div class="finding-title mono">Three Models of Misinformation Storage</div>
-            <p>Competition of Information, Layered Encoding, Associative Links — all three suggest the same fix: increasing the association between misinformation and corrective information.</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">1.5</span>
-          <div>
-            <div class="finding-title mono">Prebunking + Inoculation Theory</div>
-            <p>Effective: factual accounts with alternative explanations, pointing out logical fallacies. Ineffective: repeating the misinformation.</p>
-          </div>
-        </div>
+    <!-- ───────── 05 Outcome and next ───────── -->
+    <section class="cs-section" id="outcome" aria-labelledby="h-outcome">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">05</span>
+        <h2 class="cs-h2" id="h-outcome">Outcome and <em>next</em></h2>
       </div>
+      <div class="cs-body" data-reveal="1">
+        <p>DeBunKeD is a semester concept and was not shipped.<span class="todo" data-todo="Was any of it tested? Add what changed"></span> The research produced five interview insights, three personas and six How Might We questions. The design covers six surfaces and an ad-free revenue model, aimed at a news aggregator market valued at $2.15B in 2023 and forecast to grow 11.2% a year.<span class="todo" data-todo="Source for the market figures"></span></p>
+        <p>The next steps on the list were a mobile app, work on algorithm bias, and government funding.<span class="todo" data-todo="What would you change now?"></span></p>
+        <h3 class="cs-h3">What I'd measure</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Explanations shared</b><p>How often a verdict is sent back to the chat it came from.</p></div></li>
+          <li><span class="n">02</span><div><b>Return visits to News analysis</b><p>Whether people come back when a story they read changes.</p></div></li>
+          <li><span class="n">03</span><div><b>Time to a WhatsApp verdict</b><p>How long a forward waits for an answer, and how often the answer is Unverified.</p></div></li>
+        </ol>
+      </div>
+    </section>
 
-      <div class="sub-label mono mt-xl">Stakeholder Mapping (ERAF)</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/7.webp" alt="ERAF stakeholder relationship diagram" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_04 · ERAF — Sensationalism feedback loop between Readers, Social Media, Advertisers, News Media, Government</div>
+    <p class="cs-contact" data-reveal>
+      <span class="label">Get in touch</span>
+      <a class="link" href="mailto:bedanta.design@gmail.com">bedanta.design@gmail.com</a>
+      <a class="link" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener">Résumé PDF ↗</a>
+    </p>
 
-      <div class="sub-label mono mt-xl">PESTEL Analysis</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/8.webp" alt="PESTEL analysis board" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_05 · PESTEL — Political / Economic / Social / Tech / Legal / Environmental factors</div>
-
-      <div class="sub-label mono mt-xl">User Interviews — 5 Key Insights</div>
-      <div class="findings">
-        <div class="finding">
-          <span class="finding-num mono">I.01</span>
-          <div>
-            <div class="finding-title mono">News from Social Media</div>
-            <p>Users primarily get news from reposts and shares on social media, shaping opinions based on these sources.</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">I.02</span>
-          <div>
-            <div class="finding-title mono">Missed Corrections</div>
-            <p>News topics evolve over months, but users often miss updates or corrections as they quickly lose interest in ongoing stories.</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">I.03</span>
-          <div>
-            <div class="finding-title mono">Verifying News</div>
-            <p>Users check multiple sources but may have skewed credibility perceptions — familiarity ≠ trustworthiness.</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">I.04</span>
-          <div>
-            <div class="finding-title mono">Debunking Challenges</div>
-            <p>Refuting misinformation is difficult, often leading to unproductive arguments that damage relationships.</p>
-          </div>
-        </div>
-        <div class="finding">
-          <span class="finding-num mono">I.05</span>
-          <div>
-            <div class="finding-title mono">Limited Awareness</div>
-            <p>Users largely unaware of debunking sites like Factly or Snopes; these platforms have poor UX and low reach.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- §04 Define -->
-    <div class="section-label mono" id="s04">
-      <div class="sec-num">§ 04</div>
-      <div class="sec-name">Define</div>
-    </div>
-    <div class="section-content">
-      <div class="sub-label mono">User Personas</div>
-      <div class="persona-grid">
-        <div class="persona-card">
-          <div class="persona-name mono">Santhoshi</div>
-          <div class="persona-role mono">28 · Software Engineer · Concerned Parent</div>
-          <div class="persona-section-title mono">Goals</div>
-          <ul class="persona-list">
-            <li>Stay informed on child education</li>
-            <li>Verify information credibility</li>
-            <li>Evidence-based parenting</li>
-          </ul>
-          <div class="persona-section-title mono">Frustrations</div>
-          <ul class="persona-list">
-            <li>Conflicting parenting articles</li>
-            <li>Untrusted media misinformation</li>
-          </ul>
-          <div class="persona-quote">"I really don't know what to believe when it comes to raising my kid"</div>
-        </div>
-        <div class="persona-card">
-          <div class="persona-name mono">Himavanth</div>
-          <div class="persona-role mono">47 · Boutique Owner · WhatsApp Warrior</div>
-          <div class="persona-section-title mono">Goals</div>
-          <ul class="persona-list">
-            <li>Stay well-informed on current affairs</li>
-            <li>Correct misinformation non-confrontationally</li>
-            <li>Confident in what he shares</li>
-          </ul>
-          <div class="persona-section-title mono">Frustrations</div>
-          <ul class="persona-list">
-            <li>Correcting friends sounds confrontational</li>
-            <li>Multiple conflicting sources</li>
-          </ul>
-          <div class="persona-quote">"I just want to get along with my friends and have mature conversations"</div>
-        </div>
-        <div class="persona-card">
-          <div class="persona-name mono">Akshaya</div>
-          <div class="persona-role mono">32 · VP Logistics · Industry Expert</div>
-          <div class="persona-section-title mono">Goals</div>
-          <ul class="persona-list">
-            <li>Stay updated on industry</li>
-            <li>Gain competitive advantage via information</li>
-            <li>Monetize timely intelligence</li>
-          </ul>
-          <div class="persona-section-title mono">Frustrations</div>
-          <ul class="persona-list">
-            <li>Parsing signal from noise</li>
-            <li>Overwhelmed by information deluge</li>
-          </ul>
-          <div class="persona-quote">"I need to be on top of so many things. I wish I could easily stay updated"</div>
-        </div>
-      </div>
-
-      <div class="sub-label mono mt-xl">How Might We</div>
-      <div class="hmw-list">
-        <div class="hmw-item"><span class="hmw-num mono">01</span><span>Ensure users get the full picture as a story evolves?</span></div>
-        <div class="hmw-item"><span class="hmw-num mono">02</span><span>Make comparing sources easier to reach mental consensus?</span></div>
-        <div class="hmw-item"><span class="hmw-num mono">03</span><span>De-sensationalize news users see?</span></div>
-        <div class="hmw-item"><span class="hmw-num mono">04</span><span>Make users more proactive and analytical about news read?</span></div>
-        <div class="hmw-item"><span class="hmw-num mono">05</span><span>Make productive misinformation discussions easier?</span></div>
-        <div class="hmw-item"><span class="hmw-num mono">06</span><span>Tackle the misinformation sharing problem at source?</span></div>
-      </div>
-
-      <div class="sub-label mono mt-xl">Ideation Board</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/9.webp" alt="FigJam ideation board — features, MoSCoW, business canvas, ideas" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_06 · FigJam — Features · MoSCoW · PESTEL · Business Canvas · Ideas</div>
-    </div>
-
-    <!-- §05 Design -->
-    <div class="section-label mono" id="s05">
-      <div class="sec-num">§ 05</div>
-      <div class="sec-name">Design</div>
-    </div>
-    <div class="section-content">
-      <div class="pull-quote mt-0">"The main reason for the lack of innovation in news debunking platforms is inefficient business models that don't generate enough revenue and fail to deliver sufficient value to users."</div>
-
-      <!-- Homepage -->
-      <div class="sub-label mono mt-lg">Homepage</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/11.webp" alt="DeBunKeD homepage — verified news feed, detective mode CTA, article categories" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_07 · Homepage — Verified news feed · Detective Mode CTA · Category nav</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/12.webp" alt="DeBunKeD homepage scrolled — Fake News Exposed section, fallacy game" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_08 · Homepage scrolled — Fake News Exposed · Find the Fallacy widget</div>
-
-      <!-- Detective Mode -->
-      <div class="sub-label mono mt-lg">Detective Mode</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/13.webp" alt="Detective Mode — article verification with WhatsApp share panel and fallacy identification" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_09 · Detective Mode — Fake article flagged · Fallacy: Hasty generalization · WhatsApp share panel</div>
-      <div class="img-grid-2 mt-sm">
-        <div class="img-frame">
-          <img src="assets/debunked/20.webp" alt="Detective mode — upload interface, drag and drop" loading="lazy" decoding="async" />
-        </div>
-        <div class="img-frame">
-          <img src="assets/debunked/21.webp" alt="Detective mode — search results with fake news highlighted" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="img-caption mono">FIG_10 · Upload interface · FIG_11 · Search results — fake news highlighted yellow</div>
-
-      <!-- News Analysis -->
-      <div class="sub-label mono mt-lg">News Analysis</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/15.webp" alt="News analysis modal — story timeline, source coverage" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_12 · News Analysis Modal — Story timeline · Source coverage · Trustability ratings</div>
-      <div class="img-frame mb-hair">
-        <img src="assets/debunked/14.webp" alt="News analysis — source credibility comparison, originality scores" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_13 · Source credibility comparison — Trustable / Untrustworthy · Originality %</div>
-      <div class="img-frame mb-hair">
-        <img src="assets/debunked/28.webp" alt="News analysis full page with footer" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_14 · News Analysis — Full timeline view + "Search topics to get context behind a big news topic"</div>
-
-      <!-- Browser Extension -->
-      <div class="sub-label mono mt-lg">Browser Extension</div>
-      <div class="img-frame mb-hair">
-        <span class="reg-mark tl">+</span><span class="reg-mark tr">+</span>
-        <span class="reg-mark bl">+</span><span class="reg-mark br">+</span>
-        <img src="assets/debunked/16.webp" alt="Browser extension — DeBunKeD popup on The Guardian article flagging fake news" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_15 · Browser Extension — Inline popup flags outdated / unverified claim on live article</div>
-
-      <!-- WhatsApp Integration -->
-      <div class="sub-label mono mt-lg">WhatsApp Integration</div>
-      <div class="phone-grid cols-2 mb-hair">
-        <div class="img-frame">
-          <img src="assets/debunked/18.webp" alt="WhatsApp group chat — fake news article being forwarded" loading="lazy" decoding="async" />
-        </div>
-        <div class="img-frame">
-          <img src="assets/debunked/24.webp" alt="DBNKD WhatsApp bot — verified reply with explanation" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="img-caption mono">FIG_16 · User forwards fake article in group · FIG_17 · DBNKD bot replies with verification + explanation</div>
-      <div class="img-frame w-slim mb-hair">
-        <img src="assets/debunked/25.webp" alt="WhatsApp — Unverified News message with request verification CTA" loading="lazy" decoding="async" />
-      </div>
-      <div class="img-caption mono">FIG_18 · Unverified state — Request Verification CTA inline in chat</div>
-
-      <!-- Voice -->
-      <div class="sub-label mono mt-lg">Voice-Assisted Debunking (Premium)</div>
-      <div class="phone-grid cols-2 mb-hair">
-        <div class="img-frame">
-          <img src="assets/debunked/26.webp" alt="Google Assistant — Debunk the following article for me" loading="lazy" decoding="async" />
-        </div>
-        <div class="img-frame">
-          <img src="assets/debunked/27.webp" alt="Google Assistant — DeBunKeD result: article verified with originality score" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="img-caption mono">FIG_19 · Voice trigger — "Debunk the following article for me" · FIG_20 · Verified result via Assistant</div>
-
-      <!-- Feature summary -->
-      <div class="sub-label mono mt-lg">Feature Summary</div>
-      <div class="feature-grid">
-        <div class="feature-cell">
-          <div class="feature-title mono">Verified News Feed</div>
-          <div class="feature-desc">Trustability ratings, originality %, least-sensationalized sources. Broad topic context, not just single articles. "Find the Fallacy" daily game for inoculation.</div>
-        </div>
-        <div class="feature-cell">
-          <div class="feature-title mono">Detective Mode</div>
-          <div class="feature-desc">Paste link or upload screenshot. AI flags fake claims, names the logical fallacy used, shows corrective explanation. Share as WhatsApp/social message with AI tone adjustment.</div>
-        </div>
-        <div class="feature-cell">
-          <div class="feature-title mono">WhatsApp Bot</div>
-          <div class="feature-desc">Forward article to DBNKD business account. Automated verification + debunking reply. "Unverified" state triggers Request Verification flow. Share explanation back to group.</div>
-        </div>
-        <div class="feature-cell">
-          <div class="feature-title mono">News Analysis</div>
-          <div class="feature-desc">Timeline of how a story evolved across sources. Coverage graph, source credibility comparison. Highlights fake nodes in the story progression with corrections.</div>
-        </div>
-        <div class="feature-cell">
-          <div class="feature-title mono">Browser Extension</div>
-          <div class="feature-desc">Reads any article you open. Flags outdated/unverified claims inline. Detects AI-generated images and deepfakes. Works across all sites without leaving the page.</div>
-        </div>
-        <div class="feature-cell">
-          <div class="feature-title mono">Voice Debunking</div>
-          <div class="feature-desc">Premium. "Debunk this article" via Google Assistant. Returns verified/fake verdict + originality score. Targets high-volume users (Akshaya persona) — hands-free intelligence.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- §06 Outcome -->
-    <div class="section-label mono" id="s06">
-      <div class="sec-num">§ 06</div>
-      <div class="sec-name">Outcome</div>
-    </div>
-    <div class="section-content">
-      <div class="stat-row cols-3">
-        <div class="stat-cell">
-          <div class="stat-val">3</div>
-          <div class="stat-label mono">User Personas Validated</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-val">6</div>
-          <div class="stat-label mono">Platform Features Designed</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-val">10</div>
-          <div class="stat-label mono">Weeks End-to-End</div>
-        </div>
-      </div>
-      <p class="body-text">Revenue model built around social media channels, professional debunking services, and subscriptions — explicitly free of ads to break the sensationalism feedback loop. News aggregator market valued at $2.15B USD (2023), forecasted 11.2% CAGR. Future scope: mobile app, algorithm bias mitigation, government funding.</p>
-    </div>
+    <a class="cs-next" href="project-cadance.html" data-reveal>
+      <span class="label">Next project</span>
+      <span class="cs-next-title"><span>Cadance <em>Run Club</em></span> <span class="arr" aria-hidden="true">↗</span></span>
+      <span class="cs-next-desc">Naming, identity and collateral for a Bengaluru run club I founded.</span>
+    </a>
 
   </div>
+</main>
 
-  <!-- Project nav -->
-  <nav class="proj-nav mono">
-    <a href="index.html" class="pnav-item prev">
-      <div class="pnav-dir">← Back</div>
-      <div class="pnav-title">Index</div>
-    </a>
-    <a href="project-clear.html" class="pnav-item next">
-      <div class="pnav-dir">Next →</div>
-      <div class="pnav-title">Clear — Work Compilation</div>
-    </a>
-  </nav>
-
-  <footer class="foot">
-    <div class="foot-explode" id="footExplode">
-      <div class="fb-scale" aria-hidden="true"></div>
-    </div>
-    <div class="foot-copy">
-      <span>&copy; <span id="year"></span> Bedanta.m_Labs</span>
-      <span>DeBunKeD / End_Of_Sheet</span>
-    </div>
-  </footer>
-
-</div>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Bedanta Mandal</span>
+    <a class="to-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
 
 <script defer src="/_vercel/insights/script.js"></script>
-<div class="chat-widget" id="chatWidget">
-  <button type="button" class="chat-fab" id="chatFab" aria-label="Chat with Bedanta's AI avatar" aria-expanded="false">
-    <span class="cf-open">✦</span>
-    <span class="cf-close">✕</span>
-  </button>
-  <div class="chat-panel" id="chatPanel" hidden>
-    <div class="chat-head">
-      <span>Ask_Bedanta.AI</span>
-      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
-    </div>
-    <div class="chat-log" id="chatLog"></div>
-    <form class="chat-form" id="chatForm">
-      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about my work..." autocomplete="off" maxlength="500" />
-      <button class="chat-send" id="chatSend" type="submit" aria-label="Send">→</button>
-    </form>
-  </div>
-</div>
 </body>
 </html>

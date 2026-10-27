@@ -3,697 +3,286 @@
 <head>
 <meta charset="UTF-8" />
 <script>
-  /* Apply saved theme before first paint — prevents light flash for dark-mode users */
-  (function () { try { var t = localStorage.getItem('draftsman-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Clear — Work Compilation. Seven live enterprise compliance product design case studies." />
-<meta property="og:title" content="Clear — Work Compilation · Bedanta.m" />
-<meta property="og:description" content="Clear — Work Compilation. Seven live enterprise compliance product design case studies." />
-<meta property="og:type" content="website" />
+<title>Clear · Bedanta Mandal</title>
+<meta name="description" content="7 live product design projects at Clear, an enterprise compliance platform: e-invoicing for Jordan and France, AP automation, platform layers and sales tools." />
+<meta property="og:title" content="Clear · Bedanta Mandal" />
+<meta property="og:description" content="7 live projects on an enterprise compliance platform, from Jordan and France e-invoicing to AP automation and shared platform layers." />
+<meta property="og:type" content="article" />
 <meta property="og:url" content="https://bedanta.vercel.app/project-clear.html" />
-<meta property="og:image" content="https://bedanta.vercel.app/assets/clear/jordan-einvoicing.webp" />
+<meta property="og:image" content="https://bedanta.vercel.app/assets/clear/og.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Clear work compilation by Bedanta Mandal, with the region switcher and an invoice audit trail" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://bedanta.vercel.app/assets/clear/jordan-einvoicing.webp" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bc4'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23e8e8e5' stroke-width='2'/%3E%3C/svg%3E" />
-<title>Clear — Work Compilation · Bedanta.m</title>
+<meta name="twitter:title" content="Clear · Bedanta Mandal" />
+<meta name="twitter:description" content="7 live projects on an enterprise compliance platform, from Jordan and France e-invoicing to AP automation and shared platform layers." />
+<meta name="twitter:image" content="https://bedanta.vercel.app/assets/clear/og.jpg" />
+<meta name="twitter:image:alt" content="Clear work compilation by Bedanta Mandal, with the region switcher and an invoice audit trail" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="shared.js" defer></script>
-<link rel="stylesheet" href="shared.css" />
-<style>
-/* Page-specific styles — shared infra lives in shared.css */
-/* ── Caliper Nav ── */
-/* ── Crosshair ── */
-/* ── Back strip ── */
-/* ── Project header ── */
-.proj-header { padding:clamp(48px,7vw,96px) var(--pad-x) 0; border-bottom:4px solid var(--ink); }
-.proj-eyebrow { display:flex; align-items:center; gap:16px; margin-bottom:clamp(20px,2.5vw,32px); }
-.proj-eyebrow .eid { font-size: var(--fs-label); letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase; }
-.proj-eyebrow .divider { width:32px; height:1px; background:var(--line); }
-.proj-eyebrow .ecat { font-size: var(--fs-label); letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase; }
-.proj-title { font-family:"Spectral",serif; font-weight:500; font-size:clamp(72px,14vw,200px); line-height:.88; letter-spacing:-.02em; margin-bottom: clamp(16px, 2vw, 24px); }
-.proj-subtitle { font-size: var(--fs-lead); color: var(--ink); line-height: 1.55; margin-bottom:clamp(40px,5vw,72px); max-width: var(--measure); }
-.proj-meta-bar { display:grid; grid-template-columns:repeat(4,1fr); border-top:2px solid var(--line); }
-.meta-cell { padding:clamp(14px,1.8vw,22px) clamp(16px,2vw,28px); border-right:2px solid var(--line); }
-.meta-cell:first-child { padding-left:0; }
-.meta-cell:last-child { border-right:none; }
-.meta-label { font-size: var(--fs-label); color:var(--ink-soft); letter-spacing: 0.12em; text-transform:uppercase; margin-bottom:8px; }
-.meta-value { font-size: var(--fs-meta); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-/* ── Hero media ── */
-.proj-hero-media { position:relative; width:100%; min-height:clamp(240px,40vw,560px); border-bottom:2px solid var(--line); background:var(--line-soft); overflow:hidden; display:flex; align-items:stretch; }
-.proj-hero-media img, .proj-hero-media video { width:100%; height:auto; display:block; }
-.proj-hero-media video { object-fit:cover; }
-.proj-hero-media .media-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; flex:1; color:var(--ink-soft); }
-.proj-hero-media .ph-label { font-size:var(--fs-label); letter-spacing:.18em; text-transform:uppercase; }
-.proj-hero-media .ph-dim { font-size:9px; color:var(--line); letter-spacing:.1em; }
-.proj-hero-media .reg { position:absolute; font-size:13px; color:var(--line); line-height:1; pointer-events:none; }
-.proj-hero-media .reg.tl { top:14px; left:18px; }
-.proj-hero-media .reg.tr { top:14px; right:18px; }
-.proj-hero-media .reg.bl { bottom:14px; left:18px; }
-.proj-hero-media .reg.br { bottom:14px; right:18px; }
-/* ── Sub-project index table ── */
-.index { position:relative; }
-.index a.row { text-decoration:none; color:inherit; }
-.index .row { display:grid; grid-template-columns:80px 1fr 240px; align-items:center; border-bottom:2px solid var(--line); padding:0 var(--pad-x); height:clamp(56px,6.2vw,68px); cursor:pointer; transition:background .18s ease,color .18s ease,padding-left .18s ease; }
-.index .row.head { height:50px; background:var(--line-soft); cursor:default; font-size:var(--fs-label); color:var(--ink-soft); }
-.index a.row:hover { background:var(--ink); color:var(--invert); padding-left:calc(var(--pad-x) + 10px); }
-.index .row .id { font-size: var(--fs-meta); color: var(--ink-soft);}
-.index .row .name { font-weight:700; font-size:clamp(14px,1.6vw,17px); letter-spacing:.02em; }
-.index .row.head .name { font-weight:500; }
-.index .row .cat { text-align:right; font-size: var(--fs-meta); color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.index a.row:hover .cat { color:var(--invert-soft); }
-.index::after { content:''; position:absolute; top:0; bottom:0; left:calc(100% - 240px); width:1px; background:var(--line); pointer-events:none; }
-/* ── Body grid ── */
-.proj-body { display:grid; grid-template-columns:minmax(240px,300px) 1fr; }
-.section-label { padding:clamp(28px,3.5vw,48px) var(--pad-x); border-right:2px solid var(--line); border-bottom:2px solid var(--line); position:sticky; top:66px; align-self:start; z-index:2; background:var(--paper); transition:background .35s ease; scroll-margin-top:66px; }
-.section-label .sec-num { font-size: var(--fs-label); color: var(--ink-soft); letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
-.section-label .sec-name { font-size: clamp(14px, 1.5vw, 17px); font-weight:700; letter-spacing: 0.08em; text-transform:uppercase; line-height: 1.4; }
-.section-content { padding: clamp(32px, 4vw, 64px) var(--pad-x) clamp(40px, 5vw, 72px); border-bottom:2px solid var(--line); }
-/* ── Body text ── */
-.body-text { font-size: var(--fs-body); line-height: var(--lh-body); max-width: var(--measure); }
-.sub-label { font-size: var(--fs-label); color: var(--ink); letter-spacing: 0.14em; text-transform:uppercase; padding-bottom: 12px; margin-bottom: clamp(18px, 2vw, 26px); border-bottom:2px solid var(--line); font-weight: 700;}
-/* ── Tags ── */
-.tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:clamp(16px,2vw,24px); }
-.tag { font-size: var(--fs-label); font-family:"JetBrains Mono",monospace; text-transform:uppercase; letter-spacing: 0.08em; border:2px solid var(--line); padding: 7px 14px; color:var(--ink-soft); }
-/* ── Case entry (per-project block) ── */
-.case-entry { padding-bottom:clamp(44px,6vw,80px); margin-bottom:clamp(44px,6vw,80px); border-bottom:2px solid var(--line); }
-.case-entry:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
-.case-header { margin-bottom:clamp(20px,2.5vw,32px); }
-.case-header-row { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
-.case-tag { font-size: var(--fs-label); letter-spacing: 0.1em; text-transform:uppercase; color:var(--ink-soft); display:inline-block; border:2px solid var(--line); padding: 7px 14px; }
-.case-status { font-size: var(--fs-label); letter-spacing: 0.1em; text-transform:uppercase; color:var(--ink); display:inline-flex; align-items:center; gap:6px; border:2px solid var(--ink); padding: 7px 14px; }
-.case-status::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--ink); display:inline-block; }
-.case-title { font-family:"Spectral",serif; font-weight:500; font-size:clamp(32px,4.5vw,56px); line-height: 1.0; letter-spacing:-.01em; margin-bottom: 16px; }
-.case-tagline { font-size: var(--fs-lead); color: var(--ink); line-height: 1.55; max-width: var(--measure); }
-.case-problem { font-size: var(--fs-body); line-height: var(--lh-body); max-width: var(--measure); margin-bottom:clamp(24px,3vw,40px); }
-/* image frame */
-.case-img { position:relative; border:2px solid var(--line); overflow:hidden; margin-bottom:clamp(24px,3vw,40px); min-height:clamp(180px,28vw,380px); background:var(--line-soft); display:flex; align-items:center; justify-content:center; }
-.case-img img, .case-img video { width:100%; height:auto; display:block; }
-.case-img .reg { position:absolute; font-size:13px; color:var(--line); line-height:1; pointer-events:none; }
-.case-img .reg.tl { top:10px; left:14px; }
-.case-img .reg.tr { top:10px; right:14px; }
-.case-img .reg.bl { bottom:10px; left:14px; }
-.case-img .reg.br { bottom:10px; right:14px; }
-.case-img .img-label { font-size:var(--fs-micro); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
-/* decisions */
-.case-decisions { margin-bottom:clamp(24px,3vw,40px); }
-.decision { display:grid; grid-template-columns:28px 1fr; gap:16px; padding:clamp(14px,1.8vw,20px) 0; border-bottom:2px solid var(--line); font-size: var(--fs-meta); line-height: 1.8; }
-.decision:last-child { border-bottom:none; }
-.d-num { font-size: var(--fs-label); color:var(--ink-soft); letter-spacing:.08em; padding-top:3px; }
-.d-title { font-size: var(--fs-label); font-weight:700; letter-spacing: 0.1em; text-transform:uppercase; margin-bottom: 8px; }
-/* outcome strip */
-.case-outcome { display:flex; gap:1px; background:var(--line); }
-.out-cell { flex:1; background:var(--paper); padding:clamp(18px,2.2vw,28px) clamp(14px,1.8vw,22px); transition:background .35s ease; }
-.out-val { font-family:"Spectral",serif; font-weight:500; font-size:clamp(28px,3.5vw,44px); line-height:1; margin-bottom:8px; }
-.out-label { font-size: var(--fs-label); color:var(--ink-soft); letter-spacing:.1em; text-transform:uppercase; line-height: 1.65; }
-/* ── Project footer nav ── */
-.proj-nav { display:grid; grid-template-columns:1fr 1fr; border-top:4px solid var(--ink); }
-.pnav-item { padding:clamp(20px,3vw,40px) var(--pad-x); text-decoration:none; color:var(--ink); display:block; transition:background .18s ease,color .18s ease; }
-.pnav-item:hover { background:var(--ink); color:var(--invert); }
-.pnav-item:first-child { border-right:2px solid var(--line); }
-.pnav-item.next { text-align:right; }
-.pnav-dir { font-size: var(--fs-label); color:var(--ink-soft); letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px; transition:color .18s ease; }
-.pnav-item:hover .pnav-dir { color:var(--invert-soft); }
-.pnav-title { font-size: var(--fs-meta); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-/* ── Footer ── */
-/* ── Responsive ── */
-@media (max-width:820px) {
-  .caliper-nav { overflow:visible; height:auto; padding:var(--pad-y) var(--pad-x); border-top:2px solid var(--line); border-bottom:2px solid var(--line); }
-  .cal-scale, .jaw-slide, .jaw-fixed { display:none; }
-  .nav-burger { display:flex; align-self:flex-end; }
-  .cal-links {
-    position:absolute; top:100%; left:0; right:0; z-index:9;
-    flex-direction:column; align-items:flex-start; flex-wrap:nowrap; gap:0;
-    max-height:0; padding:0 var(--pad-x); overflow:hidden;
-    background:var(--paper); border-bottom:2px solid var(--ink);
-    transition:max-height .3s ease, padding .3s ease, background .35s ease, border-color .35s ease;
-  }
-  .caliper-nav.nav-open .cal-links { max-height:420px; padding:var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6px); }
-  .cal-links a { width:100%; padding:10px 0; }
-  #themeToggle { margin:10px 0 6px; }
-  .proj-meta-bar { grid-template-columns:1fr 1fr; }
-  .meta-cell:nth-child(2) { border-right:none; }
-  .meta-cell:nth-child(3) { padding-left:0; }
-  .meta-cell:nth-child(3) { border-right:2px solid var(--line); }
-  .proj-body { grid-template-columns:1fr; }
-  .section-label { position:static; border-right:none; border-bottom:none; padding-bottom:0; }
-  .case-outcome { flex-direction:column; }
-  .index .row { grid-template-columns:44px 1fr 100px; }
-  .index a.row:hover { padding-left:calc(var(--pad-x) + 6px); }
-  .index::after { left:calc(100% - 100px); }
-  .crosshair { display:none; }
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="site.css" />
+<script src="site.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-
-<a class="skip-link mono" href="#main">Skip to content</a>
-<div class="crosshair" id="crosshair">
-  <span class="h-line"></span>
-  <span class="v-line"></span>
-  <span class="coord mono" id="coord">X:0000 Y:0000</span>
-</div>
-
-<div class="sheet">
-
-  <header class="caliper-nav" id="caliperNav">
-    <div class="cal-scale"></div>
-    <button type="button" class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="calLinks">
-      <span class="nb-bar"></span>
-      <span class="nb-bar"></span>
-      <span class="nb-bar"></span>
-    </button>
-    <nav class="cal-links" id="calLinks">
-      <a href="index.html" data-section="home">Home</a>
-      <a href="index.html#work" class="active" aria-current="page" data-section="work">Work</a>
-      <a href="index.html#about" data-section="about">About</a>
-      <a href="index.html#lab" data-section="lab">Interaction Lab</a>
-      <a href="index.html#contact" data-section="contact">Contact Me</a>
-      <canvas id="themeToggle" aria-label="Toggle theme"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Bedanta Mandal, home">Bedanta <em class="surname">Mandal</em></a>
+    <nav class="nav" aria-label="Site">
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#work" aria-current="true">Work</a>
+      <a href="index.html#contact">Contact</a>
     </nav>
-    <div class="jaw-slide" id="jawSlide">
-      <div class="jaw-window">
-        <span class="jaw-mm" id="jawMm">000.0</span>
-        <span class="jaw-unit">MM</span>
-      </div>
-      <div class="jaw-tooth"></div>
+    <div class="head-meta">
+      <span class="clock" id="clock" aria-hidden="true"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="half" d="M8 1.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      </button>
     </div>
-    <div class="jaw-fixed" id="jawFixed"></div>
-    <div class="read-progress" id="readProgress" aria-hidden="true"><i></i></div>
-  </header>
-
-  <div class="back-strip mono">
-    <a href="index.html">← Index</a>
-    <span class="sep">/</span>
-    <span class="crumb">Clear — Work Compilation</span>
   </div>
+</header>
 
-  <section class="proj-header" id="main">
-    <div class="proj-eyebrow mono">
-      <span class="eid">Work Compilation · Jun 2024 – Present</span>
-      <div class="divider"></div>
-      <span class="ecat">Product Design · B2B SaaS</span>
+<main id="main">
+
+  <!-- ───────── Title block + meta, image hero below (compilation variant) ───────── -->
+  <section class="cs-head wrap" aria-labelledby="cs-title">
+    <a class="cs-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <div class="cs-head-grid">
+      <div>
+        <p class="label" data-reveal>Work compilation · B2B compliance · Clear</p>
+        <h1 class="cs-title" id="cs-title" data-reveal="1">Clear</h1>
+        <p class="cs-summary" data-reveal="2">Product design for the Clear Compliance Cloud: GST reconciliation, global e-invoicing and AP automation for finance teams across India, MENA and the EU.</p>
+        <dl class="cs-meta" data-reveal="3">
+          <div><dt class="label">Role</dt><dd>Product Designer</dd></div>
+          <div><dt class="label">Team</dt><dd>Compliance cloud product team<span class="todo" data-todo="Who else, by role?"></span></dd></div>
+          <div><dt class="label">Timeline</dt><dd>Jun 2024 – now</dd></div>
+          <div><dt class="label">Type</dt><dd>In-house, 7 live projects</dd></div>
+        </dl>
+      </div>
     </div>
-    <h1 class="proj-title">Clear</h1>
-    <p class="proj-subtitle">Enterprise compliance platform spanning GST reconciliation, global e-invoicing, and AP automation — serving mid-market and enterprise finance teams across India, MENA, and the EU.</p>
-    <div class="proj-meta-bar mono">
-      <div class="meta-cell">
-        <div class="meta-label">Period</div>
-        <div class="meta-value">Jun 24 – Present</div>
+
+    <figure class="cs-hero cs-figure" data-reveal="4">
+      <div class="frame"><img src="assets/clear/purchase-documents.webp" alt="Clear's Purchase Documents screen for France: a list of e-invoices with lifecycle statuses such as Rejected, Submitted and Payment collected, beside an open audit trail panel" width="1948" height="1094" fetchpriority="high" decoding="async" /></div>
+      <figcaption><b>Purchase documents.</b> France's lifecycle statuses in one list, beside a document's audit trail.</figcaption>
+    </figure>
+
+    <div class="cs-tldr" data-reveal>
+      <div>
+        <p class="label">The problem</p>
+        <p>Enterprise finance teams answer to tax authorities. Here a wrong region, a wrong action or a missed email is a compliance error, not a UX annoyance.</p>
       </div>
-      <div class="meta-cell">
-        <div class="meta-label">Platform</div>
-        <div class="meta-value">Clear Compliance Cloud</div>
+      <div>
+        <p class="label">What I did</p>
+        <p>Designed 7 projects, all now live: 2 platform layers, e-invoicing for Jordan and France, an AP integration, a sales ROI tool and a reconciliation loader.</p>
       </div>
-      <div class="meta-cell">
-        <div class="meta-label">Role</div>
-        <div class="meta-value">Product Designer</div>
-      </div>
-      <div class="meta-cell">
-        <div class="meta-label">Projects</div>
-        <div class="meta-value">7 Shipped</div>
+      <div>
+        <p class="label">Outcome</p>
+        <p>Jordan alone brings in $75k ARR. 1 login now covers 6 regions. The email layer eliminated the #3 support-ticket category for enterprise clients.</p>
       </div>
     </div>
   </section>
 
-  <!-- Sub-project index -->
-  <section class="index mono">
-    <div class="row head">
-      <div class="id">ID</div>
-      <div class="name">Sub-Project</div>
-      <div class="cat">Category</div>
-    </div>
-    <a href="#s01" class="row"><div class="id">01</div><div class="name">International Workspaces</div><div class="cat">Platform Feature</div></a>
-    <a href="#s02" class="row"><div class="id">02</div><div class="name">Jordan eInvoicing</div><div class="cat">Regulatory Product</div></a>
-    <a href="#s03" class="row"><div class="id">03</div><div class="name">AP Connector</div><div class="cat">Integration Layer</div></a>
-    <a href="#s04" class="row"><div class="id">04</div><div class="name">Compliance ROI Calculator</div><div class="cat">Sales Tool</div></a>
-    <a href="#s05" class="row"><div class="id">05</div><div class="name">Recon Loader</div><div class="cat">UX Redesign</div></a>
-    <a href="#s06" class="row"><div class="id">06</div><div class="name">France eInvoicing Lifecycle</div><div class="cat">System Design</div></a>
-    <a href="#s07" class="row"><div class="id">07</div><div class="name">Communication Primitive</div><div class="cat">Platform Layer</div></a>
-  </section>
+  <div class="wrap">
 
-  <div class="proj-body">
-
-    <!-- §00 Context -->
-    <div class="section-label mono">
-      <div class="sec-num">§ 00</div>
-      <div class="sec-name">Context</div>
-    </div>
-    <div class="section-content">
-      <p class="body-text">Clear (formerly ClearTax) is India's largest B2B compliance platform — GST filing, ITC reconciliation, e-invoicing across India and international markets. At Clear I work embedded in the compliance cloud product team, designing across the full stack: platform infrastructure, regulatory products, and enterprise tooling.</p>
-      <div class="tags">
-        <span class="tag">Enterprise SaaS</span>
-        <span class="tag">B2B Finance</span>
-        <span class="tag">GST Compliance</span>
-        <span class="tag">E-Invoicing</span>
-        <span class="tag">AP Automation</span>
-        <span class="tag">Regulatory Product</span>
+    <!-- ───────── Index of the 7 projects ───────── -->
+    <section class="cs-section" id="projects" aria-labelledby="h-projects">
+      <div class="cs-section-label" data-reveal>
+        <h2 class="cs-h2" id="h-projects">7 live <em>projects</em></h2>
       </div>
-    </div>
-
-    <!-- §01 International Workspaces -->
-    <div class="section-label mono" id="s01">
-      <div class="sec-num">§ 01</div>
-      <div class="sec-name">International<br>Workspaces</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">Platform Feature</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">International Workspaces</h2>
-          <p class="case-tagline">Multi-region workspace management for global e-invoicing compliance — EU, MENA, SEA — from a single authenticated session.</p>
-        </div>
-
-        <p class="case-problem">Enterprises in multiple countries needed separate logins per region — different URLs, different credentials, no consolidated view. Data residency laws (GDPR, MEA localization) meant invoice content couldn't cross regional boundaries, so the switcher needed to show compliance metadata without surfacing regulated content.</p>
-
-        <!-- IMAGE SLOT: International Workspaces — Switcher UI — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">Persistent Workspace Indicator</div>
-              Always-visible region context in primary nav — "wrong region" in compliance isn't a UX annoyance, it's a regulatory error. Color + flag per region.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">Email-Domain Workspace Suggestions</div>
-              Inferred target regions from corporate email domain, reducing multi-region setup from a questionnaire to a single confirmation step.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">Compliance Summaries in Switcher</div>
-              Each workspace entry shows aggregate metadata (pending filings, error count) — never document content — scoped precisely to data residency constraints.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">6</div>
-            <div class="out-label mono">Regions at launch — EU · MEA · SEA · KSA · Malaysia · UAE</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">1×</div>
-            <div class="out-label mono">Login for all regions — down from one per country</div>
-          </div>
-        </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Clear (formerly ClearTax) is India's largest B2B compliance platform. My work spans its platform infrastructure, regulatory products and enterprise tooling.</p>
+        <nav aria-label="Projects on this page">
+          <ol class="cs-list">
+            <li><span class="n">01</span><div><b><a class="link" href="#workspaces">International Workspaces</a></b><p>Platform feature. Every region, one login.</p></div></li>
+            <li><span class="n">02</span><div><b><a class="link" href="#jordan">Jordan eInvoicing</a></b><p>Regulatory product. Real-time invoice clearance for Jordan.</p></div></li>
+            <li><span class="n">03</span><div><b><a class="link" href="#ap-connector">AP Connector</a></b><p>Integration layer. E-invoices straight into AP systems.</p></div></li>
+            <li><span class="n">04</span><div><b><a class="link" href="#roi-calculator">Compliance ROI Calculator</a></b><p>Sales tool. A business case a CFO can approve.</p></div></li>
+            <li><span class="n">05</span><div><b><a class="link" href="#recon-loader">Recon Loader</a></b><p>UX redesign. Progress instead of a spinner.</p></div></li>
+            <li><span class="n">06</span><div><b><a class="link" href="#france">France eInvoicing Lifecycle</a></b><p>System design. Statuses and actions for France's mandate.</p></div></li>
+            <li><span class="n">07</span><div><b><a class="link" href="#communication">Communication Primitive</a></b><p>Platform layer. One email system for 4+ products.</p></div></li>
+          </ol>
+        </nav>
       </div>
-    </div>
+    </section>
 
-    <!-- §02 Jordan eInvoicing -->
-    <div class="section-label mono" id="s02">
-      <div class="sec-num">§ 02</div>
-      <div class="sec-name">Jordan<br>eInvoicing</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">Regulatory Product</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">Jordan eInvoicing</h2>
-          <p class="case-tagline">End-to-end design for Jordan's JoFotara CTC system — 8 feature areas, real-time government clearance, no sandbox, live production from day one.</p>
-        </div>
-
-        <p class="case-problem">Jordan's ISTD mandated Continuous Transaction Control e-invoicing: every invoice cryptographically signed, submitted to JoFotara in real time, and cleared before it's legally valid. No sandbox existed — all testing on live production. Every error state and retry flow had to be production-grade from the first design pass.</p>
-
-        <!-- IMAGE SLOT: Jordan eInvoicing — Sales Screen + Clearance Status — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">Clearance Status as Primary UI Element</div>
-              Async clearance (seconds to minutes) shown as a live first-class indicator per invoice — not a background state. Reduces anxiety around whether submission worked.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">Three Ingestion Modes, One Mental Model</div>
-              API (ERP integration), SFTP (batch), and UI (manual exception) — all surfaced in the same sales screen with consistent status representation regardless of entry channel.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">Error Translation Layer</div>
-              JoFotara XML validation errors mapped to plain-language descriptions with field-level highlighting and a resolution path — built from spec before go-live, validated post-launch.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">8</div>
-            <div class="out-label mono">Feature areas shipped — Send · Credentials · Ingestion · Sales · Actions · Print · MIS · Reports</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">$75k</div>
-            <div class="out-label mono">ARR from Jordan alone (MAF contract)</div>
-          </div>
-        </div>
+    <!-- ───────── 01 International Workspaces ───────── -->
+    <section class="cs-section" id="workspaces" aria-labelledby="h-workspaces">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">01</span>
+        <h2 class="cs-h2" id="h-workspaces">International <em>Workspaces</em></h2>
       </div>
-    </div>
-
-    <!-- §03 AP Connector -->
-    <div class="section-label mono" id="s03">
-      <div class="sec-num">§ 03</div>
-      <div class="sec-name">AP Connector</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">Integration Layer</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">AP Connector</h2>
-          <p class="case-tagline">Intelligent routing engine connecting cleared e-invoices to enterprise AP systems — Ariba, Coupa, cXML — eliminating the last-mile manual re-entry gap.</p>
-        </div>
-
-        <p class="case-problem">Enterprises receiving Peppol/CTC invoices in ClearTax had no way to get them into their AP systems without manually re-keying — data entry errors, audit gaps, and the exact problem e-invoicing was meant to solve, unresolved. VOC at Cognizant, Lipton, and Lucid revealed each had a different delivery requirement — a one-size routing model wouldn't work.</p>
-
-        <!-- IMAGE SLOT: AP Connector — Routing Rule Builder — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">Conditional Rule Builder with Plain-Language Preview</div>
-              Condition blocks (supplier / invoice type / amount threshold) with AND/OR logic, previewed as a sentence — powerful enough for enterprise complexity, readable by AP managers.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">Delivery Log as Audit Artifact</div>
-              Every routing decision logged: rule matched, destination, timestamp, confirmation or failure reason. Designed for both operational monitoring and audit compliance.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">Pending Review Queue for Unmatched Invoices</div>
-              Invoices with no matching rule surface in a queue with a one-click "create rule for this type" path — prevents silent drops without requiring perfect upfront config.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">100%</div>
-            <div class="out-label mono">MVP coverage of target enterprise accounts</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">3</div>
-            <div class="out-label mono">VOC clients (Cognizant · Lipton · Lucid) served by one shared rule builder</div>
-          </div>
-        </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Companies filing in several countries needed a separate login per region, with no combined view. Data residency laws (GDPR, MEA localisation) kept invoice content from crossing regions.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/clear/international-workspaces.webp" alt="Clear Compliance Cloud home reading 'You are currently in Belgium in EU', with the region switcher open: current region EU, the company's entities, and India and France listed below as other regions" width="2000" height="1123" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">01</span><b>Region switcher.</b> The current region is named on the page and first in the switcher.</figcaption>
+        </figure>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>The region is always on screen</b><p>It sits in the main navigation, with a colour and flag per region, because working in the wrong region is a regulatory error.</p></div></li>
+          <li><span class="n">02</span><div><b>Counts, never content</b><p>Each workspace in the switcher shows pending filings and errors, never document content, so nothing breaks data residency.</p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>Launched in 6 regions: EU, MEA, SEA, KSA, Malaysia and UAE. 1 login covers them all, down from 1 per country.</p>
       </div>
-    </div>
+    </section>
 
-    <!-- §04 Compliance ROI Calculator -->
-    <div class="section-label mono" id="s04">
-      <div class="sec-num">§ 04</div>
-      <div class="sec-name">ROI<br>Calculator</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">Sales Tool</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">Compliance ROI Calculator</h2>
-          <p class="case-tagline">Interactive ROI tool that quantifies GST compliance automation value — Productivity, ITC reclaim, and Assurance — as a boardroom-ready PDF artifact.</p>
-        </div>
-
-        <p class="case-problem">GST compliance is hard to budget for — finance leaders understand the pain but can't translate it into a business case for CFO approval. The sales team needed a prospect-facing tool that produced credible, personalized ROI projections, not marketing estimates.</p>
-
-        <!-- IMAGE SLOT: ROI Calculator — Output Dashboard — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">Show the Working, Not Just the Number</div>
-              Each ROI card shows the input values and formula used — transparency built credibility with CFOs who don't trust black-box ROI claims.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">Editable Assumptions as Scenario Planner</div>
-              Key model assumptions (hourly cost, ITC leakage rate) surfaced and editable inline — recalculates instantly. Prospects who adjusted assumptions converted at higher rates.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">ITC Optimization as the Anchor Value</div>
-              A/B tested on a Lovable prototype — leading with ITC reclaim (real money) over productivity (time saved) measurably improved lead capture conversion for CFO audiences.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">3</div>
-            <div class="out-label mono">ROI categories — Productivity · Money (ITC) · Assurance</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">↑</div>
-            <div class="out-label mono">Lead capture conversion after ITC repositioning</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">0</div>
-            <div class="out-label mono">Manual per-deal ROI analyses needed post-launch</div>
-          </div>
-        </div>
+    <!-- ───────── 02 Jordan eInvoicing ───────── -->
+    <section class="cs-section" id="jordan" aria-labelledby="h-jordan">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">02</span>
+        <h2 class="cs-h2" id="h-jordan">Jordan <em>eInvoicing</em></h2>
       </div>
-    </div>
-
-    <!-- §05 Recon Loader -->
-    <div class="section-label mono" id="s05">
-      <div class="sec-num">§ 05</div>
-      <div class="sec-name">Recon Loader</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">UX Redesign</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">Recon Loader</h2>
-          <p class="case-tagline">Redesigning the reconciliation processing experience to eliminate user anxiety during a 15–60 second wait — and reduce false-positive "stuck" support tickets.</p>
-        </div>
-
-        <p class="case-problem">GST reconciliation takes 15–60 seconds. The UI showed a static spinner with no progress or ETA — users couldn't distinguish slow from failed, and raised tickets for every normal run. The problem wasn't processing time; it was uncertainty during a high-stakes, month-end workflow.</p>
-
-        <!-- IMAGE SLOT: Recon Loader — Progress Modal — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">Step-Wise Counters Over Progress Bar</div>
-              "Matching 12,450 of 50,000 records" — an updating counter is an unmistakable aliveness signal. Users who saw counters moving stopped assuming the system was stuck.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">ETA Range, Not a Countdown</div>
-              "Estimated 20–35 seconds remaining" — honest uncertainty range, updated dynamically from actual processing speed. Countdown ETAs that miss train users to ignore them.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">Distinct Error States Per Failure Mode</div>
-              Network failure, GST portal timeout, and data format error each have specific language and recovery actions — making real failures visible and distinguishable from normal slowness.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">↓</div>
-            <div class="out-label mono">"Recon stuck / failed" support tickets — primary project metric</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">↓</div>
-            <div class="out-label mono">Early abandonment during reconciliation funnel</div>
-          </div>
-        </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Jordan's tax authority mandated real-time e-invoicing: every invoice signed, sent to its JoFotara system and cleared before it's legally valid. With no sandbox, every error and retry flow had to be production-grade from the first pass.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/clear/jordan-einvoicing.webp" alt="Portal Credentials settings with Jordan selected: a table of branches and devices, each with a connection status of Active, Confirmation pending or Inactive" width="2000" height="1125" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">02</span><b>Portal credentials.</b> Each branch and device shows its own connection status.</figcaption>
+        </figure>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Clearance status up front</b><p>Clearance takes seconds to minutes, so each invoice shows it live, not as a background state.</p></div></li>
+          <li><span class="n">02</span><div><b>Errors in plain language</b><p>JoFotara's XML validation errors become plain messages that highlight the field and say how to fix it.</p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>Live, with all 8 feature areas I designed: Send, Credentials, Ingestion, Sales, Actions, Print, MIS and Reports. Jordan alone brings in $75k ARR.</p>
       </div>
-    </div>
+    </section>
 
-    <!-- §06 France eInvoicing Lifecycle -->
-    <div class="section-label mono" id="s06">
-      <div class="sec-num">§ 06</div>
-      <div class="sec-name">France eInvoicing<br>Lifecycle</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">System Design</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">France eInvoicing Lifecycle</h2>
-          <p class="case-tagline">Designing the invoice lifecycle system for France's PPF mandate — 15 statuses, 2 actor perspectives, 11 actions, zero ambiguous states.</p>
-        </div>
-
-        <p class="case-problem">France's PPF e-invoicing model is a multi-actor state machine — invoices move between sellers, buyers, and the government platform through 15 distinct statuses, with different actions available to each party per status. A wrong action rendered in the UI isn't a UX error; it's a compliance error.</p>
-
-        <!-- IMAGE SLOT: France eInvoicing — Invoice Status + Action Layer — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">Action Availability as First-Class Design Problem</div>
-              Every status specifies exactly what the three-dot menu shows — including the exact message when no actions exist ("terminal state" vs "waiting for buyer") — never left implicit.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">Destructive Action Pattern</div>
-              "Refuse" is irreversible and reported to PPF — red text in menu, modal with explicit consequences, divider from reversible actions. Consistent across all 15 status contexts.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">Precise Card-to-Status-Code Mapping</div>
-              "Submitted" card → status codes 200 + 203 combined, documented as a table. Prevents the most common implementation error in status dashboards: card count ≠ filtered results.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">15</div>
-            <div class="out-label mono">Invoice lifecycle statuses designed</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">2×</div>
-            <div class="out-label mono">Parallel actor perspectives — Seller + Buyer dashboards</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">11</div>
-            <div class="out-label mono">Actions specified — entry point · modal · toast · edge cases</div>
-          </div>
-        </div>
+    <!-- ───────── 03 AP Connector ───────── -->
+    <section class="cs-section" id="ap-connector" aria-labelledby="h-ap-connector">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-ap-connector">AP <em>Connector</em></h2>
       </div>
-    </div>
-
-    <!-- §07 Communication Primitive -->
-    <div class="section-label mono" id="s07">
-      <div class="sec-num">§ 07</div>
-      <div class="sec-name">Communication<br>Primitive</div>
-    </div>
-    <div class="section-content">
-      <div class="case-entry">
-        <div class="case-header">
-          <div class="case-header-row"><span class="case-tag mono">Platform Layer</span><span class="case-status mono">Live</span></div>
-          <h2 class="case-title">Communication Primitive</h2>
-          <p class="case-tagline">A plug-and-play email infrastructure layer for enterprise compliance products — eliminating fragmented SMTP setups across 4+ product modules.</p>
-        </div>
-
-        <p class="case-problem">Every product team was independently wiring SMTP connections and managing templates inline — no unified system, no delivery feedback, silent failures. A missed notification in a compliance context means a missed filing deadline.</p>
-
-        <!-- IMAGE SLOT: Communication Primitive — Admin UI — restore .case-img frame when screenshot available -->
-
-        <div class="sub-label mono">Key Design Decisions</div>
-        <div class="case-decisions">
-          <div class="decision">
-            <span class="d-num mono">01</span>
-            <div>
-              <div class="d-title mono">SMTP as a Standalone Admin Module</div>
-              Configure once at org level, inherited across all products — with real-time connection testing, because SMTP failures are silent by default.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">02</span>
-            <div>
-              <div class="d-title mono">Template Versioning Over Save-and-Overwrite</div>
-              Compliance email content is legally significant. Every template save creates a version; admins can preview and roll back — driven by auditability requirements.
-            </div>
-          </div>
-          <div class="decision">
-            <span class="d-num mono">03</span>
-            <div>
-              <div class="d-title mono">Logging Layer as V1 Scope</div>
-              Insisted delivery logging ship in v1, not a future phase — without feedback, the system would replicate the same silent failure mode it was built to replace.
-            </div>
-          </div>
-        </div>
-
-        <div class="case-outcome">
-          <div class="out-cell">
-            <div class="out-val">4+</div>
-            <div class="out-label mono">Product modules unified under one infra</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">5</div>
-            <div class="out-label mono">Primitive modules — SMTP · Directory · Template · Data · Schedule</div>
-          </div>
-          <div class="out-cell">
-            <div class="out-val">#3</div>
-            <div class="out-label mono">Top support ticket category eliminated for enterprise clients</div>
-          </div>
-        </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Enterprises receiving e-invoices in Clear still re-keyed them into their AP systems by hand, the exact problem e-invoicing was meant to solve. Research with Cognizant, Lipton and Lucid showed each needed different routing.</p>
+        <figure class="cs-figure is-solo">
+          <div class="frame"><img src="assets/clear/ap-delivery-log.webp" alt="Audit trail panel: document events, then an AP/VIM Delivery section where a delivery has failed and a Retry AP/VIM Delivery button appears" width="664" height="882" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">03</span><b>Delivery log.</b> Every AP delivery is logged with its result. A failed one offers a retry.</figcaption>
+        </figure>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Rules that read as sentences</b><p>Conditions on supplier, invoice type and amount combine with AND/OR, then preview as a sentence an AP manager can check.</p></div></li>
+          <li><span class="n">02</span><div><b>The delivery log is the audit record</b><p>Each delivery logs the rule matched, destination, time and result, for operations and auditors alike.</p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>The MVP covered 100% of target enterprise accounts, and one rule builder serves all 3 research clients.</p>
       </div>
-    </div>
+    </section>
 
-  </div><!-- /proj-body -->
+    <!-- ───────── 04 Compliance ROI Calculator (no screenshot yet) ───────── -->
+    <section class="cs-section" id="roi-calculator" aria-labelledby="h-roi-calculator">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">04</span>
+        <h2 class="cs-h2" id="h-roi-calculator">Compliance ROI <em>Calculator</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Finance leaders feel the cost of GST compliance but can't turn it into a business case their CFO will approve. Sales needed credible, personalised ROI for prospects, not marketing estimates.</p>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Show the working</b><p>Each ROI card shows its inputs and formula. CFOs don't trust black-box numbers.</p></div></li>
+          <li><span class="n">02</span><div><b>Lead with ITC</b><p>An A/B test on a Lovable prototype showed that leading with ITC reclaim (real money) over time saved lifted lead capture with CFOs.<span class="todo" data-todo="Size of the lift?"></span></p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>3 ROI categories (Productivity, Money from ITC, Assurance) export as a boardroom-ready PDF. Sales no longer runs manual ROI analyses per deal.</p>
+      </div>
+    </section>
 
-  <nav class="proj-nav mono">
-    <a href="project-debunked.html" class="pnav-item">
-      <div class="pnav-dir">← Previous</div>
-      <div class="pnav-title">DeBunKeD</div>
+    <!-- ───────── 05 Recon Loader (no screenshot yet) ───────── -->
+    <section class="cs-section" id="recon-loader" aria-labelledby="h-recon-loader">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">05</span>
+        <h2 class="cs-h2" id="h-recon-loader">Recon <em>Loader</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>GST reconciliation takes 15 to 60 seconds, and the screen showed only a static spinner. Users couldn't tell slow from failed, so normal month-end runs turned into support tickets.</p>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Counters, not a progress bar</b><p>"Matching 12,450 of 50,000 records" proves the system is alive.</p></div></li>
+          <li><span class="n">02</span><div><b>An ETA range, not a countdown</b><p>"Estimated 20–35 seconds remaining", updated from actual speed. Countdowns that miss teach people to ignore them.</p></div></li>
+          <li><span class="n">03</span><div><b>A distinct state for each failure</b><p>Network failure, GST portal timeout and data format error each get their own message and recovery action.</p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>"Recon stuck / failed" support tickets, the primary metric, went down, as did early abandonment.<span class="todo" data-todo="By how much, over what period?"></span></p>
+      </div>
+    </section>
+
+    <!-- ───────── 06 France eInvoicing Lifecycle ───────── -->
+    <section class="cs-section" id="france" aria-labelledby="h-france">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">06</span>
+        <h2 class="cs-h2" id="h-france">France eInvoicing <em>Lifecycle</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Under France's PPF model, invoices move between seller, buyer and the government platform through 15 statuses, with different actions open to each party at each one. Showing the wrong action is a compliance error.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/clear/france-einvoicing.webp" alt="Status specification: a legend of document status chips beside a table giving each status's code, French name, colour, meaning for the seller and possible next statuses" width="2000" height="1128" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">04</span><b>Status spec.</b> Each status gets a code, colour, meaning for the seller and allowed next statuses.</figcaption>
+        </figure>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Every status lists its actions</b><p>For each status I specified what the three-dot menu shows, including the message when there's nothing to do.</p></div></li>
+          <li><span class="n">02</span><div><b>Cards match status codes exactly</b><p>The Submitted card counts codes 200 and 203, documented in a table, so a card's count always matches its filtered list.</p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>Live, with 15 statuses across seller and buyer dashboards and 11 actions specified down to entry point, modal, toast and edge cases.<span class="todo" data-todo="Any result since launch: errors, tickets, adoption?"></span></p>
+      </div>
+    </section>
+
+    <!-- ───────── 07 Communication Primitive (no screenshot yet) ───────── -->
+    <section class="cs-section" id="communication" aria-labelledby="h-communication">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">07</span>
+        <h2 class="cs-h2" id="h-communication">Communication <em>Primitive</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Every product team wired its own SMTP and kept templates inline, with no delivery feedback, so failures were silent. In compliance, a missed notification means a missed filing deadline.</p>
+        <h3 class="cs-h3">What I did</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>SMTP set once for the organisation</b><p>A standalone admin module every product inherits, with a live connection test, because SMTP fails silently by default.</p></div></li>
+          <li><span class="n">02</span><div><b>Logging in version 1</b><p>I pushed for delivery logs in the first release. Without them, the new system would fail as silently as the old one.</p></div></li>
+        </ol>
+        <h3 class="cs-h3">Outcome</h3>
+        <p>4+ product modules now share one email layer, built from 5 primitives: SMTP, Directory, Template, Data and Schedule. It eliminated the #3 support-ticket category for enterprise clients.</p>
+      </div>
+    </section>
+
+    <p class="cs-contact" data-reveal>
+      <span class="label">Get in touch</span>
+      <a class="link" href="mailto:bedanta.design@gmail.com">bedanta.design@gmail.com</a>
+      <a class="link" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener">Résumé PDF ↗</a>
+    </p>
+
+    <a class="cs-next" href="project-wheres-my-money.html" data-reveal>
+      <span class="label">Next project</span>
+      <span class="cs-next-title"><span>Where's My <em>Money?</em></span> <span class="arr" aria-hidden="true">↗</span></span>
+      <span class="cs-next-desc">An agentic dispute flow for Jupiter, with a working prototype.</span>
     </a>
-    <a href="project-cadance.html" class="pnav-item next">
-      <div class="pnav-dir">Next →</div>
-      <div class="pnav-title">Cadance Run Club</div>
-    </a>
-  </nav>
 
-  <footer class="foot">
-    <div class="foot-explode" id="footExplode">
-      <div class="fb-scale" aria-hidden="true"></div>
-    </div>
-    <div class="foot-copy">
-      <span>&copy; <span id="year"></span> Bedanta.m_Labs</span>
-      <span>Clear_Compilation / End_Of_Sheet</span>
-    </div>
-  </footer>
+  </div>
+</main>
 
-</div>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Bedanta Mandal</span>
+    <a class="to-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
 
 <script defer src="/_vercel/insights/script.js"></script>
-<div class="chat-widget" id="chatWidget">
-  <button type="button" class="chat-fab" id="chatFab" aria-label="Chat with Bedanta's AI avatar" aria-expanded="false">
-    <span class="cf-open">✦</span>
-    <span class="cf-close">✕</span>
-  </button>
-  <div class="chat-panel" id="chatPanel" hidden>
-    <div class="chat-head">
-      <span>Ask_Bedanta.AI</span>
-      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
-    </div>
-    <div class="chat-log" id="chatLog"></div>
-    <form class="chat-form" id="chatForm">
-      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about my work..." autocomplete="off" maxlength="500" />
-      <button class="chat-send" id="chatSend" type="submit" aria-label="Send">→</button>
-    </form>
-  </div>
-</div>
 </body>
 </html>
