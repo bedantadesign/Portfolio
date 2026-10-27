@@ -66,7 +66,7 @@ Every page carries the same inline head script (theme before first paint, `.js` 
 
 ## Placeholders still open
 
-- Landing: Nexuscare and Crew dates + roles, freelance dates, IIT Guwahati dates. Portrait at `assets/profile/portrait.webp` (4:5); visitors see no frame until it exists, draft mode shows a dashed placeholder.
+- Landing: Nexuscare and Crew roles, freelance dates. Portrait at `assets/profile/portrait.webp` (4:5); visitors see no frame until it exists, draft mode shows a dashed placeholder.
 - Case studies: run the `.todo` grep above.
 
 ## Agents
