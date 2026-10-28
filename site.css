@@ -370,7 +370,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: inline-flex; align-items: baseline; gap: 0.3em; flex-wrap: wrap;
   font-family: var(--serif); font-size: clamp(34px, 6.4vw, 104px); line-height: 1; letter-spacing: -0.03em;
   margin: clamp(32px, 5vw, 72px) 0 clamp(16px, 2vw, 24px);
+  max-width: 100%; overflow-wrap: anywhere;
 }
+/* Small phones: the address is one unbreakable word, so it scales with the viewport */
+@media screen and (max-width: 480px) { .contact-big { font-size: 8.4vw; } }
 .contact-big .u {
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
   transition: background-size var(--t-slow) var(--ease-out), color var(--t-fast) ease;
@@ -810,7 +813,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    662"; the figure is shown first. The note is optional. */
 .cs-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
   gap: 20px var(--gap);
   max-width: var(--measure);
   padding: clamp(16px, 2vw, 22px) 0;

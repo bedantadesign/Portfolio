@@ -19,7 +19,7 @@ Product and brand design portfolio. One résumé-paced landing page (profile, ex
 | `project-medlock.html` | Medlock+: physiotherapy clinic software |
 | `project-debunked.html` | DeBunKeD: misinformation research |
 | `project-cadance.html` | Cadance Run Club: brand identity |
-| `project-techix.html` | Techix Academy: AI voice mock interviews, designed and launched in 9 days |
+| `project-techix.html` | Techix Academy: redesign and relaunch of an AI voice mock-interview product, in 9 days |
 
 New case studies follow `CASE_STUDY_FORMAT.md`; start from `case-study-template.html`.
 
