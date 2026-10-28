@@ -1,0 +1,35 @@
+/* ==========================================================================
+   Pending for site.css, "── Case study ──" block. Used by project-techix.html.
+   Tokens only. When this moves into site.css, delete this file and the
+   <link> to it in project-techix.html.
+   ========================================================================== */
+
+/* Numbers row: 2–4 results, each a serif figure over a short label.
+   <p class="label">Where the numbers come from</p>
+   <dl class="cs-stats">
+     <div><dt>Impressions</dt><dd>662</dd><dd class="cs-stats-note">+248.4% on the week before</dd></div>
+   </dl>
+   The label (dt) comes first in source so screen readers hear "Impressions,
+   662"; the figure is shown first. The note is optional. */
+.cs-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 20px var(--gap);
+  max-width: var(--measure);
+  padding: clamp(16px, 2vw, 22px) 0;
+  border-block: 1px solid var(--line);
+}
+.cs-body > .label + .cs-stats { margin-top: 10px; }
+.cs-stats > div { display: flex; flex-direction: column; min-width: 0; }
+.cs-stats dd:not(.cs-stats-note) {
+  order: -1;
+  font-family: var(--serif); font-weight: 400;
+  font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.02em;
+}
+.cs-stats dt { margin-top: 10px; font-size: var(--fs-sm); line-height: 1.4; }
+.cs-stats-note { margin-top: 2px; font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-2); }
+
+@media print {
+  .cs-stats { break-inside: avoid; }
+  .cs-stats dd:not(.cs-stats-note) { font-size: 16pt; }
+}
