@@ -58,7 +58,7 @@ Use `http://0.0.0.0:8099` to see what visitors see; `localhost` switches on draf
 4. In-page anchor scrolling under the fixed header; header hairline + hide-on-scroll-down; nav scroll-spy (index only; `#top` clears it).
 5. Letter-split name intro (an `.sr-only` copy carries the name for screen readers; waits at most 600ms for fonts).
 6. Work-list preview that follows the cursor (fine pointers only; side chosen once per hover).
-7. `[data-magnetic]` buttons, `[data-copy]` clipboard, Bangalore clock, portrait load/parallax.
+7. `[data-magnetic]` buttons, `[data-copy]` clipboard, Bangalore clock, portrait load/parallax, and the portrait's **dither veil** (fine pointers only, off under reduced motion): a `.portrait-dither` canvas shows the photo as an 8×8 Bayer dither in `--ink-3` on `--paper` (tones normalised per photo, density follows the theme so dark mode isn't a negative), and the cursor opens a soft dithered window onto the colour photo. It redraws only while that window moves and the portrait is on screen. Keep it tertiary: decorative ink, no labels, nowhere else on the site. Touch devices see the plain photo.
 8. Case-study prototype embed: `.cs-proto-frame[data-proto-src]` shows a poster; desktop swaps the iframe in when idle after load, phones get a "Tap to try" button.
 9. Footer year.
 

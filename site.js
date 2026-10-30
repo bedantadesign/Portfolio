@@ -346,12 +346,112 @@
         var r = portrait.getBoundingClientRect();
         var p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
         pi.style.transform = 'scale(1.12) translateY(' + (p * -6) + '%)';
+        var dc = portrait.querySelector('.portrait-dither');
+        if (dc) dc.style.transform = pi.style.transform;
         paraTick = false;
       };
       window.addEventListener('scroll', function () {
         if (!paraTick) { paraTick = true; requestAnimationFrame(para); }
       }, { passive: true });
       para();
+      dither();
+    };
+
+    /* Dither veil (fine pointers only). The photo rests as a quiet 1-bit
+       ordered dither in ink on paper; the cursor opens a soft, dithered
+       window onto the colour photo underneath. Redraws only while the
+       window is moving, and only while the portrait is on screen. */
+    var dither = function () {
+      if (!finePointer || reduce) return;
+      var cv = document.createElement('canvas');
+      cv.className = 'portrait-dither';
+      cv.setAttribute('aria-hidden', 'true');
+      portrait.appendChild(cv);
+      var ctx = cv.getContext('2d');
+      var CELL = 4, gw = 0, gh = 0, lum = null, img = null;
+      var B = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+      var ink = [0, 0, 0], paper = [255, 255, 255], darkPaper = false;
+      var rgb = function (v) {
+        var m = v.trim().match(/^#?([0-9a-f]{6})$/i);
+        return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : null;
+      };
+      var readColors = function () {
+        var cs = getComputedStyle(root);
+        // Dots in the decorative ink (--ink-3): the veil is a tertiary detail
+        ink = rgb(cs.getPropertyValue('--ink-3')) || ink;
+        paper = rgb(cs.getPropertyValue('--paper')) || paper;
+        darkPaper = (paper[0] + paper[1] + paper[2]) / 3 < 128;
+      };
+      var sp = { x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 };
+      var raf = 0, visible = false;
+      var build = function () {
+        var w = portrait.clientWidth, h = portrait.clientHeight;
+        if (!w || !h) return;
+        gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL);
+        cv.width = gw; cv.height = gh;
+        var off = document.createElement('canvas');
+        off.width = gw; off.height = gh;
+        var o = off.getContext('2d');
+        o.drawImage(pi, 0, 0, gw, gh);
+        var d = o.getImageData(0, 0, gw, gh).data;
+        lum = new Float32Array(gw * gh);
+        for (var i = 0; i < gw * gh; i++) {
+          lum[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+        }
+        // Stretch this photo's own 5th-95th percentile to 0-1, so any portrait
+        // (not just this one) keeps a readable silhouette in two tones
+        var sorted = Array.prototype.slice.call(lum).sort(function (a, b) { return a - b; });
+        var lo = sorted[Math.floor(sorted.length * 0.05)], hi = sorted[Math.floor(sorted.length * 0.95)];
+        var span = Math.max(0.05, hi - lo);
+        for (i = 0; i < lum.length; i++) lum[i] = Math.min(1, Math.max(0, (lum[i] - lo) / span));
+        img = ctx.createImageData(gw, gh);
+        draw();
+      };
+      var draw = function () {
+        if (!lum) return;
+        var D = img.data, R = sp.r / CELL, cx = sp.x / CELL, cy = sp.y / CELL;
+        for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+          var i = y * gw + x, o = i * 4, t = B[((y & 7) << 3) | (x & 7)] / 64 + 1 / 128;
+          if (R > 0) {
+            var dd = Math.hypot(x - cx, y - cy) / R;
+            if (dd < 1) {
+              var f = 1 - dd; f = f * f * (3 - 2 * f);
+              if (f > t) { D[o + 3] = 0; continue; } // open: the photo shows through
+            }
+          }
+          // Dot density follows how much "ink" a pixel carries: shadows on light
+          // paper, highlights on dark paper, so dark mode isn't a negative. The
+          // curve keeps midtones light and caps the darkest areas at about half
+          // ink, so the silhouette reads but the veil stays mostly paper.
+          var tone = darkPaper ? lum[i] : 1 - lum[i];
+          var c = Math.pow(tone, 1.6) * 0.6 > t ? ink : paper;
+          D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      };
+      var tick = function () {
+        sp.x += (sp.tx - sp.x) * 0.18; sp.y += (sp.ty - sp.y) * 0.18; sp.r += (sp.tr - sp.r) * 0.14;
+        draw();
+        var moving = Math.abs(sp.tx - sp.x) > 0.5 || Math.abs(sp.ty - sp.y) > 0.5 || Math.abs(sp.tr - sp.r) > 0.5;
+        raf = moving && visible ? requestAnimationFrame(tick) : 0;
+      };
+      var kick = function () { if (!raf && visible) raf = requestAnimationFrame(tick); };
+      portrait.addEventListener('pointermove', function (e) {
+        var r = cv.getBoundingClientRect(), k = portrait.clientWidth / r.width; // undo the parallax scale
+        sp.tx = (e.clientX - r.left) * k; sp.ty = (e.clientY - r.top) * k;
+        if (sp.tr === 0) { sp.x = sp.tx; sp.y = sp.ty; }
+        sp.tr = Math.max(90, portrait.clientWidth * 0.32);
+        kick();
+      });
+      portrait.addEventListener('pointerleave', function () { sp.tr = 0; kick(); });
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(portrait);
+      new MutationObserver(function () { readColors(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { readColors(); draw(); });
+      var rT;
+      window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(build, 150); });
+      readColors();
+      build();
+      portrait.classList.add('is-dithered');
     };
     if (pi.complete && pi.naturalWidth) ok();
     else {
