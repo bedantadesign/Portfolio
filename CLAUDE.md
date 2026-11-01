@@ -11,7 +11,7 @@ The earlier "blueprint / drafting sheet" design (grid paper, caliper nav, crossh
 ## Files
 
 - `index.html` — the one-pager. **Order is fixed by the owner:** profile (`#top`) → experience (`#experience`) → selected work (`#work`) → contact (`#contact`) → photo → footer. Keep it one page; new content goes into an existing section before it earns a new one.
-- `project-<slug>.html` — one case study per project, all in the same format: `project-clear.html`, `project-techix.html`, `project-wheres-my-money.html`, `project-medlock.html`, `project-debunked.html`, `project-cadance.html`. Next-project links chain in landing-page order and loop back to Clear.
+- `project-<slug>.html` — one case study per project, all in the same format: `project-techix.html`, `project-countersign.html`, `project-wheres-my-money.html`, `project-clear.html`, `project-medlock.html`, `project-debunked.html`, `project-cadance.html`. Next-project links chain in landing-page order and loop back to Techix.
 - `CASE_STUDY_FORMAT.md` — the case-study spec (section order, ids, word budgets, image and prototype rules, checklist). **Follow it for every case study.** `case-study-template.html` is the copy-and-fill start; `project-wheres-my-money.html` is the reference implementation.
 - `site.css` — the whole design system: tokens, type scale, components, case-study block, print. No per-page `<style>` blocks, no inline `style=""` attributes.
 - `site.js` — zero-dep runtime. Every feature guards on its own DOM hook, so a page only gets what its markup asks for.
