@@ -594,10 +594,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .cs-head-grid:not(.has-proto) > div > .label,
   .cs-head-grid:not(.has-proto) .cs-title { grid-column: 1 / -1; }
   .cs-head-grid:not(.has-proto) .cs-summary { grid-column: 1; }
+  .cs-head-grid:not(.has-proto) .cs-disclaimer { grid-column: 1 / -1; }
   .cs-head-grid:not(.has-proto) .cs-meta {
     grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0;
   }
 }
+/* A one-line notice under the title block (e.g. a concept's disclaimer). */
+.cs-disclaimer { margin-top: clamp(18px, 2vw, 24px); font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-2); max-width: var(--measure); }
+.cs-disclaimer b { font-weight: 600; color: var(--ink); }
 .cs-meta dt { margin-bottom: 6px; }
 .cs-meta dd { font-size: var(--fs-sm); line-height: 1.45; }
 

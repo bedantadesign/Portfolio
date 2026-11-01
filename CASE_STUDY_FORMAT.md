@@ -73,6 +73,7 @@ Slot them in at the position shown. 6 sections maximum.
 | before `#decisions` | `#flow` | The flow | The structure itself is the insight. One overview figure or a three-up gallery. |
 | after `#decisions` | `#boundary` | Where I drew the line | Scope judgement is part of the story. A `.cs-split`: what you owned vs. what you left to others. Don't restate it elsewhere. |
 | before `#outcome` | `#tools` | How I used AI | How you worked is part of the pitch. A short `.cs-list` + one sentence on where your own judgement went. |
+| before `#outcome` | `#limits` | Honest limits | The project is a concept or prototype whose claims depend on what it doesn't cover (fixed scenario, untested models, unverified figures). A `.cs-list` of 3–5 limits, ≤ 25 words each. Keeps caveats out of the decisions and the outcome. Reference: `project-countersign.html`. |
 | before `#outcome` (after `#tools`) | `#launch` | Launch and go-to-market | You ran the launch. ≤ 80 words on time to ship, channels and collateral; an optional `.cs-stats` row of 2–4 sourced reach numbers, each with its period; ≤ 1 figure (collateral or a post). Usage numbers belong in `#outcome`. Reference: `project-techix.html`. |
 
 `.cs-stats` is a `<dl>` numbers row: each `<div>` holds `<dt>` label, `<dd>` figure, optional `<dd class="cs-stats-note">`. The label comes first in source for screen readers; the figure displays first.
