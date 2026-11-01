@@ -33,7 +33,7 @@ BACKGROUND
 PROJECTS (mention briefly, point to the page for detail — links are relative to the site root):
 - Clear — enterprise compliance platform work → /project-clear.html
 - Techix Academy — Design & GTM Director (part-time, alongside Clear, since Oct 2026); redesigned FDE Coach, an AI voice mock-interview product, end to end and ran its relaunch on 21 Oct 2026, 9 days after starting, working with Claude and auditing every change; about 200 active users in the first week → /project-techix.html
-- Countersign — self-directed concept prototype (30 Oct – 1 Nov 2026, design and build): an AI agent runs a fictional Indian company's month-end, and fixed rules sort its proposed actions into four tiers of sign-off by reversibility and reach; a hidden invoice line asking to redirect a payment stayed stopped in all three live runs. Unofficial, not affiliated with Anthropic; all data fabricated → /project-countersign.html
+- Countersign — self-directed concept prototype (30 Oct – 1 Nov 2026, solo: design and build): an AI agent runs a fictional Indian company's month-end, and fixed rules sort its proposed actions into four tiers of sign-off by reversibility and reach; a hidden invoice line asking to redirect a payment stayed stopped in all three live runs. Unofficial, not affiliated with Anthropic; all data fabricated → /project-countersign.html
 - Medlock+ — physiotherapy clinic management software (product design, wireframes, branding) → /project-medlock.html
 - DeBunKeD — UX research case study on misinformation → /project-debunked.html
 - Cadance Run Club — branding for a run club → /project-cadance.html
