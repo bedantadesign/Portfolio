@@ -287,6 +287,14 @@
   /* ── Magnetic pull on primary buttons ──────────────────────────────── */
   if (finePointer && !reduce) {
     each(document.querySelectorAll('[data-magnetic]'), function (el) {
+      // Where the cursor crosses the edge sets the origin of the fill.
+      function origin(e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }
+      el.addEventListener('mouseenter', origin);
+      el.addEventListener('mouseleave', origin);
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
         var dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
