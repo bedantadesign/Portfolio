@@ -458,6 +458,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transform: scale(1.12); image-rendering: pixelated; pointer-events: none;
 }
 @media print { .portrait-dither { display: none; } }
+/* Pixel fringes around selections and the Email button (site.js). Above
+   content, never in the way of the pointer. */
+.pixel-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; }
+@media print { .pixel-fx { display: none; } }
 .signoff { font-family: var(--serif); font-size: var(--fs-xl); line-height: 1.12; letter-spacing: -0.015em; max-width: 18ch; }
 .signoff em { font-style: italic; }
 .signoff + p { margin-top: 1em; color: var(--ink-2); max-width: 40ch; }
