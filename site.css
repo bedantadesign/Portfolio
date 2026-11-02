@@ -46,6 +46,8 @@
   --line-strong: rgba(20, 20, 19, 0.28);
   --accent: #cc2a1f;     /* the red in the portrait — 4.9:1 on --paper */
   --accent-soft: rgba(204, 42, 31, 0.08);
+  /* Fills only (never text): deep red to the portrait's red. Paper text passes AA on both stops. */
+  --accent-grad: linear-gradient(120deg, #9e1f17 0%, #cc2a1f 100%);
   --live: #1a8a4a;
 
   --serif: "PP Editorial New", Georgia, serif;
@@ -89,6 +91,7 @@
     --line-strong: rgba(236, 235, 229, 0.3);
     --accent: #ef4134;   /* 5.0:1 */
     --accent-soft: rgba(239, 65, 52, 0.1);
+    --accent-grad: linear-gradient(120deg, #ef4134 0%, #ff6a3d 100%);
     --live: #3ccf7d;
     color-scheme: dark;
   }
@@ -104,6 +107,7 @@
     --line-strong: rgba(236, 235, 229, 0.3);
     --accent: #ef4134;
     --accent-soft: rgba(239, 65, 52, 0.1);
+    --accent-grad: linear-gradient(120deg, #ef4134 0%, #ff6a3d 100%);
     --live: #3ccf7d;
     color-scheme: dark;
   }
@@ -299,7 +303,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .btn:hover { color: var(--paper); border-color: var(--ink); }
 .btn:hover::before { transform: translateY(0); }
 .btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.btn-solid::before { background: var(--accent); }
+.btn-solid::before { background: var(--accent-grad); }
 .btn-solid:hover { border-color: var(--accent); }
 .btn .arr { transition: transform var(--t-med) var(--ease-out); }
 .btn:hover .arr { transform: translate(2px, -2px); }
