@@ -36,7 +36,7 @@ Use `http://0.0.0.0:8099` to see what visitors see; `localhost` switches on draf
 
 **Scale.** `--fs-xs`, `--fs-sm`, `--fs-base`, `--fs-lg`, `--fs-xl`, `--fs-display` (plus `--fs-h2` in the case-study block). Reach for a step; never a bare `font-size: 13px`. Prose caps at `--measure`.
 
-**Colour.** Off-white paper, near-black ink, one accent (`--accent`, a red-orange taken from the portrait). `--ink-2` is secondary reading copy and is tuned to WCAG AA; `--ink-3` is decorative only (indices, rules), never text a visitor must read. Dark mode follows the OS unless the visitor picks one (`localStorage` key `flat-theme`). Dark tokens are wrapped in `@media screen` so print is always light.
+**Colour.** Off-white paper, near-black ink, one accent (`--accent`, the red taken from the portrait). `--ink-2` is secondary reading copy and is tuned to WCAG AA; `--ink-3` is decorative only (indices, rules), never text a visitor must read. Dark mode follows the OS unless the visitor picks one (`localStorage` key `flat-theme`). Dark tokens are wrapped in `@media screen` so print is always light.
 
 **Spacing and layout.** `--pad-x`, `--gap`, `--section-y`, `--max`. Sizes are fluid via `clamp()`. Single breakpoint at 820px; layout media queries are written `@media screen and (max-width: 820px)` so print keeps the desktop grid.
 

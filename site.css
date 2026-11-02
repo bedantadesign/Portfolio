@@ -44,8 +44,8 @@
   --ink-3: #8c8b84;      /* decorative only (rules, indices) — never body copy */
   --line: rgba(20, 20, 19, 0.12);
   --line-strong: rgba(20, 20, 19, 0.28);
-  --accent: #c93a12;     /* red-orange, taken from the portrait — 4.7:1 on --paper */
-  --accent-soft: rgba(201, 58, 18, 0.08);
+  --accent: #cc2a1f;     /* the red in the portrait — 4.9:1 on --paper */
+  --accent-soft: rgba(204, 42, 31, 0.08);
   --live: #1a8a4a;
 
   --serif: "PP Editorial New", Georgia, serif;
@@ -87,8 +87,8 @@
     --ink-3: #6a6963;
     --line: rgba(236, 235, 229, 0.12);
     --line-strong: rgba(236, 235, 229, 0.3);
-    --accent: #ff6a3d;   /* 6.7:1 */
-    --accent-soft: rgba(255, 106, 61, 0.1);
+    --accent: #ef4134;   /* 5.0:1 */
+    --accent-soft: rgba(239, 65, 52, 0.1);
     --live: #3ccf7d;
     color-scheme: dark;
   }
@@ -102,8 +102,8 @@
     --ink-3: #6a6963;
     --line: rgba(236, 235, 229, 0.12);
     --line-strong: rgba(236, 235, 229, 0.3);
-    --accent: #ff6a3d;
-    --accent-soft: rgba(255, 106, 61, 0.1);
+    --accent: #ef4134;
+    --accent-soft: rgba(239, 65, 52, 0.1);
     --live: #3ccf7d;
     color-scheme: dark;
   }
