@@ -36,7 +36,7 @@ Use `http://0.0.0.0:8099` to see what visitors see; `localhost` switches on draf
 
 **Scale.** `--fs-xs`, `--fs-sm`, `--fs-base`, `--fs-lg`, `--fs-xl`, `--fs-display` (plus `--fs-h2` in the case-study block). Reach for a step; never a bare `font-size: 13px`. Prose caps at `--measure`.
 
-**Colour.** Off-white paper, near-black ink, one accent (`--accent`, a red-orange taken from the portrait). `--ink-2` is secondary reading copy and is tuned to WCAG AA; `--ink-3` is decorative only (indices, rules), never text a visitor must read. Dark mode follows the OS unless the visitor picks one (`localStorage` key `flat-theme`). Dark tokens are wrapped in `@media screen` so print is always light.
+**Colour.** Off-white paper, near-black ink, one accent (`--accent`, the red taken from the portrait). Selection is two-tone: an ink bar for reading copy, the accent for `h1`, `h2`, `.signoff` and italics. `--ink-2` is secondary reading copy and is tuned to WCAG AA; `--ink-3` is decorative only (indices, rules), never text a visitor must read. Dark mode follows the OS unless the visitor picks one (`localStorage` key `flat-theme`). Dark tokens are wrapped in `@media screen` so print is always light.
 
 **Spacing and layout.** `--pad-x`, `--gap`, `--section-y`, `--max`. Sizes are fluid via `clamp()`. Single breakpoint at 820px; layout media queries are written `@media screen and (max-width: 820px)` so print keeps the desktop grid.
 
@@ -58,9 +58,10 @@ Use `http://0.0.0.0:8099` to see what visitors see; `localhost` switches on draf
 4. In-page anchor scrolling under the fixed header; header hairline + hide-on-scroll-down; nav scroll-spy (index only; `#top` clears it).
 5. Letter-split name intro (an `.sr-only` copy carries the name for screen readers; waits at most 600ms for fonts).
 6. Work-list preview that follows the cursor (fine pointers only; side chosen once per hover).
-7. `[data-magnetic]` buttons, `[data-copy]` clipboard, Bangalore clock, portrait load/parallax, and the portrait's **dither veil** (fine pointers only, off under reduced motion): a `.portrait-dither` canvas shows the photo as an 8×8 Bayer dither in `--ink-3` on `--paper` (tones normalised per photo, density follows the theme so dark mode isn't a negative), and the cursor opens a soft dithered window onto the colour photo. It redraws only while that window moves and the portrait is on screen. Keep it tertiary: decorative ink, no labels, nowhere else on the site. Touch devices see the plain photo.
-8. Case-study prototype embed: `.cs-proto-frame[data-proto-src]` shows a poster; desktop swaps the iframe in when idle after load, phones get a "Tap to try" button.
-9. Footer year.
+7. `[data-magnetic]` buttons (they also set `--mx`/`--my` where the cursor enters and leaves, so the Email button's red fill grows from that point), `[data-copy]` clipboard, Bangalore clock, portrait load/parallax, and the portrait's **dither veil** (fine pointers only, off under reduced motion): a `.portrait-dither` canvas shows the photo as an 8×8 Bayer dither in `--ink-3` on `--paper` (tones normalised per photo, density follows the theme so dark mode isn't a negative), and the cursor opens a soft dithered window onto the colour photo. It redraws only while that window moves and the portrait is on screen. Keep it tertiary: decorative ink, no labels. Touch devices see the plain photo.
+8. **Pixel fringes** (the owner asked for the dither in exactly two more places, nowhere else): one fixed `.pixel-fx` canvas draws the same 8×8 Bayer dither (a) as an accent halo that dissolves outward around `.btn-solid` on hover (fine pointers, off under reduced motion), and (b) trailing off both ends of each selected line in the selection's colour, skipping a side where unselected text continues on that line. The grid is page-anchored; it redraws only on selection change, scroll, resize, theme flip or while the halo animates.
+9. Case-study prototype embed: `.cs-proto-frame[data-proto-src]` shows a poster; desktop swaps the iframe in when idle after load, phones get a "Tap to try" button.
+10. Footer year.
 
 Every page carries the same inline head script (theme before first paint, `.js` flag, draft mode, safety net). Copy it from `index.html` when adding a page; don't remove it.
 

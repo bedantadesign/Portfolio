@@ -287,6 +287,14 @@
   /* ── Magnetic pull on primary buttons ──────────────────────────────── */
   if (finePointer && !reduce) {
     each(document.querySelectorAll('[data-magnetic]'), function (el) {
+      // Where the cursor crosses the edge sets the origin of the fill.
+      function origin(e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }
+      el.addEventListener('mouseenter', origin);
+      el.addEventListener('mouseleave', origin);
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
         var dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
@@ -500,6 +508,169 @@
     if (document.readyState === 'complete') whenIdle();
     else window.addEventListener('load', whenIdle);
   });
+
+  /* ── Pixel fringes ─────────────────────────────────────────────────────
+     The portrait's 8×8 Bayer dither, used twice more: a halo of accent
+     pixels that dissolves outward around the Email button on hover, and
+     pixels trailing off both ends of each selected line in the selection's
+     own colour. One fixed canvas; it draws only when something changes.
+     The grid is anchored to the page, so the pattern doesn't crawl on scroll. */
+  (function () {
+    if (!window.getSelection) return;
+    var BAY = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+    var CELL = 4, DOT = 3, FRINGE = 28, HALO = 30;
+    var RED = ':is(h1, h2, .signoff, em)';
+    var cv = document.createElement('canvas');
+    cv.className = 'pixel-fx';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var dpr = 1, W = 0, H = 0, raf = 0, lines = [];
+    var cs = function (name) { return getComputedStyle(root).getPropertyValue(name).trim(); };
+
+    var size = function () {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+    };
+    // Draw dither cells whose strength(px, py) beats their Bayer threshold
+    var field = function (x0, y0, x1, y1, color, strength) {
+      var sx = window.scrollX, sy = window.scrollY;
+      ctx.fillStyle = color;
+      var gx0 = Math.floor((x0 + sx) / CELL), gx1 = Math.ceil((x1 + sx) / CELL);
+      var gy0 = Math.floor((y0 + sy) / CELL), gy1 = Math.ceil((y1 + sy) / CELL);
+      for (var gy = gy0; gy < gy1; gy++) {
+        for (var gx = gx0; gx < gx1; gx++) {
+          var px = gx * CELL - sx + CELL / 2, py = gy * CELL - sy + CELL / 2;
+          var v = strength(px, py);
+          if (v <= 0) continue;
+          var t = (BAY[(gy & 7) * 8 + (gx & 7)] + 0.5) / 64;
+          if (v > t) ctx.fillRect(px - DOT / 2, py - DOT / 2, DOT, DOT);
+        }
+      }
+    };
+
+    /* Selection: collect the outer ends of each highlighted line */
+    var readSelection = function () {
+      lines = [];
+      var sel = window.getSelection();
+      if (!sel.rangeCount || sel.isCollapsed) return;
+      var range = sel.getRangeAt(0);
+      var ink = cs('--ink'), red = cs('--accent');
+      var walker = document.createTreeWalker(range.commonAncestorContainer.nodeType === 3 ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+      var rows = [], n, r = document.createRange();
+      while ((n = walker.nextNode())) {
+        if (!range.intersectsNode(n) || !n.nodeValue.trim()) continue;
+        var el = n.parentElement;
+        if (!el || el.closest('.sr-only')) continue;
+        r.selectNodeContents(n);
+        if (n === range.startContainer) r.setStart(n, range.startOffset);
+        if (n === range.endContainer) r.setEnd(n, range.endOffset);
+        var color = el.closest(RED) ? red : ink;
+        each(r.getClientRects(), function (b) {
+          if (b.width < 1) return;
+          // Same line = vertical overlap of more than half the shorter box
+          for (var i = 0; i < rows.length; i++) {
+            var o = Math.min(rows[i].b, b.bottom) - Math.max(rows[i].t, b.top);
+            if (o > Math.min(rows[i].b - rows[i].t, b.height) / 2) {
+              if (b.left < rows[i].l) { rows[i].l = b.left; rows[i].lc = color; }
+              if (b.right > rows[i].r) { rows[i].r = b.right; rows[i].rc = color; }
+              rows[i].t = Math.min(rows[i].t, b.top); rows[i].b = Math.max(rows[i].b, b.bottom);
+              return;
+            }
+          }
+          rows.push({ l: b.left, r: b.right, t: b.top, b: b.bottom, lc: color, rc: color });
+        });
+      }
+      // A selection that starts or ends mid-line has unselected letters
+      // beside it: no fringe on that side, or it would paint over them.
+      var blockOf = function (node) {
+        var e = node.nodeType === 3 ? node.parentElement : node;
+        while (e && e !== document.body && getComputedStyle(e).display.indexOf('inline') === 0) e = e.parentElement;
+        return e || document.body;
+      };
+      var sameRow = function (rects, q) {
+        return Array.prototype.some.call(rects, function (b) {
+          return b.width > 1 && Math.min(q.b, b.bottom) - Math.max(q.t, b.top) > (q.b - q.t) / 3;
+        });
+      };
+      if (rows.length) {
+        rows.sort(function (a, b) { return a.t - b.t; });
+        var first = rows[0], last = rows[rows.length - 1];
+        var pre = document.createRange();
+        pre.setStart(blockOf(range.startContainer), 0);
+        pre.setEnd(range.startContainer, range.startOffset);
+        if (pre.toString().trim() && sameRow(pre.getClientRects(), first)) first.lc = null;
+        var post = document.createRange(), endBlock = blockOf(range.endContainer);
+        post.setStart(range.endContainer, range.endOffset);
+        post.setEnd(endBlock, endBlock.childNodes.length);
+        if (post.toString().trim() && sameRow(post.getClientRects(), last)) last.rc = null;
+      }
+      // Rects are viewport-relative; store page coordinates
+      lines = rows.map(function (q) {
+        return { l: q.l + scrollX, r: q.r + scrollX, t: q.t + scrollY, b: q.b + scrollY, lc: q.lc, rc: q.rc };
+      });
+    };
+    var drawSelection = function () {
+      var sx = scrollX, sy = scrollY;
+      lines.forEach(function (q) {
+        var t = q.t - sy, b = q.b - sy, l = q.l - sx, r = q.r - sx;
+        if (b < 0 || t > H) return;
+        var f = Math.min(FRINGE, (b - t) * 1.2);
+        var fall = function (d) { return Math.pow(1 - d / f, 1.6) * 0.95; };
+        if (q.rc) field(r, t, r + f, b, q.rc, function (px) { return fall(px - r); });
+        if (q.lc) field(l - f, t, l, b, q.lc, function (px) { return fall(l - px); });
+      });
+    };
+
+    /* Button halo: distance from the pill's edge, scaled by hover progress */
+    var halo = { el: null, p: 0, tp: 0, mx: 0, my: 0 };
+    var drawHalo = function () {
+      if (!halo.el || halo.p < 0.01) return;
+      var b = halo.el.getBoundingClientRect();
+      var rad = b.height / 2, reach = HALO * halo.p;
+      var cy = b.top + rad, ax = b.left + rad, bx = b.right - rad;
+      var red = cs('--accent');
+      field(b.left - reach, b.top - reach, b.right + reach, b.bottom + reach, red, function (px, py) {
+        var qx = px < ax ? ax : px > bx ? bx : px;
+        var d = Math.hypot(px - qx, py - cy) - rad;      // 0 at the edge
+        if (d < 1) return 0;
+        // Denser on the side the cursor is on
+        var near = 1 - Math.min(1, Math.hypot(px - halo.mx, py - halo.my) / (b.width * 1.1));
+        return Math.pow(1 - d / reach, 1.8) * (0.55 + 0.45 * near) * halo.p;
+      });
+    };
+
+    var render = function () {
+      raf = 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      drawSelection();
+      if (halo.el) {
+        halo.p += (halo.tp - halo.p) * 0.2;
+        if (Math.abs(halo.tp - halo.p) < 0.01) halo.p = halo.tp;
+        drawHalo();
+        if (halo.p !== halo.tp || halo.tp > 0) queue(); // keep tracking the magnetic button
+        if (halo.p === 0 && halo.tp === 0) halo.el = null;
+      }
+    };
+    var queue = function () { if (!raf) raf = requestAnimationFrame(render); };
+
+    size();
+    document.addEventListener('selectionchange', function () { readSelection(); queue(); });
+    window.addEventListener('scroll', function () { if (lines.length || halo.el) queue(); }, { passive: true });
+    window.addEventListener('resize', function () { size(); readSelection(); queue(); });
+    // Theme flips change the colours
+    new MutationObserver(function () { readSelection(); queue(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    if (finePointer && !reduce) {
+      each(document.querySelectorAll('.btn-solid'), function (el) {
+        el.addEventListener('mouseenter', function (e) { halo.el = el; halo.tp = 1; halo.mx = e.clientX; halo.my = e.clientY; queue(); });
+        el.addEventListener('mousemove', function (e) { halo.mx = e.clientX; halo.my = e.clientY; });
+        el.addEventListener('mouseleave', function () { halo.tp = 0; queue(); });
+      });
+    }
+  })();
 
   /* ── Footer year ───────────────────────────────────────────────────── */
   var year = document.getElementById('year');
