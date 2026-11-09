@@ -462,7 +462,7 @@
       var L = new Level(172);
       L.ground(0, 14, 9).ally('rhino', 6, [
         'Oh. A red thread. I haven\'t seen red since the spill.',
-        coarse ? 'Walk with the arrow buttons. Jump with ▲, and once more in mid-air. Swing your brush with ✦.' : 'Walk with ← → or A D. Jump with Space, and once more in mid-air. Swing your brush with X.',
+        coarse ? 'Walk with the arrow buttons. Jump with ▲, and once more in mid-air. Swing your brush with ✦, or fling a spark of colour with ●.' : 'Walk with ← → or A D. Jump with Space, and once more in mid-air. Swing your brush with X, or fling a spark of colour with C.',
         'Shards glow where colour fell. Every one you carry back, the world remembers a little more.'
       ]).col(10, 6);
       L.shard(16, 6).ground(18, 30, 9).foe('blob', 25, 8).col(22, 5);
@@ -585,6 +585,7 @@
     jump: function () { tone(330, 0.11, 'square', 0.04, 620); },
     air: function () { tone(500, 0.1, 'square', 0.035, 980); },
     slash: function () { noise(0.07, 0.06, 3200); tone(880, 0.05, 'triangle', 0.025, 420); },
+    spark: function () { tone(720, 0.09, 'triangle', 0.04, 1480); noise(0.04, 0.03, 4000); },
     hit: function () { tone(220, 0.08, 'square', 0.05, 110); noise(0.05, 0.05, 1800); },
     hurt: function () { tone(180, 0.28, 'sawtooth', 0.06, 60); },
     shard: function () { tone(988, 0.08, 'triangle', 0.05); tone(1319, 0.1, 'triangle', 0.05, null, 0.07); tone(1976, 0.16, 'triangle', 0.035, null, 0.14); },
@@ -676,7 +677,7 @@
   var keys = {}, pressed = {};
   var KEYMAP = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down',
-    Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump', KeyK: 'jump',
+    Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump', KeyC: 'shoot', KeyK: 'shoot',
     KeyX: 'attack', KeyJ: 'attack', KeyL: 'attack', Enter: 'ok', Escape: 'pause', KeyP: 'pause', KeyM: 'mute'
   };
   var onKey = function (e) {
@@ -708,9 +709,9 @@
       var b = el('button', 'rt-tb ' + cls, dom.touch, '<span aria-hidden="true">' + label + '</span>');
       b.type = 'button'; b.setAttribute('aria-label', act); b.tabIndex = -1; b.dataset.act = act;
     };
-    mkb('rt-tl', '◀', 'left'); mkb('rt-tr', '▶', 'right'); mkb('rt-tj', '▲', 'jump'); mkb('rt-ta', '✦', 'attack');
+    mkb('rt-tl', '◀', 'left'); mkb('rt-tr', '▶', 'right'); mkb('rt-tj', '▲', 'jump'); mkb('rt-ta', '✦', 'attack'); mkb('rt-ts', '●', 'shoot');
     var sync = function () {
-      ['left', 'right', 'jump', 'attack'].forEach(function (a) {
+      ['left', 'right', 'jump', 'attack', 'shoot'].forEach(function (a) {
         var on = Object.keys(fingers).some(function (k) { return fingers[k] === a; });
         if (on && !keys[a]) { pressed[a] = true; if (a === 'jump' || a === 'attack') pressed.ok = true; }
         keys[a] = on;
@@ -804,7 +805,7 @@
     L.shardCount = shards; L.got = 0;
     L.allies.forEach(function (a) { a.met = false; });
     ink = 0.72;
-    P = { x: L.start.x * T, y: L.start.y * T + 3, w: 8, h: 13, vx: 0, vy: 0, dir: 1, ground: false, coyote: 0, buffer: 0, air: 1, hp: 5, max: 5, inv: 0, atk: 0, cd: 0, hit: [], drop: 0, on: null, dead: 0, anim: 0, safe: null, cp: { x: L.start.x * T, y: L.start.y * T + 3 }, land: 0 };
+    P = { x: L.start.x * T, y: L.start.y * T + 3, w: 8, h: 13, vx: 0, vy: 0, dir: 1, ground: false, coyote: 0, buffer: 0, air: 1, hp: 5, max: 5, inv: 0, atk: 0, cd: 0, scd: 0, cast: 0, hit: [], drop: 0, on: null, dead: 0, anim: 0, safe: null, cp: { x: L.start.x * T, y: L.start.y * T + 3 }, land: 0 };
     cam.x = 0; cam.y = ROWS * T - H;
     if (!resume) playMusic(TH.music);
   };
@@ -898,13 +899,20 @@
     }
     // brush
     if (pressed.attack && P.cd <= 0) { P.atk = 14; P.cd = 22; P.hit = []; SFX.slash(); }
+    if (pressed.shoot && P.scd <= 0 && ents.filter(function (e) { return e.type === 'bolt'; }).length < 3) {
+      ents.push({ type: 'bolt', x: P.dir > 0 ? P.x + P.w : P.x - 6, y: P.y + 5, w: 6, h: 4, vx: P.dir * 4.2, vy: 0, dir: P.dir, life: 46, c: Math.floor(R() * 4), t: 0 });
+      P.scd = 18; P.cast = 8; SFX.spark();
+      puff(P.dir > 0 ? P.x + P.w + 1 : P.x - 2, P.y + 6, 3, ['#ffffff', '#ffb3a8'], 0.6, 0, 8);
+    }
+    if (P.scd > 0) P.scd--;
+    if (P.cast) P.cast--;
     if (P.atk) P.atk--;
     if (P.cd) P.cd--;
     if (P.inv) P.inv--;
     if (P.atk > 4) {
       var hb = { x: P.dir > 0 ? P.x + P.w - 2 : P.x - 16, y: P.y - 4, w: 18, h: 20 };
       ents.forEach(function (e) {
-        if (e.dead || !e.hp || e.type === 'shard' || e.proj || P.hit.indexOf(e) >= 0) return;
+        if (e.dead || !e.hp || e.type === 'shard' || e.type === 'bolt' || e.proj || P.hit.indexOf(e) >= 0) return;
         if (overlap(hb, e)) { P.hit.push(e); damage(e, 1, P.dir); }
       });
       if (boss && boss.hurtable && P.hit.indexOf(boss) < 0 && overlap(hb, boss.box())) { P.hit.push(boss); hitBoss(1); }
@@ -986,6 +994,20 @@
           say('Colour shard ' + L.got + ' of ' + L.shardCount);
         }
         break;
+      case 'bolt': {
+        e.x += e.vx; e.life--;
+        if (e.t % 2 === 0) parts.push({ x: e.x + (e.vx > 0 ? 0 : 6), y: e.y + 1 + R() * 2, vx: -e.vx * 0.08, vy: (R() - 0.5) * 0.3, g: 0, life: 10, c: SHARD_PAL[e.c].b, s: 1 });
+        var pop = function () { e.dead = true; puff(e.x + 3, e.y + 2, 6, [SHARD_PAL[e.c].a, SHARD_PAL[e.c].b], 0.9, 0, 14); };
+        if (e.life <= 0 || solidAt(e.x + (e.vx > 0 ? 6 : 0), e.y + 2)) { pop(); break; }
+        for (var bi = 0; bi < ents.length && !e.dead; bi++) {
+          var o = ents[bi];
+          if (o === e || o.dead || !overlap(e, o)) continue;
+          if (o.proj && o.type !== 'wave' && o.type !== 'quake') { o.dead = true; pop(); SFX.hit(); }   // sparks shoot down fireballs, orbs, rocks
+          else if (o.hp > 0 && !o.proj && o.type !== 'shard' && o.type !== 'bolt' && o.type !== 'heart') { damage(o, 1, e.dir); pop(); }
+        }
+        if (!e.dead && boss && boss.hurtable && overlap(e, boss.box())) { hitBoss(1); pop(); }
+        break;
+      }
       case 'heart':
         e.vy = Math.min(e.vy + 0.2, 3); e.y += e.vy;
         if (solidAt(e.x + 3, e.y + e.h)) { e.y = Math.floor((e.y + e.h) / T) * T - e.h; e.vy = 0; }
@@ -1085,13 +1107,13 @@
     var b = { kind: kind, t: 0, st: 'intro', flash: 0, hurtable: false, dir: -1, vx: 0, vy: 0 };
     var A = arena;
     if (kind === 'golem') {
-      b.max = b.hp = 16; b.w = 30; b.h = 34; b.x = A.x1 - 70; b.y = GY - 34;
+      b.max = b.hp = 20; b.w = 30; b.h = 34; b.x = A.x1 - 70; b.y = GY - 34;
       b.box = function () { return { x: b.x, y: b.y, w: b.w, h: b.h }; };
     } else if (kind === 'wyrm') {
-      b.max = b.hp = 16; b.w = 16; b.h = 12; b.x = A.x1 - 40; b.y = 40; b.hist = []; b.base = 0;
+      b.max = b.hp = 20; b.w = 16; b.h = 12; b.x = A.x1 - 40; b.y = 40; b.hist = []; b.base = 0;
       b.box = function () { return { x: b.x - 8, y: b.y - 6, w: 18, h: 12 }; };
     } else {
-      b.max = b.hp = 22; b.w = 18; b.h = 30; b.x = A.x0 + 300; b.y = GY - 44; b.alpha = 0; b.spot = 2;
+      b.max = b.hp = 28; b.w = 18; b.h = 30; b.x = A.x0 + 300; b.y = GY - 44; b.alpha = 0; b.spot = 2;
       b.spots = [A.x0 + 56, A.x0 + 196, A.x0 + 336];
       b.box = function () { return { x: b.x + 2, y: b.y + 2, w: 18, h: 30 }; };
     }
@@ -1282,7 +1304,7 @@
         (cont ? '<button type="button" class="rt-cta rt-ghost" data-act="cont">Continue: Chapter ' + ['I', 'II', 'III'][save.level] + '</button>' : '') +
       '</div>' +
       '<p class="rt-keys"><button type="button" class="rt-sound" data-act="sound" aria-pressed="' + (!AU.muted) + '">Sound ' + (AU.muted ? 'off' : 'on') + '</button></p>' +
-      '<p class="rt-keys">' + (coarse ? 'Use the on-screen buttons' : '<b>← →</b> move · <b>Space</b> jump, twice · <b>X</b> brush · <b>Esc</b> pause · <b>M</b> sound') + '</p>';
+      '<p class="rt-keys">' + (coarse ? 'Use the on-screen buttons' : '<b>← →</b> move · <b>Space</b> jump, twice · <b>X</b> brush · <b>C</b> spark · <b>Esc</b> pause · <b>M</b> sound') + '</p>';
     dom.title.querySelector('[data-act="new"]').addEventListener('click', function () { audioInit(); stats = { shards: 0, total: 0, deaths: 0, frames: 0 }; startStory(0, true); });
     var snd = dom.title.querySelector('[data-act="sound"]');
     snd.addEventListener('click', function () { setMute(!AU.muted); snd.textContent = 'Sound ' + (AU.muted ? 'off' : 'on'); snd.setAttribute('aria-pressed', String(!AU.muted)); });
@@ -1528,6 +1550,12 @@
         }
         case 'shard': draw(SHARD[e.c], e.x, e.y); if (Math.floor((e.t + e.c * 9) / 10) % 6 === 0) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(e.x + 3 - cam.x), Math.round(e.y - 2 - cam.y), 1, 1); } break;
         case 'heart': draw(HEART, e.x, e.y); break;
+        case 'bolt': {
+          var bx2 = Math.round(e.x - cam.x), by2 = Math.round(e.y - cam.y), sp2 = SHARD_PAL[e.c];
+          ctx.fillStyle = sp2.c; ctx.fillRect(bx2, by2 + 1, 6, 2); ctx.fillStyle = sp2.b; ctx.fillRect(bx2 + 1, by2, 4, 4);
+          ctx.fillStyle = sp2.a; ctx.fillRect(bx2 + (e.vx > 0 ? 3 : 1), by2 + 1, 2, 2);
+          break;
+        }
         case 'fireball': {
           var fx = Math.round(e.x - cam.x), fy = Math.round(e.y - cam.y), ik = e.kind === 'ink';
           ctx.fillStyle = ik ? '#4b3f6b' : '#c2412b'; ctx.fillRect(fx, fy + 1, 6, 4); ctx.fillRect(fx + 1, fy, 4, 6);
@@ -1557,7 +1585,7 @@
         if (!P.ground) fr = P.vy < 0 ? 'jump' : 'fall';
         else if (Math.abs(P.vx) > 0.25) fr = ['runA', 'runB', 'runC', 'runB'][Math.floor(P.anim / 6) % 4];
         else fr = Math.floor(tick / 8) % 40 === 0 ? 'blink' : 'idle';
-        if (P.atk > 8) fr = 'runB';
+        if (P.atk > 8 || P.cast) fr = 'runB';
         var dir = P.dir > 0 ? 0 : 1, sq = P.land > 3 ? 1 : 0;
         draw(hero[fr][dir], P.x - 2, P.y - 1 + sq);
         if (P.atk > 2) { var sf = P.atk > 10 ? 0 : P.atk > 6 ? 1 : 2; draw(SLASH[sf][dir], P.dir > 0 ? P.x + P.w - 4 : P.x - 18 + 4, P.y - 5); }
@@ -1675,7 +1703,7 @@
   window.RedThread = { open: open, close: close };
   if (DEBUG) window.RedThread.debug = {
     go: function (i, toBoss) { audioInit(); hideAll(); loadLevel(i); mode = 'play'; if (toBoss) { P.x = (L.arenaA - 2) * T; P.y = GY - P.h - 1; P.cp = { x: P.x, y: P.y }; } },
-    state: function () { return { mode: mode, level: li, hp: P && P.hp, x: P && P.x, boss: boss && { kind: boss.kind, hp: boss.hp, st: boss.st }, ents: ents.length, shards: L && L.got }; },
+    state: function () { return { mode: mode, level: li, hp: P && P.hp, x: P && P.x, boss: boss && { kind: boss.kind, hp: boss.hp, st: boss.st }, ents: ents.length, bolts: ents.filter(function (e) { return e.type === 'bolt'; }).length, shards: L && L.got }; },
     hurtBoss: function (n) { if (boss) { boss.hurtable = true; hitBoss(n || 1); } },
     god: function () { P.max = 99; P.hp = 99; },
     place: function (tx, ty) { P.x = tx * T + 4; P.y = ty * T - P.h; P.vx = P.vy = 0; },
