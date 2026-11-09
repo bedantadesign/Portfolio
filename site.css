@@ -348,6 +348,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .xp-body .prose { color: var(--ink-2); }
 .xp-body .link { display: inline-block; margin-top: 0.6em; font-size: var(--fs-sm); color: var(--ink); }
 
+/* Pixel crew: two tiny sprites in the Clear row's empty corners (site.js).
+   Absolute grid children take their grid area as containing block, so the
+   walker fills the label column and the stamper sits at the far right. */
+.xp-body { position: relative; }
+.xp-pix { position: absolute; bottom: 0; height: 66px; grid-row: 1 / 2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xp-pix canvas { display: block; width: 100%; height: 100%; }
+.xp-pix-walk { grid-column: 1 / 2; left: 0; right: 0; }
+.xp-pix-stamp { grid-column: 2 / 3; right: 0; width: 84px; }
+.xp-pix.is-off { display: none; }
+
 /* ── Work list ─────────────────────────────────────────────────────────── */
 .work-list { list-style: none; }
 .work-row {
@@ -461,7 +471,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Pixel fringes around selections and the Email button (site.js). Above
    content, never in the way of the pointer. */
 .pixel-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; }
-@media print { .pixel-fx { display: none; } }
+@media print { .pixel-fx, .xp-pix { display: none; } }
 .signoff { font-family: var(--serif); font-size: var(--fs-xl); line-height: 1.12; letter-spacing: -0.015em; max-width: 18ch; }
 .signoff em { font-style: italic; }
 .signoff + p { margin-top: 1em; color: var(--ink-2); max-width: 40ch; }
@@ -505,6 +515,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .xp-row { grid-template-columns: 1fr; gap: 2px; }
   .xp-when { order: -1; }
   .xp-body > .label { display: none; }
+  .xp-pix { display: none; }
   .work-row { grid-template-columns: minmax(0, 1fr) 76px; row-gap: 8px; align-items: start; }
   .work-idx { grid-column: 1; grid-row: 1; }
   .work-title { grid-column: 1; grid-row: 2; }
