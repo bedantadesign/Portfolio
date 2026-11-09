@@ -677,12 +677,16 @@
      under the label and a clerk at the far right who stamps invoices onto a
      pile. Ink is --ink-3 (decorative), details are --accent. Hover: the
      walker comes over, the clerk stops and waves the stamp. Click: the
-     walker hops, the clerk stamps right away. 12fps, only while on screen;
-     reduced motion gets still frames that change on click. */
+     walker hops, the clerk stamps right away. Ambient moves are rare and
+     capped per view so they never pull the eye off the paragraph; hover and
+     click are unlimited. 12fps, only while on screen; reduced motion gets
+     still frames that change on click. */
   (function () {
     var hooks = document.querySelectorAll('[data-pix]');
-    if (!hooks.length || !window.requestAnimationFrame) return;
-    var P = 3, H = 22, STEP = 1000 / 12;
+    if (!hooks.length) return;
+    var P = 3, H = 22, STEP = 1000 / 12, BUDGET = 2;
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)'), still = rm.matches;
+    var C = P, dpr = 1;   // C: one sprite pixel in whole device pixels
     var COL = {};
     var readColors = function () {
       var st = getComputedStyle(root);
@@ -699,7 +703,7 @@
       jump: ['..####..', '.######.', '.####.#.', '.######.', '#.####.#', '.######.', '..####..', '..####..', '.#....#.', '#......#'],
       heart: ['rr.rr', 'rrrrr', '.rrr.', '..r..'],
       bang: ['r', 'r', 'r', '.', 'r'],
-      sheet: ['#####.', '#www##', '#w##w#', '#wwww#', '#w##w#', '#wwww#', '######'],
+      sheet: ['######.', '#wwww##', '#w###w#', '#wwwww#', '#w##ww#', '#wwwww#', '#######'],
       check: ['...r', 'r.r.', '.r..'],
       stamp: ['.#.', '.#.', 'rrr'],
       dot: ['r']
@@ -714,7 +718,7 @@
           var ch = spr[r].charAt(flip ? w - 1 - c : c);
           if (ch === '.') continue;
           ctx.fillStyle = COL[ch];
-          ctx.fillRect((x + c) * P, (y + r) * P, P, P);
+          ctx.fillRect((x + c) * C, (y + r) * C, C, C);
         }
       }
     };
@@ -722,7 +726,7 @@
       var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy;
       s.ctx.fillStyle = COL['#'];
       for (var i = 0; i < 64; i++) {
-        s.ctx.fillRect(x0 * P, y0 * P, P, P);
+        s.ctx.fillRect(x0 * C, y0 * C, C, C);
         if (x0 === x1 && y0 === y1) break;
         var e2 = 2 * e;
         if (e2 >= dy) { e += dy; x0 += sx; }
@@ -744,7 +748,7 @@
 
     /* The walker: wanders, blinks, turns round; follows the cursor; hops */
     var walker = function (s) {
-      var m = { x: 4, y: 0, vy: 0, dir: 1, mode: 'idle', t: 24, tx: 0, tick: 0, blink: 0, alert: 0, moving: false, cool: 0, love: false };
+      var m = { x: 4, y: 0, vy: 0, dir: 1, mode: 'idle', t: 36, tx: 0, tick: 0, blink: 0, alert: 0, moving: false, cool: 0, love: false };
       s.fit = function () { m.x = clamp(m.x, 1, Math.max(1, s.w - 9)); };
       s.enter = function () { if (!m.cool) m.alert = 12; m.cool = 60; };
       s.step = function () {
@@ -760,11 +764,13 @@
           go = Math.abs(d) > 6;
           m.mode = 'idle'; m.t = 30;
         } else if (m.mode === 'walk') {
-          if (m.x === m.tx) { m.mode = 'idle'; m.t = 24 + rand(60); }
+          if (m.x === m.tx) { m.mode = 'idle'; m.t = 72 + rand(96); }
           else { m.dir = m.tx > m.x ? 1 : -1; go = true; }
         } else if (--m.t <= 0) {
-          if (Math.random() < 0.6) { m.mode = 'walk'; m.tx = 1 + rand(maxX); }
-          else { m.dir = -m.dir; m.t = 18 + rand(40); }
+          // Out of ambient moves for this view: just stand and blink
+          if (s.budget <= 0) m.t = 60;
+          else if ((s.budget--, Math.random() < 0.3)) { m.mode = 'walk'; m.tx = 1 + rand(maxX); }
+          else { m.dir = -m.dir; m.t = 72 + rand(96); }
         }
         m.moving = go && clamp(m.x + m.dir, 1, maxX) !== m.x;
         if (m.moving && m.tick % 2 === 0) m.x += m.dir;
@@ -776,43 +782,47 @@
         else if (m.moving) spr = (m.tick >> 1) % 2 ? SPR.walkA : SPR.walkB;
         else spr = m.blink ? SPR.blink : SPR.idle;
         blit(s, spr, m.x, top, m.dir < 0);
-        if (m.alert || (reduce && s.hover)) blit(s, SPR.bang, m.x + (m.dir > 0 ? 5 : 2), top - 6);
+        if (m.alert || (still && s.hover)) blit(s, SPR.bang, m.x + (m.dir > 0 ? 5 : 2), top - 6);
         if (m.love) blit(s, SPR.heart, m.x + 1.5, top - 6);
         drawParts(s);
       };
+      s.near = function () { return Math.abs(s.hx - (m.x + 4)) <= 6; };
       s.click = function () {
-        if (reduce) {
+        if (still) {
           m.love = true; redraw(s);
           clearTimeout(m.lt); m.lt = setTimeout(function () { m.love = false; redraw(s); }, 1200);
           return;
         }
         if (!m.y && !m.vy) m.vy = 3;
         m.alert = 0;
-        s.parts.push({ spr: SPR.heart, x: m.x + 1.5, y: H - 16 - m.y, vx: 0, vy: -0.45, g: 0, life: 16 });
+        s.parts.push({ spr: SPR.heart, x: m.x + 1.5, y: H - 16 - m.y, vx: 0, vy: -0.45, g: 0, life: 12 });
         spark(s, m.x + 4, H - 1, 4, 0.8);
       };
     };
 
     /* The clerk: stamps the sheet, slides it onto the pile, files the pile */
     var stamper = function (s) {
-      var SX = 1, DX = 10, MX = 17, TOP = H - 7, JIT = [0, 1, 0, 1, 1, 0, 0];
-      var m = { phase: 'idle', t: 30, n: 2, checked: false, x: DX, y: TOP, lift: 6, big: false, queued: false, tick: 0, alert: 0, shake: 0, blink: 0 };
+      var SX = 1, DX = 10, MX = 18, TOP = H - 7, JIT = [0, 1, 0, 1, 1, 0, 0];
+      var m = { phase: 'idle', t: 48, n: 2, checked: false, x: DX, y: TOP, lift: 6, big: false, queued: false, tick: 0, alert: 0, shake: 0, blink: 0 };
       var go = function (phase, t) { m.phase = phase; m.t = t; };
-      s.enter = function () { m.alert = 12; };
+      s.enter = function () { if (!m.cool) m.alert = 12; m.cool = 60; };
       s.step = function () {
         m.tick++;
+        if (m.cool) m.cool--;
         if (m.alert) m.alert--;
         if (m.shake) m.shake--;
         if (m.blink) m.blink--; else if (Math.random() < 0.02) m.blink = 2;
         var p = m.phase;
         if (p === 'idle') {
           m.lift = s.hover ? 8 : 6;
-          if ((!s.hover || m.queued) && --m.t <= 0) { m.queued = false; go('down', 2); }
+          if (m.queued || (!s.hover && s.budget > 0)) {
+            if (--m.t <= 0) { if (!m.queued) s.budget--; m.queued = false; go('down', 2); }
+          }
         } else if (p === 'down') {
           m.lift = m.t === 2 ? 3 : 0;
           if (--m.t <= 0) {
             m.checked = true; m.shake = m.big ? 3 : 1;
-            spark(s, m.x + 3, TOP - 1, m.big ? 7 : 2, m.big ? 1.3 : 0.7);
+            spark(s, m.x + 3.5, TOP - 1, m.big ? 7 : 2, m.big ? 1.3 : 0.7);
             m.big = false; go('hold', 4);
           }
         } else if (p === 'hold') {
@@ -832,7 +842,7 @@
           if (--m.t <= 0) { m.n = 0; go('drop', 0); }
         } else if (p === 'drop') {
           m.y = Math.min(TOP, m.y + 2);
-          if (m.y === TOP) go('idle', m.queued ? 3 : 20 + rand(40));
+          if (m.y === TOP) go('idle', m.queued ? 3 : 90 + rand(90));
         }
         stepParts(s);
       };
@@ -851,16 +861,17 @@
         // The clerk faces the desk; the stamp hangs over the sheet's spot
         var man = m.blink ? SPR.blink : SPR.idle;
         blit(s, man, MX, H - 10, true);
-        var wig = s.hover && m.phase === 'idle' && !reduce ? ((m.tick >> 2) % 2 ? 1 : -1) : 0;
-        var stx = DX + 1 + wig, sty = TOP - 2 - m.lift;
+        var wig = s.hover && m.phase === 'idle' && !still ? ((m.tick >> 2) % 2 ? 1 : -1) : 0;
+        var stx = DX + 2 + wig, sty = TOP - 2 - m.lift;
         if (onPile) sty = TOP - 8;
         line(s, MX + 1, H - 5, stx + 1, sty + 1);
         blit(s, SPR.stamp, stx, sty);
-        if (m.alert || (reduce && s.hover)) blit(s, SPR.bang, MX + 5, H - 16);
+        if (m.alert || (still && s.hover)) blit(s, SPR.bang, MX + 5, H - 16);
         drawParts(s);
       };
+      s.near = function () { return true; };
       s.click = function () {
-        if (reduce) {
+        if (still) {
           if (!m.checked) m.checked = true; else { m.n = (m.n + 1) % 7; m.checked = false; }
           redraw(s); return;
         }
@@ -870,28 +881,30 @@
       };
     };
 
-    var scenes = [], raf = 0, last = 0, acc = 0, dpr = 1;
-    var live = function (s) { return s.on && s.seen && !document.hidden && !reduce; };
+    var scenes = [], timer = 0;
+    var live = function (s) { return s.on && s.seen && !document.hidden && !still; };
     var redraw = function (s) {
-      s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      s.ctx.clearRect(0, 0, s.w * P, H * P);
+      s.ctx.clearRect(0, 0, s.cv.width, s.cv.height);
       s.draw();
     };
-    var frame = function (now) {
-      raf = 0;
-      acc += Math.min(250, now - (last || now)); last = now;
-      var ticked = acc >= STEP;
-      while (acc >= STEP) { acc -= STEP; scenes.forEach(function (s) { if (live(s)) s.step(); }); }
-      if (ticked) scenes.forEach(function (s) { if (live(s)) redraw(s); });
-      if (scenes.some(live)) raf = requestAnimationFrame(frame); else last = acc = 0;
+    // A plain 12fps timer: rAF would wake 60 times a second to draw 12
+    var tick = function () {
+      timer = 0;
+      var any = false;
+      scenes.forEach(function (s) {
+        if (!live(s)) return;
+        s.step(); redraw(s); any = true;
+        if (s.hover) s.el.classList.toggle('is-near', s.near());   // the walker comes to the cursor
+      });
+      if (any) timer = setTimeout(tick, STEP);
     };
-    var kick = function () { if (!raf && scenes.some(live)) raf = requestAnimationFrame(frame); };
+    var kick = function () { if (!timer && scenes.some(live)) timer = setTimeout(tick, STEP); };
 
     var layout = function () {
       dpr = Math.min(2, window.devicePixelRatio || 1);
+      C = Math.max(1, Math.round(P * dpr));
       scenes.forEach(function (s) {
         s.el.classList.remove('is-off');
-        s.el.style.right = '';
         var r = s.el.getBoundingClientRect(), body = s.el.parentNode;
         var label = body.querySelector('.label'), prose = body.querySelector('.prose');
         var off = r.width < 10 * P;
@@ -900,50 +913,60 @@
           var txt = document.createRange(); txt.selectNodeContents(label);
           if (r.top < txt.getBoundingClientRect().bottom + 12) off = true;
         }
-        if (s.kind === 'stamper' && prose) {
-          // Short of room, lean into the page margin, never past 8px from the edge
-          var need = prose.getBoundingClientRect().right + 16 - r.left;
-          var spare = document.documentElement.clientWidth - r.right - 8;
-          if (need > spare) off = true;
-          else if (need > 0) { s.el.style.right = -need + 'px'; r = s.el.getBoundingClientRect(); }
-        }
+        // The clerk stays inside the content column, clear of the prose
+        if (s.kind === 'stamper' && prose && prose.getBoundingClientRect().right + 16 > r.left) off = true;
         s.on = !off;
         if (off) { s.el.classList.add('is-off'); return; }
-        s.w = Math.floor(r.width / P);
-        s.cv.width = Math.round(s.w * P * dpr); s.cv.height = Math.round(H * P * dpr);
-        s.cv.style.width = s.w * P + 'px';
+        var w = Math.floor(r.width * dpr / C);
+        if (w !== s.w || s.cv.height !== H * C) {
+          s.w = w;
+          s.cv.width = w * C; s.cv.height = H * C;
+          s.cv.style.width = w * C / dpr + 'px'; s.cv.style.height = H * C / dpr + 'px';
+        }
         if (s.fit) s.fit();
         redraw(s);
       });
       kick();
     };
+    var pending = 0;
+    var relayout = function () { if (!pending) pending = requestAnimationFrame(function () { pending = 0; layout(); }); };
 
     readColors();
     var seen = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { en.target.__pix.seen = en.isIntersecting; });
+      entries.forEach(function (en) {
+        var s = en.target.__pix;
+        if (en.isIntersecting && !s.seen) s.budget = BUDGET;   // fresh ambient moves per view
+        s.seen = en.isIntersecting;
+      });
       kick();
     }) : null;
     each(hooks, function (el) {
       var cv = document.createElement('canvas');
       el.appendChild(cv);
-      var s = { el: el, cv: cv, ctx: cv.getContext('2d'), kind: el.getAttribute('data-pix'), w: 0, parts: [], hover: false, hx: 0, on: false, seen: !seen };
+      var s = { el: el, cv: cv, ctx: cv.getContext('2d'), kind: el.getAttribute('data-pix'), w: 0, parts: [], hover: false, hx: 0, on: false, seen: !seen, budget: BUDGET };
       (s.kind === 'stamper' ? stamper : walker)(s);
       el.__pix = s;
       scenes.push(s);
-      var at = function (e) { s.hx = Math.floor((e.clientX - cv.getBoundingClientRect().left) / P); };
+      // Cursor position in sprite pixels; the hand shows only near the sprite
+      var at = function (e) {
+        s.hx = Math.floor((e.clientX - cv.getBoundingClientRect().left) * dpr / C);
+        el.classList.toggle('is-near', s.near());
+      };
       if (finePointer) {
-        el.addEventListener('mouseenter', function (e) { s.hover = true; at(e); s.enter(); if (reduce) redraw(s); });
+        el.addEventListener('mouseenter', function (e) { s.hover = true; at(e); s.enter(); if (still) redraw(s); });
         el.addEventListener('mousemove', at);
-        el.addEventListener('mouseleave', function () { s.hover = false; if (reduce) redraw(s); });
+        el.addEventListener('mouseleave', function () { s.hover = false; el.classList.remove('is-near'); if (still) redraw(s); });
       }
       el.addEventListener('click', function (e) { at(e); s.click(); kick(); });
       if (seen) seen.observe(el);
     });
     layout();
-    window.addEventListener('resize', layout);
+    window.addEventListener('resize', relayout);
     // Fonts settle the prose width; theme flips change the inks
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     document.addEventListener('visibilitychange', kick);
+    var onMotion = function () { still = rm.matches; scenes.forEach(function (s) { if (s.on) redraw(s); }); kick(); };
+    if (rm.addEventListener) rm.addEventListener('change', onMotion);
     new MutationObserver(function () { readColors(); scenes.forEach(function (s) { if (s.on) redraw(s); }); })
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
