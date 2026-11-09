@@ -49,7 +49,7 @@
     var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
     for (var i = 0; i < p.length; i += 4) {
       var l = p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11;
-      p[i] = l * 0.8 + 8; p[i + 1] = l * 0.8 + 8; p[i + 2] = l * 0.86 + 14;
+      l = l * 0.7 + 34; p[i] = l; p[i + 1] = l; p[i + 2] = l + 4;
     }
     x.putImageData(d, 0, 0);
     return g;
@@ -462,7 +462,7 @@
       var L = new Level(172);
       L.ground(0, 14, 9).ally('rhino', 6, [
         'Oh. A red thread. I haven\'t seen red since the spill.',
-        'Walk with ← → or A D. Jump with Space, and once more in mid-air. Swing your brush with X.',
+        coarse ? 'Walk with the arrow buttons. Jump with ▲, and once more in mid-air. Swing your brush with ✦.' : 'Walk with ← → or A D. Jump with Space, and once more in mid-air. Swing your brush with X.',
         'Shards glow where colour fell. Every one you carry back, the world remembers a little more.'
       ]).col(10, 6);
       L.shard(16, 6).ground(18, 30, 9).foe('blob', 25, 8).col(22, 5);
@@ -518,11 +518,11 @@
       L.ground(59, 72, 9).spikes(63, 65, 8).plat(63, 6, 3).shard(64, 4).foe('blob', 69, 8);
       L.mover(73, 8, 2, 1, 0, 2, 0.025);
       L.ground(78, 92, 9).ally('cat', 80, [
-        'He\'s at the top, beside his well. He\'ll tell you grey is calmer. Don\'t listen.',
+        'He\'s at the top of the keep, beside his inkwell. He\'ll tell you grey is calmer. Don\'t listen.',
         'When the ink rises, get high. When he sinks down tired, strike. And Pip, bring the colour home.'
       ]).foe('knight', 88, 7).torch(84, 7);
       L.ground(93, 118, 9).block(96, 7, 3, 2).block(100, 5, 3, 4).block(104, 3, 3, 6).block(108, 5, 3, 4).block(112, 7, 3, 2);
-      L.spikes(99, 99, 8).spikes(103, 103, 8).spikes(107, 107, 8).spikes(111, 111, 8).foe('wisp', 101, 2).shard(105, 1);
+      L.spikes(99, 99, 8).spikes(111, 111, 8).plat(103, 6, 1).plat(107, 6, 1).foe('wisp', 101, 2).shard(105, 1);
       L.ground(119, 134, 9).foe('knight', 124, 7).foe('knight', 130, 7).foe('bat', 128, 3).torch(121, 7);
       L.crumble(136, 8, 2);
       L.ground(139, 150, 9).foe('wisp', 145, 5).foe('blob', 148, 8).shard(144, 6);
@@ -534,13 +534,13 @@
   var STORY = {
     intro: [
       { k: 'Lumen, before', t: 'A valley that kept its colours', b: 'In Lumen, colour was passed hand to hand like a song: the blue of the river, the green of the hills, the red of a lantern left in a window.' },
-      { k: 'The spill', t: 'Then the Ink King tipped his well', b: 'Murk wanted the world quiet. He poured his great inkwell over the sky, and colour ran out of everything. The towns went grey. The rivers forgot their names.' },
-      { k: 'You', t: 'One thread was missed', b: 'A single red thread, tied around the neck of a small keeper called Pip. Gather the shards of colour Murk scattered. Climb to his keep. Break the well.' }
+      { k: 'The spill', t: 'Then the Ink King emptied his inkwell', b: 'Murk wanted the world quiet. He emptied his great inkwell into the sky, and colour ran out of everything. The towns went grey. The rivers forgot their names.' },
+      { k: 'You', t: 'One thread was missed', b: 'A single red thread, tied around the neck of a small keeper called Pip. Gather the shards of colour Murk scattered. Climb to his keep. Break the inkwell.' }
     ],
     levels: [
       { k: 'Chapter I', t: 'The Blue Ruins', b: 'The old capital still dreams in blue. Something heavy walks its halls.' },
       { k: 'Chapter II', t: 'The Ember Wastes', b: 'Past the ruins, the land burns low and orange and never quite goes out.' },
-      { k: 'Chapter III', t: 'The Ink Keep', b: 'Murk\'s castle drinks the light. At the top of it, the well.' }
+      { k: 'Chapter III', t: 'The Ink Keep', b: 'Murk\'s castle drinks the light. At the top of it, the inkwell.' }
     ],
     bosses: {
       golem: { n: 'The Grey Colossus', s: 'keeper of a library no one reads', win: ['The Colossus kneels. Moss, faintly green, creeps back over its shoulders.', 'Somewhere inside it, a thousand books remember their covers.'] },
@@ -548,7 +548,7 @@
       king: { n: 'Murk, the Ink King', s: 'who wanted the world quiet', pre: ['Colour is noise, little thread. Grey is rest.', 'Lie down. Let it be quiet.'], win: ['It was all... so loud...'] }
     },
     ending: [
-      { k: 'The well', t: 'It cracks down the middle', b: 'Colour runs out of it like a held breath let go.' },
+      { k: 'The inkwell', t: 'It cracks down the middle', b: 'Colour runs out of it like a held breath let go.' },
       { k: 'Lumen, after', t: 'Everything finds its way home', b: 'Blue finds the rivers. Green finds the hills. Red stays where it always was, tied around a small neck.' },
       { k: 'The end', t: 'Lumen is loud again', b: 'Thank you for playing. Made by hand, pixel by pixel, by Bedanta Mandal.' }
     ]
@@ -641,6 +641,7 @@
     var cv = el('canvas', 'rt-canvas', f); cv.width = W; cv.height = H; cv.setAttribute('aria-hidden', 'true');
     var ui = el('div', 'rt-ui', f);
     var bar = el('div', 'rt-bar', ui);
+    dom.pauseBtn = el('button', 'rt-icon rt-pausebtn', bar, '<span aria-hidden="true">II</span>'); dom.pauseBtn.type = 'button'; dom.pauseBtn.setAttribute('aria-label', 'Pause');
     dom.mute = el('button', 'rt-icon', bar); dom.mute.type = 'button';
     dom.close = el('button', 'rt-icon', bar, '<span aria-hidden="true">✕</span>'); dom.close.type = 'button'; dom.close.setAttribute('aria-label', 'Close game');
     dom.title = el('div', 'rt-title', ui);
@@ -650,6 +651,7 @@
     dom.banner = el('div', 'rt-banner', ui); dom.banner.hidden = true;
     dom.pause = el('div', 'rt-pause', ui); dom.pause.hidden = true;
     dom.touch = el('div', 'rt-touch', ui); dom.touch.hidden = true;
+    dom.rotate = el('p', 'rt-rotate', m, '<span aria-hidden="true">↻</span> Turn your phone sideways to play');
     dom.live = el('p', 'rt-sr', ui); dom.live.setAttribute('aria-live', 'polite');
     document.body.appendChild(m);
     dom.modal = m; dom.frame = f; dom.cv = cv; dom.ctx = cv.getContext('2d');
@@ -657,7 +659,7 @@
     setMute(AU.muted);
     dom.mute.addEventListener('click', function () { setMute(!AU.muted); });
     dom.close.addEventListener('click', close);
-    m.addEventListener('mousedown', function (e) { if (e.target === m) close(); });
+    dom.pauseBtn.addEventListener('click', function () { if (mode === 'play') setPause(true); else if (mode === 'pause') setPause(false); });
     m.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
     buildTouch();
   };
@@ -699,15 +701,26 @@
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
   };
+  // Touch: each finger maps to whichever button it is over, so a thumb can slide from one to the next
   var buildTouch = function () {
+    var fingers = {};
     var mkb = function (cls, label, act) {
       var b = el('button', 'rt-tb ' + cls, dom.touch, '<span aria-hidden="true">' + label + '</span>');
-      b.type = 'button'; b.setAttribute('aria-label', act); b.tabIndex = -1;
-      var down = function (e) { e.preventDefault(); if (!keys[act]) pressed[act] = true; keys[act] = true; if (act === 'jump' || act === 'attack') pressed.ok = true; };
-      var up = function (e) { e.preventDefault(); keys[act] = false; };
-      b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+      b.type = 'button'; b.setAttribute('aria-label', act); b.tabIndex = -1; b.dataset.act = act;
     };
     mkb('rt-tl', '◀', 'left'); mkb('rt-tr', '▶', 'right'); mkb('rt-tj', '▲', 'jump'); mkb('rt-ta', '✦', 'attack');
+    var sync = function () {
+      ['left', 'right', 'jump', 'attack'].forEach(function (a) {
+        var on = Object.keys(fingers).some(function (k) { return fingers[k] === a; });
+        if (on && !keys[a]) { pressed[a] = true; if (a === 'jump' || a === 'attack') pressed.ok = true; }
+        keys[a] = on;
+      });
+    };
+    var at = function (e) { var t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest && t.closest('.rt-tb'); return b ? b.dataset.act : null; };
+    dom.touch.addEventListener('pointerdown', function (e) { e.preventDefault(); fingers[e.pointerId] = at(e); sync(); });
+    dom.touch.addEventListener('pointermove', function (e) { if (e.pointerId in fingers) { var a = at(e); if (a !== fingers[e.pointerId]) { fingers[e.pointerId] = a; sync(); } } });
+    var lift = function (e) { delete fingers[e.pointerId]; sync(); };
+    dom.touch.addEventListener('pointerup', lift); dom.touch.addEventListener('pointercancel', lift);
   };
 
   /* ── World state ───────────────────────────────────────────────────── */
@@ -717,6 +730,7 @@
   var stats = { shards: 0, total: 0, deaths: 0, frames: 0 };
   var save = { level: 0 };
   try { save = JSON.parse(localStorage.getItem('rt-save')) || save; } catch (e) { /* storage off */ }
+  save.level = clamp(Math.floor(+save.level) || 0, 0, 2);
   var store = function () { try { localStorage.setItem('rt-save', JSON.stringify(save)); } catch (e) { /* storage off */ } };
 
   var artCache = {};
@@ -780,6 +794,7 @@
     li = i; TH = THEMES[i]; ART = worldArt(i); tiles = ART.tiles;
     L = LEVELS[i](); L.baked = bakeLevel();
     ents = []; parts = []; crum = {}; boss = null; arena = null;
+    if (dom.boss) { updateBossBar(); dom.banner.hidden = true; }
     movers = [];
     var shards = 0;
     L.ents.forEach(function (e) {
@@ -788,7 +803,7 @@
     });
     L.shardCount = shards; L.got = 0;
     L.allies.forEach(function (a) { a.met = false; });
-    ink = 0.6;
+    ink = 0.72;
     P = { x: L.start.x * T, y: L.start.y * T + 3, w: 8, h: 13, vx: 0, vy: 0, dir: 1, ground: false, coyote: 0, buffer: 0, air: 1, hp: 5, max: 5, inv: 0, atk: 0, cd: 0, hit: [], drop: 0, on: null, dead: 0, anim: 0, safe: null, cp: { x: L.start.x * T, y: L.start.y * T + 3 }, land: 0 };
     cam.x = 0; cam.y = ROWS * T - H;
     if (!resume) playMusic(TH.music);
@@ -806,10 +821,11 @@
 
   /* ── Player ────────────────────────────────────────────────────────── */
   var hurt = function (fromX, dmg) {
-    if (P.inv > 0 || P.dead) return;
+    if (P.inv > 0 || P.dead) return false;
     P.hp -= dmg || 1; P.inv = 80; P.vx = (P.x < fromX ? -1 : 1) * 2.4; P.vy = -3.2; P.knock = 14;
     SFX.hurt(); shakeBy(6); puff(P.x + 4, P.y + 6, 8, ['#e2433a', '#ffb3a8'], 1.4);
     if (P.hp <= 0) die();
+    return true;
   };
   var die = function () {
     P.dead = 70; stats.deaths++; SFX.die();
@@ -873,10 +889,10 @@
     });
     // spikes
     var sp = function (px, py) { return tileAt(px, py) === '^' && (py % T) > 8; };
-    if (sp(P.x + 2, P.y + P.h - 1) || sp(P.x + P.w - 3, P.y + P.h - 1)) { hurt(P.x + 4 - P.dir * 4); P.vy = -4.2; }
+    if (sp(P.x + 2, P.y + P.h - 1) || sp(P.x + P.w - 3, P.y + P.h - 1)) { if (hurt(P.x + 4 - P.dir * 4)) P.vy = -4.2; }
     // pits
     if (P.y > ROWS * T + 24) {
-      P.hp -= 1; stats.deaths += P.hp <= 0 ? 1 : 0;
+      P.hp -= 1;
       if (P.hp <= 0) { P.hp = 0; die(); P.y = ROWS * T; return; }
       var s = P.safe || P.cp; P.x = s.x; P.y = s.y; P.vx = P.vy = 0; P.inv = 60; SFX.hurt(); shakeBy(4);
     }
@@ -1075,7 +1091,7 @@
       b.max = b.hp = 16; b.w = 16; b.h = 12; b.x = A.x1 - 40; b.y = 40; b.hist = []; b.base = 0;
       b.box = function () { return { x: b.x - 8, y: b.y - 6, w: 18, h: 12 }; };
     } else {
-      b.max = b.hp = 22; b.w = 18; b.h = 30; b.x = A.x0 + 300; b.y = GY - 50; b.alpha = 0; b.spot = 2;
+      b.max = b.hp = 22; b.w = 18; b.h = 30; b.x = A.x0 + 300; b.y = GY - 44; b.alpha = 0; b.spot = 2;
       b.spots = [A.x0 + 56, A.x0 + 196, A.x0 + 336];
       b.box = function () { return { x: b.x + 2, y: b.y + 2, w: 18, h: 30 }; };
     }
@@ -1151,7 +1167,7 @@
         if (b.t > (enraged ? 90 : 120)) { b.st = 'rise'; b.t = 0; }
       } else if (b.st === 'rise') {
         b.y = lerp(b.y, 50, 0.06); b.x = lerp(b.x, (A.x0 + A.x1) / 2, 0.03);
-        if (b.t > 50) { b.st = 'fly'; b.t = 1; b.base = b.t; }
+        if (b.t > 50) { b.st = 'fly'; b.t = 1; b.blend = 60; }
       }
       b.hist.unshift({ x: b.x, y: b.y }); if (b.hist.length > 120) b.hist.pop();
       if (b.st !== 'rest' && overlap(b.box(), P)) hurt(b.x);
@@ -1166,16 +1182,22 @@
           var vx = clamp((P.x - b.x) / 60, -2.4, 2.4);
           ents.push({ type: 'orb', proj: true, x: b.x + 7, y: b.y + 12, w: 8, h: 8, vx: vx, vy: -3.2, bounce: 0, life: 300, harm: 1, t: 0 }); SFX.fire();
         }
-        if (b.t > 100) { b.t = 0; var blobs = ents.filter(function (e) { return e.type === 'blob' && !e.dead; }).length; b.st = blobs < 2 && R() < 0.4 ? 'summon' : 'vanish'; }
+        if (b.t > 100) { b.t = 0; var blobs = ents.filter(function (e) { return e.type === 'blob' && !e.dead; }).length; var rr = R(); b.st = blobs < 2 && rr < 0.35 ? 'summon' : rr < 0.7 ? 'tired' : 'vanish'; }
       } else if (b.st === 'summon') {
         if (b.t === 30) { [-40, 40].forEach(function (o) { var e = spawn({ type: 'blob', x: clamp(b.x + o, A.x0 + 20, A.x1 - 30), y: GY - T }); e.vy = -2; ents.push(e); puff(e.x + 6, e.y + 4, 10, ['#2b2340', '#8f7fc0'], 1.2); }); }
         if (b.t > 60) { b.st = 'vanish'; b.t = 0; }
       } else if (b.st === 'vanish') {
         b.alpha = Math.max(0, b.alpha - 0.06);
-        if (b.alpha <= 0) { var ns; do { ns = Math.floor(R() * 3); } while (ns === b.spot); b.spot = ns; b.x = b.spots[ns]; b.y = GY - 50; b.st = 'appear'; b.t = 0; }
+        if (b.alpha <= 0) { var ns; do { ns = Math.floor(R() * 3); } while (ns === b.spot); b.spot = ns; b.x = b.spots[ns]; b.y = GY - 44; b.st = 'appear'; b.t = 0; }
       } else if (b.st === 'flood') {
         b.y = lerp(b.y, 26, 0.08);
-        if (b.t === 40) { var from = P.x < (A.x0 + A.x1) / 2 ? 1 : -1; ents.push({ type: 'wave', proj: true, x: from > 0 ? A.x1 - 10 : A.x0 - 20, y: GY - 14, w: 30, h: 14, vx: -from * 2.1, life: 400, harm: 1, t: 0 }); SFX.boom(); }
+        if (b.t === 10) b.from = P.x < (A.x0 + A.x1) / 2 ? 1 : -1;
+        if (b.t > 10 && b.t < 40) {      // the wave is coming: ink bubbles and a rumble at its edge
+          var ex2 = b.from > 0 ? Math.min(A.x1 - 6, cam.x + W - 6) : Math.max(A.x0 + 6, cam.x + 6);
+          if (b.t % 3 === 0) parts.push({ x: ex2 + (R() - 0.5) * 8, y: GY - 2, vx: 0, vy: -1 - R(), g: 0.06, life: 18, c: R() < 0.5 ? '#8f7fc0' : '#16121f', s: 2 });
+          shakeBy(1.5);
+        }
+        if (b.t === 40) { var from = b.from; ents.push({ type: 'wave', proj: true, x: from > 0 ? A.x1 - 10 : A.x0 - 20, y: GY - 14, w: 30, h: 14, vx: -from * 2.1, life: 400, harm: 1, t: 0 }); SFX.boom(); }
         if (b.t > 150) { b.st = 'tired'; b.t = 0; }
       } else if (b.st === 'tired') {
         b.y = lerp(b.y, GY - 34, 0.08);
@@ -1188,7 +1210,8 @@
   var wyrmPath = function (b, intro) {
     var A = arena, cx = (A.x0 + A.x1) / 2, t = b.t + (intro ? 0 : 140);
     var nx = cx + Math.sin(t * 0.017) * 150, ny = 44 + Math.sin(t * 0.041) * 16;
-    b.dir = nx > b.x ? 1 : -1; b.x = nx; b.y = ny;
+    b.dir = nx > b.x ? 1 : -1;
+    if (b.blend > 0) { b.blend--; b.x = lerp(b.x, nx, 0.1); b.y = lerp(b.y, ny, 0.1); } else { b.x = nx; b.y = ny; }
     if (intro) { b.hist.unshift({ x: b.x, y: b.y }); if (b.hist.length > 120) b.hist.pop(); }
   };
 
@@ -1223,6 +1246,7 @@
   var bossDefeated = function () {
     var info = STORY.bosses[L.boss];
     boss = null; updateBossBar(); SFX.win();
+    if (L.boss === 'king') { L.wellBroken = true; shakeBy(8); SFX.boom(); }
     mode = 'restore'; restoreT = 0; say(info.n + ' is free.');
     var next = function () {
       if (li < LEVELS.length - 1) {
@@ -1234,14 +1258,18 @@
         cards(STORY.ending, showEnd);
       }
     };
-    setTimeout(function () { talk(L.boss === 'king' ? { name: 'Murk', murk: true } : null, info.win, next); }, 2400);
+    later(function () { talk(L.boss === 'king' ? { name: 'Murk', murk: true } : null, info.win, next); }, 2400);
   };
   var restoreT = 0;
+  // Every open, close and return to the title starts a new session; timers from an old one do nothing
+  var session = 0;
+  var later = function (fn, ms) { var s0 = session; return setTimeout(function () { if (s0 === session) fn(); }, ms); };
 
   /* ── Overlays: title, story cards, dialogue, banner, pause, end ───── */
   var showTitle = function () {
+    session++; cardQ = []; talkQ = []; cardDone = null; talkDone = null;
     mode = 'title';
-    loadLevel(0, true); stopMusic();
+    loadLevel(0, true); stopMusic(); ink = 0.25;
     hideAll();
     var cont = save.level > 0;
     dom.title.hidden = false;
@@ -1253,13 +1281,17 @@
         '<button type="button" class="rt-cta" data-act="new">' + (cont ? 'New journey' : 'Begin') + '</button>' +
         (cont ? '<button type="button" class="rt-cta rt-ghost" data-act="cont">Continue: Chapter ' + ['I', 'II', 'III'][save.level] + '</button>' : '') +
       '</div>' +
+      '<p class="rt-keys"><button type="button" class="rt-sound" data-act="sound" aria-pressed="' + (!AU.muted) + '">Sound ' + (AU.muted ? 'off' : 'on') + '</button></p>' +
       '<p class="rt-keys">' + (coarse ? 'Use the on-screen buttons' : '<b>← →</b> move · <b>Space</b> jump, twice · <b>X</b> brush · <b>Esc</b> pause · <b>M</b> sound') + '</p>';
     dom.title.querySelector('[data-act="new"]').addEventListener('click', function () { audioInit(); stats = { shards: 0, total: 0, deaths: 0, frames: 0 }; startStory(0, true); });
+    var snd = dom.title.querySelector('[data-act="sound"]');
+    snd.addEventListener('click', function () { setMute(!AU.muted); snd.textContent = 'Sound ' + (AU.muted ? 'off' : 'on'); snd.setAttribute('aria-pressed', String(!AU.muted)); });
     var c = dom.title.querySelector('[data-act="cont"]');
     if (c) c.addEventListener('click', function () { audioInit(); stats = { shards: 0, total: 0, deaths: 0, frames: 0 }; startStory(save.level, false); });
-    setTimeout(function () { var b = dom.title.querySelector('button'); if (b) b.focus(); }, 30);
+    later(function () { var b = dom.title.querySelector('button'); if (b) b.focus(); }, 30);
   };
   var startStory = function (lvl, intro) {
+    if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume();
     dom.title.hidden = true;
     playMusic({ root: 57, mode: 'dorian', prog: [0, 3, 4, 0], tempo: 76, seed: 41 });
     var seq = (intro ? STORY.intro : []).concat([STORY.levels[lvl]]);
@@ -1308,13 +1340,14 @@
     dom.banner.innerHTML = '<p class="rt-banner-n">' + n + '</p><p class="rt-banner-s">' + s + '</p>';
     dom.banner.classList.remove('is-out');
     clearTimeout(banner.t1); clearTimeout(banner.t2);
-    banner.t1 = setTimeout(function () { dom.banner.classList.add('is-out'); }, 2200);
-    banner.t2 = setTimeout(function () { dom.banner.hidden = true; }, 2900);
+    banner.t1 = later(function () { dom.banner.classList.add('is-out'); }, 2200);
+    banner.t2 = later(function () { dom.banner.hidden = true; }, 2900);
   };
   var setPause = function (on) {
     if (on) {
       if (mode !== 'play') return;
       mode = 'pause'; dom.pause.hidden = false; dom.touch.hidden = true;
+      if (AU.ctx && AU.ctx.state === 'running') AU.ctx.suspend();
       dom.pause.innerHTML = '<p class="rt-kick">Paused</p><h2 class="rt-h rt-h-card">' + TH.name + '</h2>' +
         '<div class="rt-actions rt-col"><button type="button" class="rt-cta" data-act="resume">Resume</button>' +
         '<button type="button" class="rt-cta rt-ghost" data-act="restart">Restart chapter</button>' +
@@ -1323,7 +1356,7 @@
       dom.pause.querySelector('[data-act="restart"]').addEventListener('click', function () { dom.pause.hidden = true; loadLevel(li); mode = 'play'; dom.touch.hidden = !coarse; dom.frame.focus(); });
       dom.pause.querySelector('[data-act="quit"]').addEventListener('click', function () { showTitle(); });
       dom.pause.querySelector('button').focus();
-    } else { mode = 'play'; dom.pause.hidden = true; dom.touch.hidden = !coarse; dom.frame.focus(); }
+    } else { mode = 'play'; dom.pause.hidden = true; dom.touch.hidden = !coarse; dom.frame.focus(); if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume(); }
   };
   var showEnd = function () {
     mode = 'end'; hideAll();
@@ -1342,7 +1375,7 @@
   /* ── Update ────────────────────────────────────────────────────────── */
   var update = function () {
     tick++;
-    if (pressed.pause) { if (mode === 'play') setPause(true); else if (mode === 'pause') setPause(false); else if (mode === 'title') close(); }
+    if (pressed.pause) { if (mode === 'play') setPause(true); else if (mode === 'pause') setPause(false); else { close(); pressed = {}; return; } }
     if (mode === 'card' && (pressed.ok)) nextCard();
     if (mode === 'talk') {
       if (pressed.ok) advanceTalk();
@@ -1418,7 +1451,7 @@
     ctx.drawImage(A.sky[0], 0, 0);
     if (ink > 0.01) { ctx.globalAlpha = ink; ctx.drawImage(A.sky[1], 0, 0); ctx.globalAlpha = 1; }
     var camSave = cam.x;
-    cam.x = camSave + tick * 0.08 / 0.1;
+    cam.x = camSave + (reduce ? 0 : tick * 0.08 / 0.1);
     layer(A.clouds, 0.1, 0);
     cam.x = camSave;
     // birds
@@ -1433,9 +1466,11 @@
     layer(A.far, 0.22, yoff * 0.2);
     layer(A.mid, 0.45, yoff * 0.45);
     layer(A.near, 0.7, yoff * 0.7);
+    var nb = Math.round(H + yoff * 0.7); if (nb < H) { ctx.fillStyle = TH.near; ctx.fillRect(0, nb - 1, W, H - nb + 1); }
     // ambient: motes, embers, stars twinkling
-    if (TH.embers) for (var ei = 0; ei < 26; ei++) { var ex = ((ei * 53 - cam.x * 0.6 + Math.sin(tick * 0.01 + ei) * 20) % 340 + 340) % 340 - 10, ey = H - ((tick * (0.3 + (ei % 5) * 0.08) + ei * 41) % (H + 20)); ctx.fillStyle = ei % 3 ? '#ffb347' : '#ffe08a'; ctx.fillRect(Math.round(ex), Math.round(ey), 1, ei % 4 ? 1 : 2); }
-    if (TH.motes) for (var mi = 0; mi < 16; mi++) { var mx = ((mi * 71 - cam.x * 0.5 + Math.sin(tick * 0.013 + mi) * 14) % 340 + 340) % 340 - 10, my = 40 + ((mi * 37 + Math.sin(tick * 0.02 + mi * 2) * 10) % 100); if ((tick + mi * 13) % 90 < 60) { ctx.fillStyle = TH.motes; ctx.fillRect(Math.round(mx), Math.round(my), 1, 1); } }
+    var at2 = reduce ? 0 : tick;
+    if (TH.embers) for (var ei = 0; ei < 26; ei++) { var ex = ((ei * 53 - cam.x * 0.6 + Math.sin(at2 * 0.01 + ei) * 20) % 340 + 340) % 340 - 10, ey = H - ((at2 * (0.3 + (ei % 5) * 0.08) + ei * 41) % (H + 20)); ctx.fillStyle = ei % 3 ? '#ffb347' : '#ffe08a'; ctx.fillRect(Math.round(ex), Math.round(ey), 1, ei % 4 ? 1 : 2); }
+    if (TH.motes) for (var mi = 0; mi < 16; mi++) { var mx = ((mi * 71 - cam.x * 0.5 + Math.sin(at2 * 0.013 + mi) * 14) % 340 + 340) % 340 - 10, my = 40 + ((mi * 37 + Math.sin(at2 * 0.02 + mi * 2) * 10) % 100); if ((tick + mi * 13) % 90 < 60) { ctx.fillStyle = TH.motes; ctx.fillRect(Math.round(mx), Math.round(my), 1, 1); } }
     if (TH.stars) for (var si = 0; si < 10; si++) { if ((tick + si * 37) % 120 < 8) { ctx.fillStyle = '#fff4d6'; var tx2 = (si * 131) % W, ty2 = (si * 17) % 70; ctx.fillRect(tx2 - 1, ty2, 3, 1); ctx.fillRect(tx2, ty2 - 1, 1, 3); } }
     // tiles
     var cx = Math.round(cam.x), cy = Math.round(cam.y);
@@ -1460,6 +1495,7 @@
       ctx.fillStyle = '#ff7a3a'; ctx.fillRect(X, Y + 1 - fl % 2, 3, 4); ctx.fillStyle = '#ffd36b'; ctx.fillRect(X + 1, Y + 2, 1, 2 + (fl === 2 ? 1 : 0));
       ctx.drawImage(GLOW, X - 14, Y - 11 + (fl === 1 ? 1 : 0));
     });
+    if (L.boss === 'king') drawWell();
     // guides
     L.allies.forEach(function (a) {
       var img = ALLY[a.sp].img, gy = GY;
@@ -1541,6 +1577,22 @@
     }
     if (mode === 'title' || mode === 'card' || mode === 'end') { ctx.fillStyle = 'rgba(8,6,14,0.45)'; ctx.fillRect(0, 0, W, H); }
   };
+  var drawWell = function () {
+    var X = Math.round((L.arenaB - 4) * T - cam.x), Y = Math.round(GY - cam.y);
+    if (X < -40 || X > W + 10) return;
+    var px = function (a, b, w, h, c) { ctx.fillStyle = c; ctx.fillRect(X + a, Y + b, w, h); };
+    px(2, -4, 28, 4, '#2c2350');                         // plinth
+    px(5, -26, 22, 22, '#16121f'); px(3, -22, 26, 14, '#16121f');
+    px(4, -21, 1, 10, '#4b3a78'); px(6, -25, 1, 18, '#3a2c5c');
+    px(9, -32, 14, 6, '#16121f'); px(8, -33, 16, 2, '#4b3a78');   // neck and rim
+    if (!L.wellBroken) {
+      px(10, -32, 12, 1, '#8f7fc0');                     // ink brimming at the lip
+      var d = Math.floor(tick / 6) % 12; px(22, -30 + d, 1, 2, '#16121f');
+    } else {
+      [[15, -31], [16, -29], [15, -27], [17, -25], [16, -23], [18, -21], [17, -19], [19, -17], [18, -15], [19, -13], [20, -11]].forEach(function (q) { px(q[0], q[1], 1, 2, '#ffd36b'); });
+      if (tick % 4 === 0) parts.push({ x: X + cam.x + 18, y: Y + cam.y - 16, vx: (R() - 0.3) * 0.8, vy: -0.6 - R() * 0.6, g: 0.02, life: 40, c: ['#5aa9ff', '#62d36e', '#ffc94a', '#ff7fb0', '#e2433a'][Math.floor(R() * 5)], s: 1 });
+    }
+  };
   var drawBoss = function () {
     var b = boss, f = b.dir > 0 ? 0 : 1, wht = b.flash && b.flash % 4 < 2;
     if (b.kind === 'golem') {
@@ -1600,7 +1652,10 @@
       heroFrame('runA', HEAD, TORSO_A, 'a'); heroFrame('runB', HEAD, TORSO_B, 'b'); heroFrame('runC', HEAD, TORSO_A, 'c');
       heroFrame('jump', HEAD, TORSO_B, 'jump'); heroFrame('fall', HEAD, TORSO_UP, 'jump');
       document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey);
-      document.addEventListener('visibilitychange', function () { if (document.hidden && mode === 'play') setPause(true); });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden || dom.modal.hidden) return;
+        if (mode === 'play') setPause(true); else if (AU.ctx && AU.ctx.state === 'running') AU.ctx.suspend();
+      });
     }
     dom.modal.hidden = false;
     document.documentElement.classList.add('rt-open');
@@ -1610,7 +1665,7 @@
   };
   var close = function () {
     if (!dom.modal || dom.modal.hidden) return;
-    dom.modal.hidden = true;
+    dom.modal.hidden = true; session++;
     document.documentElement.classList.remove('rt-open');
     stopLoop(); stopMusic();
     if (AU.ctx && AU.ctx.state === 'running') AU.ctx.suspend();
@@ -1622,6 +1677,8 @@
     go: function (i, toBoss) { audioInit(); hideAll(); loadLevel(i); mode = 'play'; if (toBoss) { P.x = (L.arenaA - 2) * T; P.y = GY - P.h - 1; P.cp = { x: P.x, y: P.y }; } },
     state: function () { return { mode: mode, level: li, hp: P && P.hp, x: P && P.x, boss: boss && { kind: boss.kind, hp: boss.hp, st: boss.st }, ents: ents.length, shards: L && L.got }; },
     hurtBoss: function (n) { if (boss) { boss.hurtable = true; hitBoss(n || 1); } },
-    god: function () { P.max = 99; P.hp = 99; }
+    god: function () { P.max = 99; P.hp = 99; },
+    place: function (tx, ty) { P.x = tx * T + 4; P.y = ty * T - P.h; P.vx = P.vy = 0; },
+    ui: function () { return { boss: !dom.boss.hidden, talk: !dom.talk.hidden, card: !dom.card.hidden, title: !dom.title.hidden, open: !dom.modal.hidden }; }
   };
 })();

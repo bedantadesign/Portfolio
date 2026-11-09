@@ -1110,6 +1110,12 @@
      Red Thread lives in game.js, which loads only when Play is pressed, so
      the page pays nothing for it until then. */
   var playBtn = document.querySelector('[data-game]');
+  // Warm the file when someone reaches for the button
+  var warm = function () {
+    if (warm.done) return; warm.done = true;
+    var l = document.createElement('link'); l.rel = 'prefetch'; l.href = playBtn.getAttribute('data-game'); document.head.appendChild(l);
+  };
+  if (playBtn) { playBtn.addEventListener('pointerenter', warm); playBtn.addEventListener('focus', warm); }
   if (playBtn) playBtn.addEventListener('click', function () {
     if (window.RedThread) { window.RedThread.open(playBtn); return; }
     if (playBtn.getAttribute('aria-busy') === 'true') return;
@@ -1117,7 +1123,13 @@
     var s = document.createElement('script');
     s.src = playBtn.getAttribute('data-game');
     s.onload = function () { playBtn.removeAttribute('aria-busy'); if (window.RedThread) window.RedThread.open(playBtn); };
-    s.onerror = function () { playBtn.removeAttribute('aria-busy'); };
+    s.onerror = function () {
+      playBtn.removeAttribute('aria-busy');
+      s.remove();
+      var name = playBtn.querySelector('.foot-play-name'), was = name.textContent;
+      name.textContent = 'couldn\u2019t load, try again';
+      setTimeout(function () { name.textContent = was; }, 3000);
+    };
     document.head.appendChild(s);
   });
 
