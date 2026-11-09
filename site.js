@@ -1106,6 +1106,21 @@
     if (mq.addEventListener) mq.addEventListener('change', onTheme);
   })();
 
+  /* ── Footer game ───────────────────────────────────────────────────────
+     Red Thread lives in game.js, which loads only when Play is pressed, so
+     the page pays nothing for it until then. */
+  var playBtn = document.querySelector('[data-game]');
+  if (playBtn) playBtn.addEventListener('click', function () {
+    if (window.RedThread) { window.RedThread.open(playBtn); return; }
+    if (playBtn.getAttribute('aria-busy') === 'true') return;
+    playBtn.setAttribute('aria-busy', 'true');
+    var s = document.createElement('script');
+    s.src = playBtn.getAttribute('data-game');
+    s.onload = function () { playBtn.removeAttribute('aria-busy'); if (window.RedThread) window.RedThread.open(playBtn); };
+    s.onerror = function () { playBtn.removeAttribute('aria-busy'); };
+    document.head.appendChild(s);
+  });
+
   /* ── Footer year ───────────────────────────────────────────────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();

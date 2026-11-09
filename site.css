@@ -485,9 +485,28 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ── Footer ────────────────────────────────────────────────────────────── */
 .site-foot { border-top: 1px solid var(--line-strong); }
 .site-foot .wrap {
-  display: flex; justify-content: space-between; align-items: center; gap: var(--gap);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--gap);
   padding-top: 22px; padding-bottom: 22px; font-size: var(--fs-sm); color: var(--ink-2);
 }
+.site-foot .to-top { justify-self: end; }
+
+/* Play button: centre of the footer strip; opens Red Thread (game.js) */
+.foot-play {
+  justify-self: center; display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 14px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+.foot-play:hover { border-color: var(--ink); background: var(--accent-soft); }
+.foot-play-tri {
+  width: 0; height: 0; border-left: 8px solid var(--accent);
+  border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  transition: transform var(--t-med) var(--ease-out);
+}
+.foot-play:hover .foot-play-tri { transform: translateX(2px); }
+.foot-play-name { font-family: var(--serif); font-style: italic; font-size: 1.12em; }
+.foot-play[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .foot-play-tri { transition: none; } }
 .to-top { display: inline-flex; align-items: center; gap: 8px; transition: color var(--t-fast) ease; }
 .to-top:hover { color: var(--ink); }
 .to-top span { display: inline-block; transition: transform var(--t-med) var(--ease-out); }
@@ -522,6 +541,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .xp-when { order: -1; }
   .xp-body > .label { display: none; }
   .xp-pix { display: none; }
+  .site-foot .wrap { grid-template-columns: 1fr auto; row-gap: 16px; }
+  .foot-play { grid-column: 1 / -1; grid-row: 1; }
   .work-row { grid-template-columns: minmax(0, 1fr) 76px; row-gap: 8px; align-items: start; }
   .work-idx { grid-column: 1; grid-row: 1; }
   .work-title { grid-column: 1; grid-row: 2; }
@@ -889,3 +910,110 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .cs-stats { break-inside: avoid; }
   .cs-stats dd:not(.cs-stats-note) { font-size: 16pt; }
 }
+
+/* ── Red Thread: the footer game's modal (markup built by game.js) ─────────
+   Always dark, whatever the site theme: it's a stage. Text is DOM, set in the
+   site's own faces and sized in container units so it scales with the frame;
+   the canvas is 320×180 pixels scaled up crisp. */
+html.rt-open { overflow: hidden; }
+.rt-modal {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  padding: 16px; background: rgba(8, 7, 12, 0.9);
+}
+.rt-modal[hidden] { display: none; }
+.rt-frame {
+  position: relative; width: min(100%, calc((100vh - 32px) * 16 / 9), 1440px); aspect-ratio: 16 / 9;
+  container-type: inline-size; overflow: hidden; border-radius: 6px; outline: none;
+  background: #0b0a12; color: #f3eee6; font-family: var(--sans);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.rt-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.rt-ui { position: absolute; inset: 0; pointer-events: none; }
+.rt-ui > * { pointer-events: auto; }
+.rt-ui [hidden] { display: none !important; }
+.rt-ui button { font: inherit; color: inherit; cursor: pointer; }
+.rt-ui button:focus-visible { outline: 2px solid #ff6a5e; outline-offset: 3px; }
+.rt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.rt-bar { position: absolute; top: 1.6cqw; right: 1.6cqw; display: flex; gap: 0.8cqw; z-index: 3; }
+.rt-icon {
+  width: max(30px, 3.4cqw); height: max(30px, 3.4cqw); border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(12, 10, 20, 0.5);
+  font-size: max(13px, 1.5cqw); line-height: 1; display: grid; place-items: center;
+}
+.rt-icon:hover { border-color: rgba(255, 255, 255, 0.6); }
+
+.rt-title, .rt-pause {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 6cqw; gap: 1.6cqw;
+}
+.rt-pause { background: rgba(8, 6, 14, 0.62); }
+.rt-kick { font-size: max(10px, 1.15cqw); letter-spacing: 0.22em; text-transform: uppercase; color: #ff8a7e; }
+.rt-h { font-family: var(--serif); font-weight: 400; font-size: 8.4cqw; line-height: 0.95; letter-spacing: -0.02em; color: #fbf6ec; text-shadow: 0 0.3cqw 0 rgba(0, 0, 0, 0.35); }
+.rt-h em { color: #ff6a5e; }
+.rt-h-card { font-size: 5cqw; }
+.rt-sub { max-width: 52cqw; font-size: max(12px, 1.7cqw); line-height: 1.5; color: #d9d2c6; }
+.rt-actions { display: flex; gap: 1.2cqw; margin-top: 1cqw; flex-wrap: wrap; justify-content: center; }
+.rt-col { flex-direction: column; }
+.rt-cta {
+  min-width: 16cqw; padding: 1.1cqw 2.4cqw; border-radius: 999px; border: 1px solid #ff6a5e;
+  background: #e2433a; font-size: max(12px, 1.5cqw); color: #fff !important;
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) ease;
+}
+.rt-cta:hover { background: #f05046; transform: translateY(-1px); }
+.rt-ghost { background: rgba(12, 10, 20, 0.45); border-color: rgba(255, 255, 255, 0.3); }
+.rt-ghost:hover { background: rgba(12, 10, 20, 0.7); border-color: rgba(255, 255, 255, 0.7); }
+.rt-keys { margin-top: 1.2cqw; font-size: max(10px, 1.15cqw); color: #b9b1a4; }
+.rt-keys b { font-weight: 600; color: #f3eee6; }
+.rt-stats { display: flex; gap: 3cqw; font-size: max(11px, 1.3cqw); color: #b9b1a4; text-transform: uppercase; letter-spacing: 0.14em; }
+.rt-stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 3.6cqw; letter-spacing: 0; text-transform: none; color: #fbf6ec; }
+
+.rt-card {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 7cqw; cursor: pointer;
+  background: radial-gradient(ellipse at center, rgba(10, 8, 18, 0.55), rgba(6, 5, 10, 0.88));
+}
+.rt-card-in { display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; animation: rt-rise 0.7s var(--ease-out) both; }
+.rt-body { max-width: 56cqw; font-family: var(--serif); font-size: max(14px, 2.3cqw); line-height: 1.38; color: #e9e2d6; }
+.rt-hint { margin-top: 1.4cqw; font-size: max(10px, 1.1cqw); letter-spacing: 0.16em; text-transform: uppercase; color: #8d8578; animation: rt-pulse 2s ease-in-out infinite; }
+.rt-skip { position: absolute; left: 1.6cqw; top: 1.6cqw; padding: 0.6cqw 1.4cqw; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(12, 10, 20, 0.5); font-size: max(11px, 1.15cqw); }
+
+.rt-talk {
+  position: absolute; left: 4cqw; right: 4cqw; bottom: 3cqw; display: flex; gap: 2cqw; align-items: center;
+  padding: 1.6cqw 2.2cqw; cursor: pointer; border-radius: 4px;
+  background: rgba(10, 8, 18, 0.88); border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35); animation: rt-rise 0.35s var(--ease-out) both;
+}
+.rt-face { flex: none; width: 8cqw; height: auto; image-rendering: pixelated; background: rgba(255, 255, 255, 0.06); border-radius: 3px; }
+.rt-talk-in { position: relative; flex: 1; min-height: 6cqw; }
+.rt-name { font-size: max(10px, 1.1cqw); letter-spacing: 0.2em; text-transform: uppercase; color: #ff8a7e; margin-bottom: 0.5cqw; }
+.rt-line { font-size: max(13px, 1.9cqw); line-height: 1.45; color: #f3eee6; }
+.rt-narr .rt-line { font-family: var(--serif); font-style: italic; font-size: max(14px, 2.2cqw); }
+.rt-more { position: absolute; right: 0; bottom: -0.4cqw; font-size: max(9px, 1cqw); color: #ff8a7e; opacity: 0; }
+.rt-talk.is-done .rt-more { opacity: 1; animation: rt-bob 0.9s ease-in-out infinite; }
+
+.rt-boss { position: absolute; top: 2.4cqw; left: 50%; transform: translateX(-50%); width: 42cqw; text-align: center; }
+.rt-boss-n { display: block; font-family: var(--serif); font-style: italic; font-size: max(12px, 1.8cqw); color: #fbf6ec; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); margin-bottom: 0.6cqw; }
+.rt-boss-bar { display: block; height: max(5px, 0.7cqw); background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(0, 0, 0, 0.5); }
+.rt-boss-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(#ff6a5e, #c2302a); transition: width 0.25s ease-out; }
+
+.rt-banner { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none !important; transition: opacity 0.7s ease; }
+.rt-banner.is-out { opacity: 0; }
+.rt-banner-n { font-family: var(--serif); font-size: 6cqw; color: #fbf6ec; text-shadow: 0 0.4cqw 0 rgba(0, 0, 0, 0.45); animation: rt-rise 0.8s var(--ease-out) both; }
+.rt-banner-s { font-family: var(--serif); font-style: italic; font-size: max(13px, 2cqw); color: #ffb3a8; animation: rt-rise 0.8s 0.15s var(--ease-out) both; }
+
+.rt-touch { position: absolute; inset: auto 0 0 0; height: 0; }
+.rt-tb {
+  position: absolute; bottom: 3cqw; width: max(48px, 9cqw); height: max(48px, 9cqw); border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(12, 10, 20, 0.42); font-size: max(16px, 2.6cqw);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.rt-tl { left: 3cqw; } .rt-tr { left: calc(5cqw + max(48px, 9cqw)); }
+.rt-ta { right: 3cqw; } .rt-tj { right: calc(5cqw + max(48px, 9cqw)); bottom: 7cqw; }
+
+@keyframes rt-rise { from { opacity: 0; transform: translateY(1.2cqw); } to { opacity: 1; transform: none; } }
+@keyframes rt-pulse { 50% { opacity: 0.4; } }
+@keyframes rt-bob { 50% { transform: translateY(0.4cqw); } }
+@media (prefers-reduced-motion: reduce) {
+  .rt-card-in, .rt-talk, .rt-banner-n, .rt-banner-s, .rt-hint, .rt-talk.is-done .rt-more { animation: none; }
+}
+@media print { .rt-modal, .foot-play { display: none !important; } }
