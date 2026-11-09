@@ -333,7 +333,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    Row columns (1fr 2fr 1fr) and body columns (1fr 3fr) share their first
    track, so the company name and the description start on the same line. */
 .xp-list { list-style: none; }
-.xp { border-bottom: 1px solid var(--line); padding: clamp(18px, 2.2vw, 28px) 0; }
+.xp { --xp-pad: clamp(18px, 2.2vw, 28px); border-bottom: 1px solid var(--line); padding: var(--xp-pad) 0; }
 .xp-row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--gap); align-items: baseline;
@@ -355,7 +355,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    room under the label. */
 .xp-body { position: relative; }
 .xp-pix {
-  position: absolute; bottom: calc(-1 * clamp(18px, 2.2vw, 28px)); height: 66px; grid-row: 1 / 2;
+  position: absolute; bottom: calc(-1 * var(--xp-pad)); height: 66px; grid-row: 1 / 2;
   display: flex; align-items: flex-end; -webkit-tap-highlight-color: transparent;
 }
 .xp-pix canvas { display: block; flex: none; }

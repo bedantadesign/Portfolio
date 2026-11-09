@@ -707,11 +707,11 @@
         legs: { idle: '.o.o....o.o..', a: 'o...o..o...o.', b: '..oo.....oo..', jump: 'o..........o.' },
         trick: 'heart'
       },
-      parrot: {   // green parrot that "talks" (Techix: AI voice interviews)
-        pal: { g: '#43a047', r: '#e53935', b: '#1e88e5', y: '#fbc02d', k: EYE },
-        body: ['..ggg...', '.ggggg..', '.gggkgyy', '.ggggg.y', '..rrgg..', '.brrgg..', 'bbrrgg..', 'bb.rr...', 'b.......'],
-        eye: [2, '.gggggyy'],
-        legs: { idle: '...y.y..', jump: '..y...y.' },
+      parrot: {   // rose-ringed parakeet that "talks" (Techix: AI voice); beak is the accent
+        pal: { g: '#4f9f3f', G: '#2f7230', t: '#3b8fae', y: '#e0a93a', k: EYE },
+        body: ['....ggg..', '...ggggg.', '...ggkgrr', '...gggg.r', '...kkgg..', '..gGGgg..', '..gGGgg..', '.tGGggg..', 't..ggg...'],
+        eye: [2, '...ggggrr'],
+        legs: { idle: '...y.y...', jump: '..y...y..' },
         hop: true, trick: 'note'
       },
       frog: {   // frog (Crew: gaming)
@@ -723,40 +723,40 @@
       },
       bunny: {   // tan bunny (Nexuscare: physiotherapy, all that hopping)
         pal: { n: '#c8946a', N: '#9c6c48', p: '#f2a5b4', c: '#f3e6d3', k: EYE },
-        body: ['.....n.n.', '.....npnp', '.....npnp', '....nnnnn', '....nnknp', 'c..nnnnnn', 'cnnnnnnn.', '.nNnnnNn.'],
+        body: ['.....n.n.', '.....npnp', '.....npnp', '....nnnnn', '....nnknp', 'Nc.nnnnnn', 'cNnnnnnn.', '.nNnnnNn.'],
         eye: [4, '....nnnnp'],
         legs: { idle: '.nn..nn..', jump: 'n......n.' },
         hop: true, trick: 'heart2'
       },
       fox: {   // fox (Freelance)
-        pal: { o: '#ef7d2d', O: '#b4521a', w: '#fbf7ee', N: '#3b2f2a', k: EYE },
+        pal: { o: '#ef7d2d', O: '#b4521a', w: '#ece0cc', N: '#3b2f2a', k: EYE },
         body: ['........O...O', '........oo.oo', 'ww......ooooo', 'oo......okoko', 'ooo.....wwkww', '.ooooooooowww', '.oooooooooo..'],
         eye: [3, 'oo......ooooo'],
         legs: { idle: '.N.N....N.N..', a: 'N...N..N...N.', b: '..NN.....NN..', jump: 'N..........N.' },
         trick: 'star'
       },
-      rhino: {   // baby one-horned rhino (IIT Guwahati, Assam)
-        pal: { s: '#a3a9b0', S: '#737b84', h: '#c9a462', p: '#e8a0a8', k: EYE },
-        body: ['........S...h', '..ssssssss.hh', '.sssssssssshh', 'sssssssssksss', 'ssssssssssssp', '.sSsssSsssss.', '.ssssssssss..'],
-        eye: [3, 'sssssssssssss'],
-        legs: { idle: '.SS..SS.SS...', a: 'SS..SS...SS..', b: '..SSS....SSS.', jump: 'S..........S.' },
-        trick: 'dust'
+      rhino: {   // baby one-horned rhino (IIT Guwahati, Assam): skin fold, low head, horn
+        pal: { s: '#a89d95', S: '#7b7069', h: '#d9c48c', p: '#e8a0a8', k: EYE },
+        body: ['..sssss.......', '.sssssSs.s....', 'ssssssSssss..h', 'ssssssSssskshh', 'ssssssSsssssss', '.sssssSsssssp.', '.sssssSssssss.'],
+        eye: [3, 'ssssssSssssshh'],
+        legs: { idle: '.SS.SS..SS.SS.', a: 'SS..SS..SS..SS', b: '.SSS...SSS....', jump: 'S............S' },
+        trick: 'stomp'
       }
     };
     var BITS = {
       heart: ['rr.rr', 'rrrrr', '.rrr.', '..r..'],
-      note: ['.bb', '.b.', 'bb.'],
+      note: ['.##', '.#.', '##.'],
       star: ['.y.', 'yyy', '.y.'],
-      dot: ['r'], dust: ['d'],
+      dot: ['r'], dust: ['##'], blossom: ['.p.', 'ppp'],
       bang: ['r', 'r', 'r', '.', 'r'],
       sheet: ['######.', '#wwww##', '#w###w#', '#wwwww#', '#w##ww#', '#wwwww#', '#######'],
       check: ['...r', 'r.r.', '.r..'],
       stamp: ['.n.', '.n.', 'rrr']
     };
-    var FX = { b: '#1e88e5', y: '#f5b82e', d: '#a39e93', n: '#8a5a3b' };
+    var FX = { y: '#e0a93a', p: '#f2a5b4', n: '#8a5a3b' };   // every red is the theme accent
     var PENGUIN = {
-      pal: { k: '#3b4d6b', w: '#fbf7ee', y: '#f5a623', e: EYE },
-      rows: ['..kkkk..', '.kkkkkk.', '.kkkkwey', '.kkwwwk.', 'kkwwwwkk', 'kkwwwwkk', '.kwwwwk.', '..kwwk..', '..yy.yy.'],
+      pal: { k: '#56698c', w: '#ece0cc', y: '#e0a93a', e: EYE },
+      rows: ['..kkkk..', '.kkkkkk.', '.kkkkwey', '.kkwwwk.', 'kkwwwwkk', 'kkwwwwkk', '.kwwwwk.', '..kkkk..', '..yy.yy.'],
       blink: [2, '.kkkkkky']
     };
 
@@ -796,7 +796,7 @@
     };
     // Particles: hearts and notes float, sparks and stars fall, dust drifts
     var part = function (s, rows, o) {
-      o.rows = rows; o.vx = o.vx || 0; o.vy = o.vy || 0; o.g = o.g || 0;
+      o.rows = rows; o.y = Math.max(1, o.y); o.vx = o.vx || 0; o.vy = o.vy || 0; o.g = o.g || 0;
       s.parts.push(o);
     };
     var spark = function (s, x, y, n, up, rows) {
@@ -814,24 +814,26 @@
     var hopFor = function (s, h, want) {
       var v = want;
       while (v > 0 && v * (v + 1) / 2 > s.H - h - 1) v--;
-      return v;
+      return v > 1 ? v : 0;
     };
 
     /* An animal: wanders, blinks, turns round; follows the cursor; a trick */
-    var critter = function (s, name) {
+    var critter = function (s, name, i) {
       var sp = SPECIES[name], w = sp.body[0].length, h = sp.body.length + 1;
-      s.minH = h + 2;
-      var m = { x: 3 + rand(8), y: 0, vy: 0, again: 0, dir: 1, mode: 'idle', t: 36 + rand(48), tx: 0, tick: 0, blink: 0, alert: 0, moving: false, cool: 0, tongue: 0, still: null };
+      s.minH = h + 2; s.minW = w;
+      var m = { x: 3 + rand(8), y: 0, vy: 0, again: 0, dir: 1, mode: 'idle', t: 60 + i * 30 + rand(48), tx: 0, tick: 0, blink: 0, alert: 0, moving: false, cool: 0, tongue: 0, shake: 0, still: null };
       var air = function () { return m.y > 0 || m.vy !== 0; };
       var head = function () { return s.H - h - m.y; };
       s.fit = function () { m.x = clamp(m.x, 1, Math.max(1, s.w - w - 1)); };
       s.near = function () { return Math.abs(s.hx - (m.x + w / 2)) <= w / 2 + 3; };
       s.enter = function () { if (!m.cool) m.alert = 12; m.cool = 60; };
+      s.calm = function () { m.alert = 0; m.tongue = 0; m.shake = 0; };
       s.step = function () {
         m.tick++;
         if (m.cool) m.cool--;
         if (m.alert) m.alert--;
         if (m.tongue) m.tongue--;
+        if (m.shake) m.shake--;
         if (air()) {
           m.y += m.vy; m.vy--;
           if (m.y <= 0) { m.y = 0; m.vy = 0; if (m.again) { m.again--; m.vy = hopFor(s, h, 2); } }
@@ -857,49 +859,58 @@
           // Hoppers only travel in the air
           if (m.moving && !air() && m.tick % 3 === 0) m.vy = hopFor(s, h, 2);
           if (m.moving && air()) m.x += m.dir;
-        } else if (m.moving && m.tick % 2 === 0) m.x += m.dir;
+        } else if (m.moving && (s.hover || m.tick % 2 === 0)) m.x += m.dir;   // brisker when called
         stepParts(s);
       };
       s.draw = function () {
         var kind = air() ? 'jump' : m.moving && !sp.hop ? ((m.tick >> 1) % 2 ? 'a' : 'b') : 'idle';
-        var top = head(), flip = m.dir < 0;
-        blit(s, pose(name, sp, kind, m.blink && !air()), sp.pal, m.x, top, flip);
+        var top = head(), flip = m.dir < 0, jig = m.shake ? (m.shake % 2 ? 1 : -1) : 0;
+        blit(s, pose(name, sp, kind, m.blink && !air()), sp.pal, m.x + jig, top, flip);
         if (m.tongue) {
           var len = [0, 1, 3, 5, 6, 5, 3][m.tongue] || 0, ty = top + sp.mouth;
-          s.ctx.fillStyle = '#e5484d';
+          s.ctx.fillStyle = THEME.r;
           for (var i = 0; i < len; i++) s.ctx.fillRect((flip ? m.x - 1 - i : m.x + w + i) * C, ty * C, C, C);
         }
-        if (m.alert || (still && s.hover)) blit(s, BITS.bang, null, m.x + (flip ? 1 : w - 2), top - 6);
-        if (m.still) blit(s, m.still, FX, m.x + w / 2 - 2, top - 5);
+        // Short scenes: the "!" and still-frame bits go beside the head, not above it
+        var over = top >= 6;
+        if (m.alert || (still && s.hover)) blit(s, BITS.bang, null, over ? m.x + (flip ? 1 : w - 2) : (flip ? m.x - 2 : m.x + w + 1), over ? top - 6 : top);
+        if (m.still) blit(s, m.still, FX, over ? m.x + w / 2 - 2 : (flip ? m.x - 5 : m.x + w + 1), over ? top - 5 : top);
         drawParts(s);
       };
       var tricks = {
         heart: function (top) { part(s, BITS.heart, { x: m.x + w / 2 - 2.5, y: top - 5, vy: -0.45, life: 12 }); },
-        heart2: function (top) { m.again = 1; tricks.heart(top); },
-        note: function (top) {
-          part(s, BITS.note, { x: m.x + w / 2, y: top - 4, vx: 0.25 * m.dir, vy: -0.4, life: 12 });
-          part(s, BITS.note, { x: m.x + w / 2 - 3, y: top - 1, vx: 0.15 * m.dir, vy: -0.35, life: 14 });
+        heart2: function (top) {   // double hop and a small blossom
+          m.again = 1;
+          part(s, BITS.blossom, { x: m.x + w / 2 - 1.5, y: top - 3, vy: -0.35, life: 12 });
+        },
+        note: function (top) {     // notes leave the beak, in decorative ink
+          var bx = m.dir > 0 ? m.x + w : m.x - 3;
+          part(s, BITS.note, { x: bx, y: top, vx: 0.3 * m.dir, vy: -0.4, life: 12 });
+          part(s, BITS.note, { x: bx + 2 * m.dir, y: top + 3, vx: 0.2 * m.dir, vy: -0.35, life: 14 });
         },
         star: function (top) { spark(s, m.x + w / 2, top, 4, 1.1, BITS.star); },
-        dust: function (top) {
-          part(s, BITS.dust, { x: m.x - 1, y: s.H - 1, vx: -0.6, life: 6 });
-          part(s, BITS.dust, { x: m.x + w, y: s.H - 1, vx: 0.6, life: 6 });
-          part(s, BITS.dust, { x: m.x, y: s.H - 2, vx: -0.4, vy: -0.2, life: 5 });
-          part(s, BITS.dust, { x: m.x + w - 1, y: s.H - 2, vx: 0.4, vy: -0.2, life: 5 });
-          tricks.heart(top);
+        stomp: function () {       // the ground shakes and puffs of dust roll out
+          m.shake = 4;
+          part(s, BITS.dust, { x: m.x - 2, y: s.H - 1, vx: -0.6, life: 7 });
+          part(s, BITS.dust, { x: m.x + w, y: s.H - 1, vx: 0.6, life: 7 });
+          part(s, BITS.dust, { x: m.x, y: s.H - 2, vx: -0.4, vy: -0.15, life: 5 });
+          part(s, BITS.dust, { x: m.x + w - 2, y: s.H - 2, vx: 0.4, vy: -0.15, life: 5 });
         },
         tongue: function () { m.tongue = 6; }
       };
       s.click = function () {
         if (still) {
-          m.still = sp.trick === 'note' ? BITS.note : sp.trick === 'star' ? BITS.star : BITS.heart;
+          m.still = { note: BITS.note, star: BITS.star, heart2: BITS.blossom, stomp: BITS.dust }[sp.trick] || BITS.heart;
           redraw(s);
           clearTimeout(m.lt); m.lt = setTimeout(function () { m.still = null; redraw(s); }, 1200);
           return;
         }
         m.alert = 0;
-        if (!air() && sp.trick !== 'tongue') m.vy = hopFor(s, h, sp.trick === 'dust' ? 2 : 3);
-        tricks[sp.trick](head() - (sp.trick === 'tongue' ? 0 : 3));
+        // A click away from the animal means "come here"; the trick needs it close
+        if (!s.near()) { m.mode = 'walk'; m.tx = clamp(Math.round(s.hx - w / 2), 1, Math.max(1, s.w - w - 1)); return; }
+        var lift = 0;
+        if (!air() && sp.trick !== 'tongue' && sp.trick !== 'stomp') { m.vy = hopFor(s, h, 3); lift = m.vy ? 3 : 0; }
+        tricks[sp.trick](head() - lift);
       };
     };
 
@@ -1012,14 +1023,23 @@
       C = Math.max(1, Math.round(P * dpr));
       scenes.forEach(function (s) {
         s.el.classList.remove('is-off');
-        s.el.style.height = '';
+        s.el.style.height = ''; s.el.style.left = '';
         var r = s.el.getBoundingClientRect(), body = s.el.parentNode;
         var label = body.querySelector('.label'), prose = body.querySelector('.prose');
         var room = r.height, off = r.width < 10 * P;
         if (s.kind !== 'stamper' && label) {
           // The label cell stretches to the row; measure its text instead
           var txt = document.createRange(); txt.selectNodeContents(label);
-          room = Math.min(room, r.bottom - txt.getBoundingClientRect().bottom - 6);
+          var tb = txt.getBoundingClientRect();
+          room = Math.min(room, r.bottom - tb.bottom - 6);
+          if (Math.floor(room / P) < s.minH + 6) {
+            // Short row (no headroom for hops or the "!"): stand beside the
+            // label and date text instead, where the column is empty
+            var when = body.parentNode.querySelector('.xp-when'), right = tb.right;
+            if (when) { txt.selectNodeContents(when); right = Math.max(right, txt.getBoundingClientRect().right); }
+            var left = Math.ceil(right - r.left + 12);
+            if (r.width - left >= (s.minW + 4) * P) { s.el.style.left = left + 'px'; r = s.el.getBoundingClientRect(); room = r.height; }
+          }
         }
         // The clerk stays inside the content column, clear of the prose
         if (s.kind === 'stamper' && prose && prose.getBoundingClientRect().right + 16 > r.left) off = true;
@@ -1057,7 +1077,7 @@
       var cv = document.createElement('canvas');
       el.appendChild(cv);
       var s = { el: el, cv: cv, ctx: cv.getContext('2d'), kind: kind, w: 0, H: HMAX, parts: [], hover: false, hx: 0, on: false, seen: !seen, budget: BUDGET };
-      if (kind === 'stamper') stamper(s); else critter(s, kind);
+      if (kind === 'stamper') stamper(s); else critter(s, kind, scenes.length);
       el.__pix = s;
       scenes.push(s);
       // Cursor position in sprite pixels; the hand shows only near the sprite
@@ -1078,7 +1098,7 @@
     // Fonts settle the prose width; theme flips change the paperwork inks
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     document.addEventListener('visibilitychange', kick);
-    var onMotion = function () { still = rm.matches; scenes.forEach(function (s) { if (s.on) redraw(s); }); kick(); };
+    var onMotion = function () { still = rm.matches; scenes.forEach(function (s) { s.parts = []; if (s.calm) s.calm(); if (s.on) redraw(s); }); kick(); };
     if (rm.addEventListener) rm.addEventListener('change', onMotion);
     var onTheme = function () { readColors(); scenes.forEach(function (s) { if (s.on) redraw(s); }); };
     new MutationObserver(onTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
