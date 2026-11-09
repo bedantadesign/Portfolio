@@ -348,12 +348,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .xp-body .prose { color: var(--ink-2); }
 .xp-body .link { display: inline-block; margin-top: 0.6em; font-size: var(--fs-sm); color: var(--ink); }
 
-/* Pixel crew: two tiny sprites in the Clear row's empty corners (site.js).
-   Absolute grid children take their grid area as containing block, so the
-   walker fills the label column and the stamper sits at the far right. */
+/* Pixel crew: one small animal per row, plus the Clear row's penguin clerk
+   (site.js). Absolute grid children take their grid area as containing
+   block, so an animal fills the label column and the clerk sits at the far
+   right. Both stand on the row's hairline; site.js sets the height to the
+   room under the label. */
 .xp-body { position: relative; }
 .xp-pix {
-  position: absolute; bottom: 0; height: 66px; grid-row: 1 / 2;
+  position: absolute; bottom: calc(-1 * clamp(18px, 2.2vw, 28px)); height: 66px; grid-row: 1 / 2;
   display: flex; align-items: flex-end; -webkit-tap-highlight-color: transparent;
 }
 .xp-pix canvas { display: block; flex: none; }

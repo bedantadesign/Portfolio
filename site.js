@@ -673,58 +673,119 @@
   })();
 
   /* ── Pixel crew ────────────────────────────────────────────────────────
-     Two tiny sprites in the Clear row's empty corners: a walker that paces
-     under the label and a clerk at the far right who stamps invoices onto a
-     pile. Ink is --ink-3 (decorative), details are --accent. Hover: the
-     walker comes over, the clerk stops and waves the stamp. Click: the
-     walker hops, the clerk stamps right away. Ambient moves are rare and
-     capped per view so they never pull the eye off the paragraph; hover and
-     click are unlimited. 12fps, only while on screen; reduced motion gets
-     still frames that change on click. */
+     One small original pixel animal per experience row, standing on the
+     row's hairline in the date column, plus a penguin clerk at the far right
+     of the Clear row who stamps invoices onto a pile. Hover: the animal
+     shows "!" and comes over, the clerk stops and waves its stamp. Click:
+     each animal has its own trick. Ambient moves are rare and capped per
+     view so they never pull the eye off the copy; hover and click are
+     unlimited. 12fps, only while on screen; reduced motion gets still frames
+     that change on click. */
   (function () {
     var hooks = document.querySelectorAll('[data-pix]');
     if (!hooks.length) return;
-    var P = 3, H = 22, STEP = 1000 / 12, BUDGET = 2;
+    var P = 3, HMAX = 22, STEP = 1000 / 12, BUDGET = 2;
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)'), still = rm.matches;
     var C = P, dpr = 1;   // C: one sprite pixel in whole device pixels
-    var COL = {};
+    var THEME = {};       // '#' ink-3, 'w' paper, 'r' accent: the clerk's paperwork
     var readColors = function () {
       var st = getComputedStyle(root);
-      COL['#'] = st.getPropertyValue('--ink-3').trim();
-      COL.r = st.getPropertyValue('--accent').trim();
-      COL.w = st.getPropertyValue('--paper').trim();
+      THEME['#'] = st.getPropertyValue('--ink-3').trim();
+      THEME.r = st.getPropertyValue('--accent').trim();
+      THEME.w = st.getPropertyValue('--paper').trim();
     };
     var rand = function (n) { return Math.floor(Math.random() * n); };
-    var legs = function (a, b) { return ['..####..', '.######.', '.####.#.', '.######.', '..####..', '.######.', '#.####.#', '..####..', a, b]; };
-    var SPR = {
-      idle: legs('..#..#..', '..#..#..'),
-      walkA: legs('..#..#..', '.#....#.'),
-      walkB: legs('...##...', '...##...'),
-      jump: ['..####..', '.######.', '.####.#.', '.######.', '#.####.#', '.######.', '..####..', '..####..', '.#....#.', '#......#'],
+    var EYE = '#2b2523';
+
+    /* Animals face right. body + one row of legs per pose; `eye` is the
+       body row that changes on a blink. `hop`: moves by hopping. */
+    var SPECIES = {
+      cat: {   // grey tabby (Clear)
+        pal: { o: '#9aa0a8', O: '#686e77', p: '#f29fb0', k: EYE },
+        body: ['........o...o', '........oo.oo', 'o.......ooooo', 'o.......okoko', 'o.......oopoo', '.oOoOoOoooooo', '.ooooooooooo.'],
+        eye: [3, 'o.......ooooo'],
+        legs: { idle: '.o.o....o.o..', a: 'o...o..o...o.', b: '..oo.....oo..', jump: 'o..........o.' },
+        trick: 'heart'
+      },
+      parrot: {   // green parrot that "talks" (Techix: AI voice interviews)
+        pal: { g: '#43a047', r: '#e53935', b: '#1e88e5', y: '#fbc02d', k: EYE },
+        body: ['..ggg...', '.ggggg..', '.gggkgyy', '.ggggg.y', '..rrgg..', '.brrgg..', 'bbrrgg..', 'bb.rr...', 'b.......'],
+        eye: [2, '.gggggyy'],
+        legs: { idle: '...y.y..', jump: '..y...y.' },
+        hop: true, trick: 'note'
+      },
+      frog: {   // frog (Crew: gaming)
+        pal: { g: '#66bb4a', G: '#3a8a2c', y: '#d4e157', w: '#fbf7ee', k: EYE },
+        body: ['.gg....gg.', 'gwkg..gwkg', 'gggggggggg', 'gGGGGGGGGg', '.gyyyyyyg.', 'ggyyyyyygg'],
+        eye: [1, 'gGGg..gGGg'],
+        legs: { idle: 'GG.G..G.GG', jump: 'G........G' },
+        hop: true, trick: 'tongue', mouth: 3
+      },
+      bunny: {   // tan bunny (Nexuscare: physiotherapy, all that hopping)
+        pal: { n: '#c8946a', N: '#9c6c48', p: '#f2a5b4', c: '#f3e6d3', k: EYE },
+        body: ['.....n.n.', '.....npnp', '.....npnp', '....nnnnn', '....nnknp', 'c..nnnnnn', 'cnnnnnnn.', '.nNnnnNn.'],
+        eye: [4, '....nnnnp'],
+        legs: { idle: '.nn..nn..', jump: 'n......n.' },
+        hop: true, trick: 'heart2'
+      },
+      fox: {   // fox (Freelance)
+        pal: { o: '#ef7d2d', O: '#b4521a', w: '#fbf7ee', N: '#3b2f2a', k: EYE },
+        body: ['........O...O', '........oo.oo', 'ww......ooooo', 'oo......okoko', 'ooo.....wwkww', '.ooooooooowww', '.oooooooooo..'],
+        eye: [3, 'oo......ooooo'],
+        legs: { idle: '.N.N....N.N..', a: 'N...N..N...N.', b: '..NN.....NN..', jump: 'N..........N.' },
+        trick: 'star'
+      },
+      rhino: {   // baby one-horned rhino (IIT Guwahati, Assam)
+        pal: { s: '#a3a9b0', S: '#737b84', h: '#c9a462', p: '#e8a0a8', k: EYE },
+        body: ['........S...h', '..ssssssss.hh', '.sssssssssshh', 'sssssssssksss', 'ssssssssssssp', '.sSsssSsssss.', '.ssssssssss..'],
+        eye: [3, 'sssssssssssss'],
+        legs: { idle: '.SS..SS.SS...', a: 'SS..SS...SS..', b: '..SSS....SSS.', jump: 'S..........S.' },
+        trick: 'dust'
+      }
+    };
+    var BITS = {
       heart: ['rr.rr', 'rrrrr', '.rrr.', '..r..'],
+      note: ['.bb', '.b.', 'bb.'],
+      star: ['.y.', 'yyy', '.y.'],
+      dot: ['r'], dust: ['d'],
       bang: ['r', 'r', 'r', '.', 'r'],
       sheet: ['######.', '#wwww##', '#w###w#', '#wwwww#', '#w##ww#', '#wwwww#', '#######'],
       check: ['...r', 'r.r.', '.r..'],
-      stamp: ['.#.', '.#.', 'rrr'],
-      dot: ['r']
+      stamp: ['.n.', '.n.', 'rrr']
     };
-    SPR.blink = SPR.idle.slice(); SPR.blink[2] = '.######.';
+    var FX = { b: '#1e88e5', y: '#f5b82e', d: '#a39e93', n: '#8a5a3b' };
+    var PENGUIN = {
+      pal: { k: '#3b4d6b', w: '#fbf7ee', y: '#f5a623', e: EYE },
+      rows: ['..kkkk..', '.kkkkkk.', '.kkkkwey', '.kkwwwk.', 'kkwwwwkk', 'kkwwwwkk', '.kwwwwk.', '..kwwk..', '..yy.yy.'],
+      blink: [2, '.kkkkkky']
+    };
 
-    var blit = function (s, spr, x, y, flip) {
-      var ctx = s.ctx, w = spr[0].length;
+    var cache = {};
+    var pose = function (name, sp, kind, blink) {
+      var key = name + kind + (blink ? 1 : 0);
+      if (!cache[key]) {
+        var body = sp.body.slice();
+        if (blink) body[sp.eye[0]] = sp.eye[1];
+        body.push(sp.legs[kind] || sp.legs.idle);
+        cache[key] = body;
+      }
+      return cache[key];
+    };
+    var blit = function (s, rows, pal, x, y, flip) {
+      var ctx = s.ctx, w = rows[0].length;
       x = Math.round(x); y = Math.round(y);
-      for (var r = 0; r < spr.length; r++) {
+      for (var r = 0; r < rows.length; r++) {
         for (var c = 0; c < w; c++) {
-          var ch = spr[r].charAt(flip ? w - 1 - c : c);
+          var ch = rows[r].charAt(flip ? w - 1 - c : c);
           if (ch === '.') continue;
-          ctx.fillStyle = COL[ch];
+          ctx.fillStyle = (pal && pal[ch]) || THEME[ch];
           ctx.fillRect((x + c) * C, (y + r) * C, C, C);
         }
       }
     };
-    var line = function (s, x0, y0, x1, y1) {
+    var line = function (s, x0, y0, x1, y1, color) {
       var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy;
-      s.ctx.fillStyle = COL['#'];
+      s.ctx.fillStyle = color;
       for (var i = 0; i < 64; i++) {
         s.ctx.fillRect(x0 * C, y0 * C, C, C);
         if (x0 === x1 && y0 === y1) break;
@@ -733,35 +794,54 @@
         if (e2 <= dx) { e += dx; y0 += sy; }
       }
     };
-    // Particles: hearts float, sparks fall
-    var spark = function (s, x, y, n, up) {
+    // Particles: hearts and notes float, sparks and stars fall, dust drifts
+    var part = function (s, rows, o) {
+      o.rows = rows; o.vx = o.vx || 0; o.vy = o.vy || 0; o.g = o.g || 0;
+      s.parts.push(o);
+    };
+    var spark = function (s, x, y, n, up, rows) {
       for (var i = 0; i < n; i++) {
-        s.parts.push({ spr: SPR.dot, x: x, y: y, vx: (Math.random() - 0.5) * 1.6, vy: -(up || 1) * (0.6 + Math.random()), g: 0.3, life: 8 + rand(5) });
+        part(s, rows || BITS.dot, { x: x, y: y, vx: (Math.random() - 0.5) * 1.6, vy: -(up || 1) * (0.6 + Math.random()), g: 0.3, life: 8 + rand(5) });
       }
     };
     var stepParts = function (s) {
       s.parts = s.parts.filter(function (q) { q.x += q.vx; q.y += q.vy; q.vy += q.g; return --q.life > 0; });
     };
     var drawParts = function (s) {
-      s.parts.forEach(function (q) { if (q.life > 3 || q.life % 2) blit(s, q.spr, q.x, q.y); });
+      s.parts.forEach(function (q) { if (q.life > 3 || q.life % 2) blit(s, q.rows, FX, q.x, q.y); });
+    };
+    // Highest hop whose apex still fits the scene (v + (v-1) + … + 1)
+    var hopFor = function (s, h, want) {
+      var v = want;
+      while (v > 0 && v * (v + 1) / 2 > s.H - h - 1) v--;
+      return v;
     };
 
-    /* The walker: wanders, blinks, turns round; follows the cursor; hops */
-    var walker = function (s) {
-      var m = { x: 4, y: 0, vy: 0, dir: 1, mode: 'idle', t: 36, tx: 0, tick: 0, blink: 0, alert: 0, moving: false, cool: 0, love: false };
-      s.fit = function () { m.x = clamp(m.x, 1, Math.max(1, s.w - 9)); };
+    /* An animal: wanders, blinks, turns round; follows the cursor; a trick */
+    var critter = function (s, name) {
+      var sp = SPECIES[name], w = sp.body[0].length, h = sp.body.length + 1;
+      s.minH = h + 2;
+      var m = { x: 3 + rand(8), y: 0, vy: 0, again: 0, dir: 1, mode: 'idle', t: 36 + rand(48), tx: 0, tick: 0, blink: 0, alert: 0, moving: false, cool: 0, tongue: 0, still: null };
+      var air = function () { return m.y > 0 || m.vy !== 0; };
+      var head = function () { return s.H - h - m.y; };
+      s.fit = function () { m.x = clamp(m.x, 1, Math.max(1, s.w - w - 1)); };
+      s.near = function () { return Math.abs(s.hx - (m.x + w / 2)) <= w / 2 + 3; };
       s.enter = function () { if (!m.cool) m.alert = 12; m.cool = 60; };
       s.step = function () {
         m.tick++;
         if (m.cool) m.cool--;
-        if (m.y || m.vy) { m.y += m.vy; m.vy--; if (m.y <= 0) { m.y = 0; m.vy = 0; } }
         if (m.alert) m.alert--;
+        if (m.tongue) m.tongue--;
+        if (air()) {
+          m.y += m.vy; m.vy--;
+          if (m.y <= 0) { m.y = 0; m.vy = 0; if (m.again) { m.again--; m.vy = hopFor(s, h, 2); } }
+        }
         if (m.blink) m.blink--; else if (Math.random() < 0.025) m.blink = 2;
-        var maxX = Math.max(1, s.w - 9), go = false;
+        var maxX = Math.max(1, s.w - w - 1), go = false;
         if (s.hover) {
-          var d = s.hx - (m.x + 4);
+          var d = s.hx - (m.x + w / 2);
           if (Math.abs(d) > 1) m.dir = d > 0 ? 1 : -1;
-          go = Math.abs(d) > 6;
+          go = Math.abs(d) > w / 2 + 2;
           m.mode = 'idle'; m.t = 30;
         } else if (m.mode === 'walk') {
           if (m.x === m.tx) { m.mode = 'idle'; m.t = 72 + rand(96); }
@@ -769,42 +849,69 @@
         } else if (--m.t <= 0) {
           // Out of ambient moves for this view: just stand and blink
           if (s.budget <= 0) m.t = 60;
-          else if ((s.budget--, Math.random() < 0.3)) { m.mode = 'walk'; m.tx = 1 + rand(maxX); }
+          else if ((s.budget--, Math.random() < 0.35)) { m.mode = 'walk'; m.tx = 1 + rand(maxX); }
           else { m.dir = -m.dir; m.t = 72 + rand(96); }
         }
         m.moving = go && clamp(m.x + m.dir, 1, maxX) !== m.x;
-        if (m.moving && m.tick % 2 === 0) m.x += m.dir;
+        if (sp.hop) {
+          // Hoppers only travel in the air
+          if (m.moving && !air() && m.tick % 3 === 0) m.vy = hopFor(s, h, 2);
+          if (m.moving && air()) m.x += m.dir;
+        } else if (m.moving && m.tick % 2 === 0) m.x += m.dir;
         stepParts(s);
       };
       s.draw = function () {
-        var top = H - 10 - m.y, spr;
-        if (m.y || m.vy) spr = SPR.jump;
-        else if (m.moving) spr = (m.tick >> 1) % 2 ? SPR.walkA : SPR.walkB;
-        else spr = m.blink ? SPR.blink : SPR.idle;
-        blit(s, spr, m.x, top, m.dir < 0);
-        if (m.alert || (still && s.hover)) blit(s, SPR.bang, m.x + (m.dir > 0 ? 5 : 2), top - 6);
-        if (m.love) blit(s, SPR.heart, m.x + 1.5, top - 6);
+        var kind = air() ? 'jump' : m.moving && !sp.hop ? ((m.tick >> 1) % 2 ? 'a' : 'b') : 'idle';
+        var top = head(), flip = m.dir < 0;
+        blit(s, pose(name, sp, kind, m.blink && !air()), sp.pal, m.x, top, flip);
+        if (m.tongue) {
+          var len = [0, 1, 3, 5, 6, 5, 3][m.tongue] || 0, ty = top + sp.mouth;
+          s.ctx.fillStyle = '#e5484d';
+          for (var i = 0; i < len; i++) s.ctx.fillRect((flip ? m.x - 1 - i : m.x + w + i) * C, ty * C, C, C);
+        }
+        if (m.alert || (still && s.hover)) blit(s, BITS.bang, null, m.x + (flip ? 1 : w - 2), top - 6);
+        if (m.still) blit(s, m.still, FX, m.x + w / 2 - 2, top - 5);
         drawParts(s);
       };
-      s.near = function () { return Math.abs(s.hx - (m.x + 4)) <= 6; };
+      var tricks = {
+        heart: function (top) { part(s, BITS.heart, { x: m.x + w / 2 - 2.5, y: top - 5, vy: -0.45, life: 12 }); },
+        heart2: function (top) { m.again = 1; tricks.heart(top); },
+        note: function (top) {
+          part(s, BITS.note, { x: m.x + w / 2, y: top - 4, vx: 0.25 * m.dir, vy: -0.4, life: 12 });
+          part(s, BITS.note, { x: m.x + w / 2 - 3, y: top - 1, vx: 0.15 * m.dir, vy: -0.35, life: 14 });
+        },
+        star: function (top) { spark(s, m.x + w / 2, top, 4, 1.1, BITS.star); },
+        dust: function (top) {
+          part(s, BITS.dust, { x: m.x - 1, y: s.H - 1, vx: -0.6, life: 6 });
+          part(s, BITS.dust, { x: m.x + w, y: s.H - 1, vx: 0.6, life: 6 });
+          part(s, BITS.dust, { x: m.x, y: s.H - 2, vx: -0.4, vy: -0.2, life: 5 });
+          part(s, BITS.dust, { x: m.x + w - 1, y: s.H - 2, vx: 0.4, vy: -0.2, life: 5 });
+          tricks.heart(top);
+        },
+        tongue: function () { m.tongue = 6; }
+      };
       s.click = function () {
         if (still) {
-          m.love = true; redraw(s);
-          clearTimeout(m.lt); m.lt = setTimeout(function () { m.love = false; redraw(s); }, 1200);
+          m.still = sp.trick === 'note' ? BITS.note : sp.trick === 'star' ? BITS.star : BITS.heart;
+          redraw(s);
+          clearTimeout(m.lt); m.lt = setTimeout(function () { m.still = null; redraw(s); }, 1200);
           return;
         }
-        if (!m.y && !m.vy) m.vy = 3;
         m.alert = 0;
-        s.parts.push({ spr: SPR.heart, x: m.x + 1.5, y: H - 16 - m.y, vx: 0, vy: -0.45, g: 0, life: 12 });
-        spark(s, m.x + 4, H - 1, 4, 0.8);
+        if (!air() && sp.trick !== 'tongue') m.vy = hopFor(s, h, sp.trick === 'dust' ? 2 : 3);
+        tricks[sp.trick](head() - (sp.trick === 'tongue' ? 0 : 3));
       };
     };
 
-    /* The clerk: stamps the sheet, slides it onto the pile, files the pile */
+    /* The penguin clerk: stamps the sheet, slides it onto the pile, files the pile */
     var stamper = function (s) {
-      var SX = 1, DX = 10, MX = 18, TOP = H - 7, JIT = [0, 1, 0, 1, 1, 0, 0];
-      var m = { phase: 'idle', t: 48, n: 2, checked: false, x: DX, y: TOP, lift: 6, big: false, queued: false, tick: 0, alert: 0, shake: 0, blink: 0 };
+      s.minH = HMAX;
+      var SX = 1, DX = 10, MX = 18, JIT = [0, 1, 0, 1, 1, 0, 0], PH = PENGUIN.rows.length;
+      var m = { phase: 'idle', t: 48, n: 2, checked: false, x: DX, y: 0, lift: 6, big: false, queued: false, tick: 0, alert: 0, shake: 0, blink: 0, cool: 0 };
+      var TOP = function () { return s.H - 7; };
+      m.y = TOP();
       var go = function (phase, t) { m.phase = phase; m.t = t; };
+      s.near = function () { return true; };
       s.enter = function () { if (!m.cool) m.alert = 12; m.cool = 60; };
       s.step = function () {
         m.tick++;
@@ -812,7 +919,7 @@
         if (m.alert) m.alert--;
         if (m.shake) m.shake--;
         if (m.blink) m.blink--; else if (Math.random() < 0.02) m.blink = 2;
-        var p = m.phase;
+        var p = m.phase, top = TOP();
         if (p === 'idle') {
           m.lift = s.hover ? 8 : 6;
           if (m.queued || (!s.hover && s.budget > 0)) {
@@ -822,7 +929,7 @@
           m.lift = m.t === 2 ? 3 : 0;
           if (--m.t <= 0) {
             m.checked = true; m.shake = m.big ? 3 : 1;
-            spark(s, m.x + 3.5, TOP - 1, m.big ? 7 : 2, m.big ? 1.3 : 0.7);
+            spark(s, m.x + 3.5, top - 1, m.big ? 7 : 2, m.big ? 1.3 : 0.7);
             m.big = false; go('hold', 4);
           }
         } else if (p === 'hold') {
@@ -833,43 +940,43 @@
         } else if (p === 'slide') {
           var end = SX + JIT[m.n % 7];
           m.x = Math.max(end, m.x - 1);
-          m.y = TOP - Math.round(m.n * (DX - m.x) / (DX - end));
+          m.y = top - Math.round(m.n * (DX - m.x) / (DX - end));
           if (m.x === end) {
-            m.n++; m.checked = false; m.x = DX; m.y = TOP - 8;
+            m.n++; m.checked = false; m.x = DX; m.y = top - 8;
             if (m.n > 6) go('file', 10); else go('drop', 0);
           }
         } else if (p === 'file') {
           if (--m.t <= 0) { m.n = 0; go('drop', 0); }
         } else if (p === 'drop') {
-          m.y = Math.min(TOP, m.y + 2);
-          if (m.y === TOP) go('idle', m.queued ? 3 : 90 + rand(90));
+          m.y = Math.min(top, m.y + 2);
+          if (m.y === top) go('idle', m.queued ? 3 : 90 + rand(90));
         }
         stepParts(s);
       };
       s.draw = function () {
-        var i, filing = m.phase === 'file';
+        var i, top = TOP(), filing = m.phase === 'file';
+        if (m.phase === 'idle' || m.phase === 'down' || m.phase === 'hold' || m.phase === 'up') m.y = top;
         // The pile, then the loose sheet (paper fill hides what's under it)
         if (!filing || m.t % 2) {
-          for (i = 0; i < m.n; i++) { blit(s, SPR.sheet, SX + JIT[i], TOP - i); blit(s, SPR.check, SX + JIT[i] + 1, TOP - i + 2); }
+          for (i = 0; i < m.n; i++) { blit(s, BITS.sheet, null, SX + JIT[i], top - i); blit(s, BITS.check, null, SX + JIT[i] + 1, top - i + 2); }
         }
-        var onPile = m.phase === 'slide' || filing;
         if (!filing) {
-          var sx = m.x + (m.shake ? (m.shake % 2 ? 1 : -1) * (m.shake > 1 ? 1 : 0) : 0);
-          blit(s, SPR.sheet, sx, m.y);
-          if (m.checked) blit(s, SPR.check, sx + 1, m.y + 2);
+          var sx = m.x + (m.shake > 1 ? (m.shake % 2 ? 1 : -1) : 0);
+          blit(s, BITS.sheet, null, sx, m.y);
+          if (m.checked) blit(s, BITS.check, null, sx + 1, m.y + 2);
         }
         // The clerk faces the desk; the stamp hangs over the sheet's spot
-        var man = m.blink ? SPR.blink : SPR.idle;
-        blit(s, man, MX, H - 10, true);
+        var rows = PENGUIN.rows;
+        if (m.blink) { rows = rows.slice(); rows[PENGUIN.blink[0]] = PENGUIN.blink[1]; }
+        blit(s, rows, PENGUIN.pal, MX, s.H - PH, true);
         var wig = s.hover && m.phase === 'idle' && !still ? ((m.tick >> 2) % 2 ? 1 : -1) : 0;
-        var stx = DX + 2 + wig, sty = TOP - 2 - m.lift;
-        if (onPile) sty = TOP - 8;
-        line(s, MX + 1, H - 5, stx + 1, sty + 1);
-        blit(s, SPR.stamp, stx, sty);
-        if (m.alert || (still && s.hover)) blit(s, SPR.bang, MX + 5, H - 16);
+        var stx = DX + 2 + wig, sty = top - 2 - m.lift;
+        if (m.phase === 'slide' || filing) sty = top - 8;
+        line(s, MX, s.H - 5, stx + 1, sty + 1, PENGUIN.pal.k);
+        blit(s, BITS.stamp, FX, stx, sty);
+        if (m.alert || (still && s.hover)) blit(s, BITS.bang, null, MX + 5, s.H - PH - 6);
         drawParts(s);
       };
-      s.near = function () { return true; };
       s.click = function () {
         if (still) {
           if (!m.checked) m.checked = true; else { m.n = (m.n + 1) % 7; m.checked = false; }
@@ -894,7 +1001,7 @@
       scenes.forEach(function (s) {
         if (!live(s)) return;
         s.step(); redraw(s); any = true;
-        if (s.hover) s.el.classList.toggle('is-near', s.near());   // the walker comes to the cursor
+        if (s.hover) s.el.classList.toggle('is-near', s.near());   // the animal comes to the cursor
       });
       if (any) timer = setTimeout(tick, STEP);
     };
@@ -905,21 +1012,25 @@
       C = Math.max(1, Math.round(P * dpr));
       scenes.forEach(function (s) {
         s.el.classList.remove('is-off');
+        s.el.style.height = '';
         var r = s.el.getBoundingClientRect(), body = s.el.parentNode;
         var label = body.querySelector('.label'), prose = body.querySelector('.prose');
-        var off = r.width < 10 * P;
-        if (s.kind === 'walker' && label) {
+        var room = r.height, off = r.width < 10 * P;
+        if (s.kind !== 'stamper' && label) {
           // The label cell stretches to the row; measure its text instead
           var txt = document.createRange(); txt.selectNodeContents(label);
-          if (r.top < txt.getBoundingClientRect().bottom + 12) off = true;
+          room = Math.min(room, r.bottom - txt.getBoundingClientRect().bottom - 6);
         }
         // The clerk stays inside the content column, clear of the prose
         if (s.kind === 'stamper' && prose && prose.getBoundingClientRect().right + 16 > r.left) off = true;
+        var H = Math.min(HMAX, Math.floor(room / P));
+        if (H < s.minH) off = true;
         s.on = !off;
         if (off) { s.el.classList.add('is-off'); return; }
+        s.el.style.height = H * P + 'px';
         var w = Math.floor(r.width * dpr / C);
-        if (w !== s.w || s.cv.height !== H * C) {
-          s.w = w;
+        if (w !== s.w || H !== s.H || s.cv.height !== H * C) {
+          s.w = w; s.H = H;
           s.cv.width = w * C; s.cv.height = H * C;
           s.cv.style.width = w * C / dpr + 'px'; s.cv.style.height = H * C / dpr + 'px';
         }
@@ -941,10 +1052,12 @@
       kick();
     }) : null;
     each(hooks, function (el) {
+      var kind = el.getAttribute('data-pix');
+      if (kind !== 'stamper' && !SPECIES[kind]) return;
       var cv = document.createElement('canvas');
       el.appendChild(cv);
-      var s = { el: el, cv: cv, ctx: cv.getContext('2d'), kind: el.getAttribute('data-pix'), w: 0, parts: [], hover: false, hx: 0, on: false, seen: !seen, budget: BUDGET };
-      (s.kind === 'stamper' ? stamper : walker)(s);
+      var s = { el: el, cv: cv, ctx: cv.getContext('2d'), kind: kind, w: 0, H: HMAX, parts: [], hover: false, hx: 0, on: false, seen: !seen, budget: BUDGET };
+      if (kind === 'stamper') stamper(s); else critter(s, kind);
       el.__pix = s;
       scenes.push(s);
       // Cursor position in sprite pixels; the hand shows only near the sprite
@@ -962,16 +1075,15 @@
     });
     layout();
     window.addEventListener('resize', relayout);
-    // Fonts settle the prose width; theme flips change the inks
+    // Fonts settle the prose width; theme flips change the paperwork inks
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     document.addEventListener('visibilitychange', kick);
     var onMotion = function () { still = rm.matches; scenes.forEach(function (s) { if (s.on) redraw(s); }); kick(); };
     if (rm.addEventListener) rm.addEventListener('change', onMotion);
-    new MutationObserver(function () { readColors(); scenes.forEach(function (s) { if (s.on) redraw(s); }); })
-      .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    var onTheme = function () { readColors(); scenes.forEach(function (s) { if (s.on) redraw(s); }); };
+    new MutationObserver(onTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var onScheme = function () { readColors(); scenes.forEach(function (s) { if (s.on) redraw(s); }); };
-    if (mq.addEventListener) mq.addEventListener('change', onScheme);
+    if (mq.addEventListener) mq.addEventListener('change', onTheme);
   })();
 
   /* ── Footer year ───────────────────────────────────────────────────── */
