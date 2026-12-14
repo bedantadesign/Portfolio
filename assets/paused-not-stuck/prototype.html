@@ -269,7 +269,7 @@
         <h3 id="h-still">We still see a risk on this phone</h3>
         <p class="lead" id="escalate" style="display:none"><b>You've tried twice.</b> Send us the details and we'll take it from here.</p>
         <p class="lead" data-case="known"><b>ScreenCast Lite</b> still has screen access. Try uninstalling it, or get help below.</p>
-        <p class="lead" data-case="unknown">We couldn't pinpoint it. Our team can see exactly what we detected when you share this code.</p>
+        <p class="lead" data-case="unknown">We can't name the cause on this phone, but our team can see exactly what we detected.</p>
 
         <div class="ref">
           <div><div class="k">Your reference code</div><div class="v">RA-7K2-9QX</div></div>
@@ -277,7 +277,7 @@
         </div>
 
         <div class="card" style="padding:4px 16px">
-          <button class="option" data-sheet="support"><div><div class="t">Send details to support</div><div class="d">We attach the detection report. No need to explain.</div></div><span class="chev">›</span></button>
+          <button class="option" id="opt-support" data-sheet="support"><div><div class="t">Send details to support</div><div class="d">We attach the detection report. No need to explain.</div></div><span class="chev">›</span></button>
           <button class="option" data-sheet="call"><div><div class="t">Request a call back</div><div class="d">On your registered number</div></div><span class="chev">›</span></button>
           <button class="option" data-sheet="other"><div><div class="t">Pay or check balance another way</div><div class="d">NetBanking, UPI or branch</div></div><span class="chev">›</span></button>
         </div>
@@ -372,6 +372,7 @@
       document.getElementById('attempt').textContent = 'Checked '+a+(a===1?' time':' times');
       document.getElementById('escalate').style.display = a>=2 ? '' : 'none';
       const p=document.getElementById('still-primary'), sec=document.getElementById('still-secondary');
+      document.getElementById('opt-support').style.display = a>=2 ? 'none' : '';
       if(a>=2){ p.textContent='Send details to support'; p.removeAttribute('data-action'); p.dataset.sheet='support'; sec.style.display=''; }
       else { p.textContent='Check again'; delete p.dataset.sheet; p.dataset.action='check'; sec.style.display='none'; }
       go('still');
