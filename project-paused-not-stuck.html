@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Paused, not stuck · Bedanta Mandal</title>
+<meta name="description" content="A concept recovery flow for HDFC Bank app users blocked for safety, so they learn why, fix it, and get back to their money." />
+<meta property="og:title" content="Paused, not stuck · Bedanta Mandal" />
+<meta property="og:description" content="A concept recovery flow for HDFC Bank app users blocked for safety, so they learn why, fix it, and get back to their money." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://bedanta.vercel.app/project-paused-not-stuck.html" />
+<meta property="og:image" content="https://bedanta.vercel.app/assets/paused-not-stuck/og.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Paused, not stuck case study by Bedanta Mandal" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Paused, not stuck · Bedanta Mandal" />
+<meta name="twitter:description" content="A concept recovery flow for HDFC Bank app users blocked for safety, so they learn why, fix it, and get back to their money." />
+<meta name="twitter:image" content="https://bedanta.vercel.app/assets/paused-not-stuck/og.jpg" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
+<link rel="preload" href="assets/fonts/PPEditorialNew-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/PPEditorialNew-Italic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/PPNeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="site.css" />
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Bedanta Mandal, home">Bedanta <em class="surname">Mandal</em></a>
+    <nav class="nav" aria-label="Site">
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#work" aria-current="true">Work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <div class="head-meta">
+      <span class="clock" id="clock" aria-hidden="true"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="half" d="M8 1.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="cs-head wrap" aria-labelledby="cs-title">
+    <a class="cs-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
+
+    <div class="cs-head-grid has-proto">
+      <div>
+        <p class="label" data-reveal>Unsolicited concept · Banking security · HDFC Bank</p>
+        <h1 class="cs-title" id="cs-title" data-reveal="1">Paused, <em>not stuck</em></h1>
+        <p class="cs-summary" data-reveal="2">A recovery flow for HDFC Bank app users blocked for safety, so they learn why, fix it, and get back to their money.</p>
+        <dl class="cs-meta" data-reveal="3">
+          <div><dt class="label">Role</dt><dd>Research, UX, UI, prototype</dd></div>
+          <div><dt class="label">Team</dt><dd>Solo, with AI tools</dd></div>
+          <div><dt class="label">Timeline</dt><dd>1 day, Dec 2026</dd></div>
+          <div><dt class="label">Type</dt><dd>Self-directed concept</dd></div>
+        </dl>
+      </div>
+      <div class="cs-proto" data-native-scroll data-reveal="3">
+        <div class="cs-proto-frame" data-proto-src="assets/paused-not-stuck/prototype.html" data-proto-title="Paused, not stuck interactive prototype">
+          <img class="cs-proto-poster" src="assets/paused-not-stuck/poster.webp" alt="Blocked screen: banking paused, the app ScreenCast Lite named as the cause, and a button to fix it" width="824" height="1748" fetchpriority="high" decoding="async" />
+          <button class="cs-proto-load" type="button">Tap to try the prototype</button>
+        </div>
+        <p class="cs-proto-cap">Live prototype. Switch scenarios under Demo settings. <a class="link" href="assets/paused-not-stuck/prototype.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+      </div>
+    </div>
+
+    <div class="cs-tldr" data-reveal>
+      <div>
+        <p class="label">The problem</p>
+        <p>HDFC's app blocks sessions when it spots a risky app. Some reviewers say it never names the app or offers a way back in.</p>
+      </div>
+      <div>
+        <p class="label">What I did</p>
+        <p>Kept the block and redesigned what follows: a named cause, a guided fix, a scam path and a clean handoff to support.</p>
+      </div>
+      <div>
+        <p class="label">Outcome</p>
+        <p>A working prototype with seven states and two scenarios. Not shipped. <span class="todo" data-todo="Add usability test results">Testing in progress.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <section class="cs-section" id="problem" aria-labelledby="h-problem">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">01</span>
+        <h2 class="cs-h2" id="h-problem">The problem</h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>HDFC Bank's app watches for screen sharing and risky behaviour, and blocks the session when it finds them. That protects people from scams where a fraudster watches a victim's screen.</p>
+        <p>But recent Google Play reviews describe a dead end. One, marked helpful by 81 people, says the app shows "Risky app detected" without naming the app, and offers no way to continue. Another reviewer was locked out for months and is closing the account. Each reply from the bank asks them to email support.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/paused-not-stuck/fig-00-ratings.webp" alt="Bar chart of Google Play reviews by star rating: about 77% five stars and about 6% one star, roughly 85,000 one-star reviews" width="2000" height="980" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">01</span><b>A sharp tail.</b> Approximate, read from the listing on 14 Dec 2026.</figcaption>
+        </figure>
+        <blockquote class="cs-quote">How do you keep a security block firm, but make it something people can recover from on their own?</blockquote>
+      </div>
+    </section>
+
+    <section class="cs-section" id="role" aria-labelledby="h-role">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">02</span>
+        <h2 class="cs-h2" id="h-role">Role and <em>constraints</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>I made this on my own, without an HDFC account, to show HDFC's design team how I'd approach one of their flows. I owned research, flows, copy, UI and the coded prototype.</p>
+        <h3 class="cs-h3">Constraints I designed inside</h3>
+        <ol class="cs-list">
+          <li><span class="n">C1</span><div><b>The block stays</b><p>No "continue anyway". Screen-sharing scams are real, so recovery can't weaken protection.</p></div></li>
+          <li><span class="n">C2</span><div><b>No access to the real flow</b><p>I worked from public reviews and HDFC's own descriptions, so I didn't recreate their screens.</p></div></li>
+          <li><span class="n">C3</span><div><b>Unknown detection data</b><p>I can't see whether the app can name what it found, so I designed for both cases.</p></div></li>
+          <li><span class="n">C4</span><div><b>Assistive tech</b><p>Screen readers use accessibility access too, so the copy can't treat every such app as malicious.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cs-section" id="decisions" aria-labelledby="h-decisions">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-decisions">Key <em>decisions</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <h3 class="cs-h3"><span class="n">01</span>Say "paused", then name the cause</h3>
+        <p>The headline says banking is paused on this phone, not that the user did something wrong. A card names the app, the permission it holds and what that allows, and a note confirms no money moved. If detection can't name the app, the same screen lists the four usual causes instead.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/paused-not-stuck/fig-01-paused.webp" alt="Blocked screen with the app card highlighted and enlarged: ScreenCast Lite, screen control, accessibility access" width="2000" height="1250" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">02</span><b>Named.</b> The cause becomes a task, not a mystery.</figcaption>
+        </figure>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/paused-not-stuck/fig-01b-unknown.webp" alt="Blocked screen for an unknown cause, with the list of usual causes enlarged" width="2000" height="1250" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">03</span><b>Fallback.</b> When the app can't be named, the likely causes come first.</figcaption>
+        </figure>
+
+        <h3 class="cs-h3"><span class="n">02</span>Teach the fix in the phone's language</h3>
+        <p>Four numbered steps start in the phone's Settings, not the bank's, with the path spelled out and a note that menu names vary. I rejected "uninstall the app" as the only advice, because it fails people who need the app, such as screen-reader users.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/paused-not-stuck/fig-02-fix.webp" alt="Fix screen with four numbered steps enlarged, starting in the phone's Settings" width="2000" height="1250" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">04</span><b>Phone first.</b> Reviewers reinstalled because they didn't know where the setting lived.</figcaption>
+        </figure>
+
+        <h3 class="cs-h3"><span class="n">03</span>Treat "I don't recognise this app" as a possible scam</h3>
+        <p>This path drops the settings tutorial. It tells people to hang up, uninstall and never share an OTP, and makes "Report fraud and freeze payments" the main action. Someone being coached by a fraudster needs to stop, not get back in quickly.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/paused-not-stuck/fig-03-scam.webp" alt="Scam warning screen with the two bottom buttons enlarged: report fraud first, check again second" width="2000" height="1250" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">05</span><b>Safety over speed.</b> Reporting outranks recovery on this path.</figcaption>
+        </figure>
+
+        <h3 class="cs-h3"><span class="n">04</span>Stop the retry loop after two tries</h3>
+        <p>Every failed check shows a reference code and an attempt count. After the second, the main button becomes "Send details to support", which attaches the detection report. The bank already knows what it detected; the customer shouldn't have to explain it by email.</p>
+        <figure class="cs-figure">
+          <div class="frame"><img src="assets/paused-not-stuck/fig-04-retry.webp" alt="Still-blocked screen with the attempt count and the support button enlarged" width="2000" height="1250" loading="lazy" decoding="async" /></div>
+          <figcaption><span class="n">06</span><b>Escalate, don't loop.</b> The second failure hands over to a human.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cs-section" id="tools" aria-labelledby="h-tools">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">04</span>
+        <h2 class="cs-h2" id="h-tools">How I used <em>AI</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Research</b><p>Claude scanned app reviews, HDFC's product pages and RBI's accessible-KYC rules, and flagged weak evidence.</p></div></li>
+          <li><span class="n">02</span><div><b>Build</b><p>Claude coded the prototype and these figures. I directed three review passes on copy, priorities and layout.</p></div></li>
+        </ol>
+        <p>The calls stayed with me: the topic, keeping the block, and following HDFC's visual direction without copying its brand.</p>
+      </div>
+    </section>
+
+    <section class="cs-section" id="limits" aria-labelledby="h-limits">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">05</span>
+        <h2 class="cs-h2" id="h-limits">Honest <em>limits</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <ol class="cs-list">
+          <li><span class="n">L1</span><div><b>Outside view</b><p>No HDFC account, analytics or access to the live screens.</p></div></li>
+          <li><span class="n">L2</span><div><b>Small evidence</b><p>A few reviews show the problem exists, not how often it happens.</p></div></li>
+          <li><span class="n">L3</span><div><b>Estimated chart</b><p>The rating shares are read from bar lengths, not exact counts.</p></div></li>
+          <li><span class="n">L4</span><div><b>Fictional details</b><p>The app name, reference codes and support options are placeholders.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cs-section" id="outcome" aria-labelledby="h-outcome">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">06</span>
+        <h2 class="cs-h2" id="h-outcome">Outcome and <em>next</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>This is an unsolicited concept, not affiliated with or endorsed by HDFC Bank, and it hasn't shipped. The output is a working prototype covering seven states and two detection scenarios. <span class="todo" data-todo="Usability results: 3 participants. Did each explain why they were blocked, pick the right next step and finish the fix? One quote and the change you made."></span></p>
+        <p>Next I'd test with screen-reader users, write Hindi and regional-language copy, and work with fraud teams on the freeze-payments step.</p>
+        <h3 class="cs-h3">What I'd measure</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Recovery within 24 hours</b><p>Share of blocked sessions that get back in: the core goal.</p></div></li>
+          <li><span class="n">02</span><div><b>Support contacts per block</b><p>Self-serve fixes should cut tickets.</p></div></li>
+          <li><span class="n">03</span><div><b>Reinstalls after a block</b><p>Today's workaround, so a sign of confusion.</p></div></li>
+          <li><span class="n">04</span><div><b>Fraud reports from the scam path</b><p>Shows whether scams are caught early.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="cs-contact" data-reveal>
+      <span class="label">Get in touch</span>
+      <a class="link" href="mailto:bedanta.design@gmail.com">bedanta.design@gmail.com</a>
+      <a class="link" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener">Résumé PDF ↗</a>
+    </p>
+
+    <a class="cs-next" href="project-clear.html" data-reveal>
+      <span class="label">Next project</span>
+      <span class="cs-next-title"><span>Clear</span> <span class="arr" aria-hidden="true">↗</span></span>
+      <span class="cs-next-desc">7 shipped projects on an enterprise compliance platform.</span>
+    </a>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Bedanta Mandal</span>
+    <a class="to-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
