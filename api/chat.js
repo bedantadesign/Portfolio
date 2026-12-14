@@ -37,6 +37,7 @@ PROJECTS (mention briefly, point to the page for detail — links are relative t
 - Medlock+ — physiotherapy clinic management software (product design, wireframes, branding) → /project-medlock.html
 - DeBunKeD — UX research case study on misinformation → /project-debunked.html
 - Cadance Run Club — branding for a run club → /project-cadance.html
+- Trust the line — unsolicited concept for the Nofence app (not affiliated, not user-tested): drawing a virtual pasture and moving a herd, with a prototype; map and data are made up → /project-nofence.html
 
 HOBBIES: running, tennis, robotics projects.
 FAVORITE SONG (if asked): "Deep In It" by Berlioz.

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  /* Before first paint: saved theme (else the OS decides via CSS), the js flag
+     so reveal styles never flash, draft mode (shows unfilled facts) on
+     localhost or ?draft, and a 3s safety net that drops the js flag if
+     site.js never boots so the page can't stay invisible. */
+  (function () { var r = document.documentElement; r.classList.add('js'); try { var t = localStorage.getItem('flat-theme'); if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); } catch (e) {} if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' || /[?&]draft\b/.test(location.search)) r.classList.add('draft'); setTimeout(function () { if (!window.__flat) r.classList.remove('js'); }, 3000); })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trust the line · Bedanta Mandal</title>
+<meta name="description" content="A concept for drawing a virtual pasture and moving a herd into it, with the doubt shown." />
+<meta property="og:title" content="Trust the line · Bedanta Mandal" />
+<meta property="og:description" content="A concept for drawing a virtual pasture and moving a herd into it, with the doubt shown." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://bedanta.vercel.app/project-nofence.html" />
+<meta property="og:image" content="https://bedanta.vercel.app/assets/nofence/og.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Trust the line case study by Bedanta Mandal" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Trust the line · Bedanta Mandal" />
+<meta name="twitter:description" content="A concept for drawing a virtual pasture and moving a herd into it, with the doubt shown." />
+<meta name="twitter:image" content="https://bedanta.vercel.app/assets/nofence/og.jpg" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23141413'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23f6f5f1'%3Eb%3C/text%3E%3C/svg%3E" />
+<link rel="preload" href="assets/fonts/PPEditorialNew-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/PPEditorialNew-Italic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/PPNeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="site.css" />
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Bedanta Mandal, home">Bedanta <em class="surname">Mandal</em></a>
+    <nav class="nav" aria-label="Site">
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#work" aria-current="true">Work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <div class="head-meta">
+      <span class="clock" id="clock" aria-hidden="true"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="half" d="M8 1.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="cs-head wrap" aria-labelledby="cs-title">
+    <a class="cs-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
+
+    <div class="cs-head-grid has-proto">
+      <div>
+        <p class="label" data-reveal>Unsolicited concept · Farm tech · Nofence</p>
+        <h1 class="cs-title" id="cs-title" data-reveal="1">Trust <em>the line</em></h1>
+        <p class="cs-summary" data-reveal="2">Drawing a virtual pasture and moving a herd into it, with the doubt shown. A concept for the Nofence app.</p>
+        <dl class="cs-meta" data-reveal="3">
+          <div><dt class="label">Role</dt><dd>Research, UX, UI, prototype</dd></div>
+          <div><dt class="label">Team</dt><dd>Solo, with AI tools</dd></div>
+          <div><dt class="label">Timeline</dt><dd>Dec 2026</dd></div>
+          <div><dt class="label">Type</dt><dd>Self-directed concept</dd></div>
+        </dl>
+        <p class="cs-disclaimer" data-reveal="3">Not affiliated with or endorsed by Nofence. The screens follow the public app's look; the map and data are made up.</p>
+      </div>
+      <div class="cs-proto" data-native-scroll data-reveal="3">
+        <div class="cs-proto-frame is-load-mid" data-proto-src="assets/nofence/prototype.html" data-proto-title="Trust the line interactive prototype">
+          <img class="cs-proto-poster" src="assets/nofence/poster.webp" alt="Pasture screen: twelve cows inside the home field on a satellite map, with a New pasture button" width="824" height="1748" fetchpriority="high" decoding="async" />
+          <button class="cs-proto-load" type="button">Tap to try the prototype</button>
+        </div>
+        <p class="cs-proto-cap">Live prototype. Start with New pasture. <a class="link" href="assets/nofence/prototype.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+      </div>
+    </div>
+
+    <div class="cs-tldr" data-reveal>
+      <div>
+        <p class="label">The problem</p>
+        <p>A thin line on a map looks exact. It only marks where a sound starts, and an animal can walk past it.</p>
+      </div>
+      <div>
+        <p class="label">What I did</p>
+        <p>Redesigned drawing and moving: a visible margin, warnings on the map, a check before saving and live move progress.</p>
+      </div>
+      <div>
+        <p class="label">Outcome</p>
+        <p>A tappable seven-screen prototype. Not shipped. <span class="todo" data-todo="Add usability test results">Not yet user-tested.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <section class="cs-section" id="problem" aria-labelledby="h-problem">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">01</span>
+        <h2 class="cs-h2" id="h-problem">The problem</h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Nofence lets a farmer draw a pasture on a phone. A collar plays a sound at the boundary, then gives a pulse if the animal keeps going.</p>
+        <p>The line looks exact. Nofence's own <a class="link" href="https://www.nofence.com/knowledge-hub/articles/drawing-pasture/" target="_blank" rel="noopener">drawing guide</a> says it is where the sound starts, not where the animal stops. It also advises at least 33 ft of width and no corners under 90 degrees. I found these rules in a help article; I haven't seen whether the current editor checks them on the map.</p>
+        <blockquote class="cs-quote">How might a farmer see the line's uncertainty while there is still time to change it?</blockquote>
+      </div>
+    </section>
+
+    <section class="cs-section" id="role" aria-labelledby="h-role">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">02</span>
+        <h2 class="cs-h2" id="h-role">Role and <em>constraints</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>I worked alone, from Nofence's public guide, website and store listing. I owned the research, flow, copy, screens and prototype.</p>
+        <h3 class="cs-h3">Constraints I designed inside</h3>
+        <ol class="cs-list">
+          <li><span class="n">C1</span><div><b>It has to feel like Nofence</b><p>Its green header, satellite map, square map buttons and five tabs stay, so only the ideas are new.</p></div></li>
+          <li><span class="n">C2</span><div><b>No collar or account</b><p>Nothing was tested on hardware. Names, widths, times and counts are sample data.</p></div></li>
+          <li><span class="n">C3</span><div><b>Used outdoors, in a hurry</b><p>One problem at a time, in plain words, with one main button.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cs-section" id="flow" aria-labelledby="h-flow">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">03</span>
+        <h2 class="cs-h2" id="h-flow">The <em>flow</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>One job, end to end: move 12 cows from the home field to a new one beside a road. The prototype at the top of the page runs the whole flow.</p>
+        <div class="cs-gallery cols-3 is-scroller">
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/nofence/draw.webp" alt="New pasture screen with four corners placed on a satellite map" width="824" height="1748" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">01</span><b>Draw.</b> Tap to add corners; area updates as you go.</figcaption>
+          </figure>
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/nofence/narrow.webp" alt="Narrow neck marked in amber and measured at 21 feet, with a button to widen it" width="824" height="1748" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">02</span><b>Fix the neck.</b> The problem is measured where it is.</figcaption>
+          </figure>
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/nofence/margin.webp" alt="Shaded margin around the pasture, amber where it reaches the road" width="824" height="1748" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">03</span><b>Check the margin.</b> The road side is flagged before saving.</figcaption>
+          </figure>
+        </div>
+        <div class="cs-gallery cols-3 is-scroller">
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/nofence/check.webp" alt="Review screen listing width, corners, road and water checks" width="824" height="1748" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">04</span><b>Review.</b> Four checks, then one thing to do on foot.</figcaption>
+          </figure>
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/nofence/move.webp" alt="Move herd screen showing nine of twelve collars updated and three waiting" width="824" height="1748" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">05</span><b>Watch the move.</b> The new field stays dashed until ready.</figcaption>
+          </figure>
+          <figure class="cs-figure is-phone">
+            <div class="frame"><img src="assets/nofence/done.webp" alt="Move completed, with one cow marked as having an old position" width="824" height="1748" loading="lazy" decoding="async" /></div>
+            <figcaption><span class="n">06</span><b>Confirm.</b> Old positions are labelled, not shown as live.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-section" id="decisions" aria-labelledby="h-decisions">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">04</span>
+        <h2 class="cs-h2" id="h-decisions">Key <em>decisions</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <h3 class="cs-h3"><span class="n">01</span>Stop a narrow neck while it is being drawn</h3>
+        <p>Under 33 ft, the stretch turns amber, shows its width and keeps Save off. One tap widens it, or the farmer moves the points. I rejected a warning after saving, when the move may already be under way.</p>
+        <figure class="cs-figure">
+          <div class="frame"><picture>
+            <source media="screen and (max-width: 820px)" srcset="assets/nofence/detail-neck-m.webp" width="800" height="1100" />
+            <img src="assets/nofence/detail-neck.webp" alt="Close-up of a neck measured at 21 feet, then widened to 36 feet" width="2000" height="1125" loading="lazy" decoding="async" />
+          </picture></div>
+          <figcaption><span class="n">07</span><b>Measured.</b> The fix sits on the thing that needs fixing.</figcaption>
+        </figure>
+        <h3 class="cs-h3"><span class="n">02</span>Draw the doubt, not only the line</h3>
+        <p>A shaded margin follows the boundary. Where it reaches the road, that side turns amber and the app offers to pull it in. The margin's width is a placeholder until field data shows how far animals and GPS drift.</p>
+        <figure class="cs-figure">
+          <div class="frame"><picture>
+            <source media="screen and (max-width: 820px)" srcset="assets/nofence/detail-road-m.webp" width="800" height="1100" />
+            <img src="assets/nofence/detail-road.webp" alt="Close-up of the margin overlapping the road, then clear after the side is pulled in" width="2000" height="1125" loading="lazy" decoding="async" />
+          </picture></div>
+          <figcaption><span class="n">08</span><b>Room to turn.</b> The road problem is visible before any animal meets it.</figcaption>
+        </figure>
+        <h3 class="cs-h3"><span class="n">03</span>Show the middle of a move</h3>
+        <p>The app already reports a finished move and collars that failed to load. I added what happens between: progress, the collars still waiting and how old each position is. One <a class="link" href="https://play.google.com/store/apps/details?id=com.nofence.android" target="_blank" rel="noopener">Google Play review</a> describes reopening the app to get new locations.</p>
+        <figure class="cs-figure">
+          <div class="frame"><picture>
+            <source media="screen and (max-width: 820px)" srcset="assets/nofence/detail-move-m.webp" width="800" height="1560" />
+            <img src="assets/nofence/detail-move.webp" alt="Sheets listing three waiting collars and one cow with an old position" width="2000" height="1125" loading="lazy" decoding="async" />
+          </picture></div>
+          <figcaption><span class="n">09</span><b>Honest status.</b> Age is shown in words, not guessed from a dot.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cs-section" id="limits" aria-labelledby="h-limits">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">05</span>
+        <h2 class="cs-h2" id="h-limits">Honest <em>limits</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <ol class="cs-list">
+          <li><span class="n">L1</span><div><b>No farmers yet</b><p>No interviews, usability tests or collar hardware.</p></div></li>
+          <li><span class="n">L2</span><div><b>A newer editor exists</b><p>Nofence updated pasture drawing in December 2026. I haven't used it, so some ideas may overlap.</p></div></li>
+          <li><span class="n">L3</span><div><b>Assumed data</b><p>Live progress needs the app to know which collars have the new boundary.</p></div></li>
+          <li><span class="n">L4</span><div><b>Placeholder distances</b><p>The margin width and the 36 ft fix need field data.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cs-section" id="outcome" aria-labelledby="h-outcome">
+      <div class="cs-section-label" data-reveal>
+        <span class="sec-num">06</span>
+        <h2 class="cs-h2" id="h-outcome">Outcome and <em>next</em></h2>
+      </div>
+      <div class="cs-body" data-reveal="1">
+        <p>Nothing shipped. The result is a seven-screen prototype and three decisions to test. Next would be short sessions with Nofence users, drawing a pasture beside a road, before any of it is built.</p>
+        <h3 class="cs-h3">What I'd measure</h3>
+        <ol class="cs-list">
+          <li><span class="n">01</span><div><b>Narrow or sharp pastures saved</b><p>Whether checking while drawing reduces them.</p></div></li>
+          <li><span class="n">02</span><div><b>Edits in the first day</b><p>Fewer would suggest the first drawing was right.</p></div></li>
+          <li><span class="n">03</span><div><b>Reopening during a move</b><p>Whether clear progress stops people checking again and again.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="cs-contact" data-reveal>
+      <span class="label">Get in touch</span>
+      <a class="link" href="mailto:bedanta.design@gmail.com">bedanta.design@gmail.com</a>
+      <a class="link" href="https://drive.google.com/file/d/12VizJwHbqY6FNI-eE2tPnBtJlqMGcp_h/view?usp=sharing" target="_blank" rel="noopener">Résumé PDF ↗</a>
+    </p>
+
+    <a class="cs-next" href="project-techix.html" data-reveal>
+      <span class="label">Next project</span>
+      <span class="cs-next-title"><span>Techix <em>Academy</em></span> <span class="arr" aria-hidden="true">↗</span></span>
+      <span class="cs-next-desc">Redesign and relaunch of an AI voice mock-interview product, in 9 days.</span>
+    </a>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Bedanta Mandal</span>
+    <a class="to-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
