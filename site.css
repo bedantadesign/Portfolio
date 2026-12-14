@@ -757,6 +757,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .cs-proto-load:focus-visible { outline-color: var(--paper); outline-offset: -5px; }
 .cs-proto-frame.is-live .cs-proto-load { display: none !important; }
+/* Prototypes whose first screen has its main CTA low: put the tap target in the empty middle */
+.cs-proto-frame.is-load-mid .cs-proto-load { top: 66%; }
 .cs-proto-cap {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 16px;
   font-size: var(--fs-sm); color: var(--ink-2); text-align: center;
