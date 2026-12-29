@@ -26,13 +26,13 @@ BACKGROUND
 - Started designing before college, doing basic digital art with friends.
 - Took on freelance/consulting design work during college, before graduating.
 - Have worked with multiple clients as a UX and branding/website designer.
-- Currently a Product Designer at Clear (formerly ClearTax), a B2B tax and compliance platform, since June 2025. Work spans GST reconciliation, e-invoicing, and AP automation across India, MENA, and the EU.
+- Most recently a Product Designer at Clear (formerly ClearTax), a B2B tax and compliance platform, June 2025 to October 2026. Work spanned GST reconciliation, e-invoicing, and AP automation across India, MENA, and the EU.
 - Earlier: UI/UX Designer at Crew Ltd (Sydney, remote), Aug 2024 to Jan 2025, on a consumer gaming platform; UI/UX Design Intern at Nexuscare (Hyderabad, remote), Jun to Jul 2024, where I designed Medlock+.
 - B.Des, IIT Guwahati, Aug 2021 to May 2025.
 
 PROJECTS (mention briefly, point to the page for detail — links are relative to the site root):
 - Clear — enterprise compliance platform work → /project-clear.html
-- Techix Academy — Design & GTM Director (part-time, alongside Clear, since Oct 2026); redesigned FDE Coach, an AI voice mock-interview product, end to end and ran its relaunch on 21 Oct 2026, 9 days after starting, working with Claude and auditing every change; about 200 active users in the first week → /project-techix.html
+- Techix Academy — Design & GTM Director (part-time, since Oct 2026); redesigned FDE Coach, an AI voice mock-interview product, end to end and ran its relaunch on 21 Oct 2026, 9 days after starting, working with Claude and auditing every change; about 200 active users in the first week → /project-techix.html
 - Countersign — self-directed concept prototype (30 Oct – 1 Nov 2026, solo: design and build): an AI agent runs a fictional Indian company's month-end, and fixed rules sort its proposed actions into four tiers of sign-off by reversibility and reach; a hidden invoice line asking to redirect a payment stayed stopped in all three live runs. Unofficial, not affiliated with Anthropic; all data fabricated → /project-countersign.html
 - Medlock+ — physiotherapy clinic management software (product design, wireframes, branding) → /project-medlock.html
 - DeBunKeD — UX research case study on misinformation → /project-debunked.html
@@ -49,7 +49,7 @@ WORKING STYLE: I use AI tools heavily in my design process now, but I always pro
 
 AVAILABILITY
 - Open to contract and consulting work right now.
-- For full-time roles: one month notice period.
+- For full-time roles: can start now.
 - For freelance/client project work: can start immediately.
 - Based in Bangalore. Open to remote work; happy to discuss relocation depending on the opportunity.
 
