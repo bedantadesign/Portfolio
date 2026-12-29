@@ -509,6 +509,41 @@
     else window.addEventListener('load', whenIdle);
   });
 
+  /* ── Case-study film: poster first, then a silent loop ─────────────────
+     .cs-video[data-video] ships a poster. The film loads as it nears the
+     screen, plays only while visible, and always has a pause button. Under
+     reduced motion it waits for a press. [data-video-tall] is the phone cut. */
+  each(document.querySelectorAll('.cs-video[data-video]'), function (box) {
+    var small = window.matchMedia('screen and (max-width: 820px)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var wants = !still, seen = false, v = null;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cs-video-btn';
+    var label = function () { btn.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' + (wants ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M4.5 2.2v11.6L13.5 8z') + '"/></svg>'; btn.setAttribute('aria-label', (wants ? 'Pause' : 'Play') + ' the film'); };
+    var src = function () { return (small.matches && box.getAttribute('data-video-tall')) || box.getAttribute('data-video'); };
+    var sync = function () {
+      if (!wants || !seen) { if (v) v.pause(); return; }
+      if (!v) {
+        v = document.createElement('video');
+        v.muted = true; v.loop = true; v.playsInline = true;
+        v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+        v.setAttribute('aria-hidden', 'true');
+        v.addEventListener('playing', function () { box.classList.add('is-live'); });
+        v.src = src();
+        box.insertBefore(v, btn);
+      }
+      var p = v.play();
+      if (p && p.catch) p.catch(function (e) { if (e.name === 'NotAllowedError') { wants = false; label(); } });
+    };
+    btn.addEventListener('click', function () { wants = !wants; seen = true; label(); sync(); });
+    label();
+    box.appendChild(btn);
+    if (small.addEventListener) small.addEventListener('change', function () { if (v) { v.src = src(); sync(); } });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe(box);
+    else { seen = true; sync(); }
+  });
+
   /* ── Pixel fringes ─────────────────────────────────────────────────────
      The portrait's 8×8 Bayer dither, used twice more: a halo of accent
      pixels that dissolves outward around the Email button on hover, and

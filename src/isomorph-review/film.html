@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url(node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2);font-weight:100 900}
+html,body{margin:0;height:100%;overflow:hidden;background:#10261d}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#win{width:1360px;height:850px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 50px 110px -30px rgba(0,0,0,.7)}
+iframe{width:1360px;height:850px;border:0;display:block;background:#fff}
+#cur{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+#rip{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px;border-radius:50%;border:3px solid #22b47d;opacity:0;pointer-events:none}
+#cap{position:absolute;left:50%;bottom:var(--cb);transform:translateX(-50%);font:600 var(--cs)/1.2 Geist;letter-spacing:-.015em;color:#fff;background:#060807;padding:.55em .95em;border-radius:99px;white-space:nowrap;box-shadow:0 10px 30px -8px rgba(0,0,0,.55);pointer-events:none}
+#fade{position:absolute;inset:0;background:#10261d;opacity:0;pointer-events:none}
+</style><div id="cam"><div id="win"><iframe src="dist/index.html?film"></iframe></div></div><div id="rip"></div>
+<svg id="cur" viewBox="0 0 34 34"><path d="M5 3l22 11.5-9.6 2.7L12.6 26z" fill="#060807" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+<div id="cap"></div><div id="fade"></div>
+<script>
+const f=document.querySelector('iframe'),$=i=>document.getElementById(i);
+window.rect=s=>{const e=f.contentDocument.querySelector(s);if(!e)throw Error('no '+s);const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
+const seen=new Map();
+window.frameSet=(o,dt)=>{$('cam').style.transform=`translate(${o.tx}px,${o.ty}px) scale(${o.z})`;$('cur').style.transform=`translate(${o.mx-5}px,${o.my-3}px) scale(${o.cs})`;$('cur').style.transformOrigin='5px 3px';
+$('rip').style.transform=`translate(${o.mx}px,${o.my}px) scale(${.3+o.rip})`;$('rip').style.opacity=o.rip>0&&o.rip<1?1-o.rip:0;
+$('cap').textContent=o.cap;$('cap').style.opacity=o.ca;$('cap').style.marginBottom=-(1-o.ca)*14+'px';$('fade').style.opacity=o.fade;
+for(const a of f.contentDocument.getAnimations({subtree:true})){let t=seen.get(a);if(t===undefined){a.pause();t=0}else t+=dt;seen.set(a,t);const end=a.effect.getComputedTiming().endTime;if(t>=end&&isFinite(end))a.finish();else a.currentTime=t}
+};
+</script>

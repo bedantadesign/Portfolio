@@ -20,6 +20,7 @@ Product and brand design portfolio. One résumé-paced landing page (profile, ex
 | `project-debunked.html` | DeBunKeD: misinformation research |
 | `project-cadance.html` | Cadance Run Club: brand identity |
 | `project-nofence.html` | Trust the line: virtual pasture concept for Nofence, with a prototype |
+| `project-isomorph.html` | What changed?: approval screen concept for Isomorph, with a film and a prototype. One-minute version: `digest-isomorph.html` |
 | `project-techix.html` | Techix Academy: redesign and relaunch of an AI voice mock-interview product, in 9 days |
 
 New case studies follow `CASE_STUDY_FORMAT.md`; start from `case-study-template.html`.

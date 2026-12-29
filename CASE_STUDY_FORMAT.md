@@ -163,6 +163,21 @@ It has to look designed, not like a cropped screenshot. Point `og:image` and
 - Prototypes must be self-contained files in `assets/<slug>/`.
 - In print, the poster stands in for the prototype.
 
+## Film hero
+
+Use when the flow is easier to watch than to read. Reference: `project-isomorph.html`.
+
+- `.cs-hero > .cs-video[data-video][data-video-tall]` with a poster `<picture>`
+  inside (16:9, 4:5 on phones). `site.js` adds the video and the pause button.
+- Silent, ≤ 30 seconds, ≤ 3 MB per cut. Record the real prototype.
+- Pair it with an **Open the prototype ↗** link in the caption.
+
+## Digest
+
+An optional one-minute version, `digest-<slug>.html`: same title block and
+hero, a TL;DR, two figures and a short "What I did" list, ≤ 350 words. It ends
+on a link to the full case study. The landing page links to the case study.
+
 ## Missing facts
 
 Never invent a date, metric, quote, source or outcome. Mark the gap as
