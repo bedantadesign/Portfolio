@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   TrayIcon, RocketLaunchIcon, ClockCounterClockwiseIcon, HammerIcon, TruckIcon, CalendarDotsIcon, CalculatorIcon,
   DatabaseIcon, PencilSimpleLineIcon, UsersThreeIcon, SparkleIcon, ArrowRightIcon, ShieldCheckIcon, LightbulbIcon,
@@ -108,7 +108,7 @@ function Queue({ sel, setSel, done, onShipped, hidden }: { sel: string | null; s
     <section data-film="queue" aria-label="Requests" className={cn("flex w-full shrink-0 flex-col overflow-y-auto border-r min-[900px]:w-80", hidden && "max-[899px]:hidden")}>
       <header className="px-5 pt-6 pb-4">
         <h1 className="text-lg font-semibold tracking-tight">{left ? `${left} ${left === 1 ? "app needs" : "apps need"} you` : "Nothing needs you"}</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">Each one would reach something new.</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{left ? "Each one would reach something new." : "New requests will show up here."}</p>
       </header>
       <ul className="border-t">
         {requests.map((r) => {
@@ -142,6 +142,10 @@ const status = (d: Decision) => d.kind === "back" ? "Sent back" : d.kind === "li
 function Detail({ r, d, decide, undo, back, next, goNext }: { r: Request; d?: Decision; decide: (r: Request, d: Decision) => void; undo: (r: Request) => void; back: () => void; next?: Request; goNext: (s: string) => void }) {
   const [showSame, setShowSame] = useState(false)
   const [dialog, setDialog] = useState<"limits" | "back" | null>(null)
+  const title = useRef<HTMLHeadingElement>(null), had = useRef(!!d), opener = useRef<HTMLElement | null>(null)
+  useEffect(() => { if (had.current !== !!d) { had.current = !!d; setTimeout(() => title.current?.focus(), 0) } }, [d])
+  const open = (k: "limits" | "back") => { opener.current = document.activeElement as HTMLElement; setDialog(k) }
+  const refocus = (e: Event) => { e.preventDefault(); (opener.current?.isConnected ? opener.current : title.current)?.focus() }
   const fresh = r.same ? r.rows.filter((x) => x.isNew) : r.rows
   const same = r.same ? r.rows.filter((x) => !x.isNew) : []
   const Icon = appIcon[r.icon]
@@ -154,7 +158,7 @@ function Detail({ r, d, decide, undo, back, next, goNext }: { r: Request; d?: De
             <Icon className="size-5 text-foreground" /><span className="font-medium text-foreground">{r.app}</span><span>{r.version}</span>
           </div>
           <div data-film="headline">
-            <h2 className="mt-4 max-w-[24ch] text-3xl leading-[1.15] font-semibold tracking-tight text-balance">{!d ? r.headline : d.kind === "back" ? `Sent back to ${r.first}.` : d.kind === "limited" ? "Approved, with limits." : "Approved."}</h2>
+            <h2 ref={title} tabIndex={-1} className="outline-none mt-4 max-w-[24ch] text-3xl leading-[1.15] font-semibold tracking-tight text-balance">{!d ? r.headline : d.kind === "back" ? `Sent back to ${r.first}.` : d.kind === "limited" ? "Approved, with limits." : "Approved."}</h2>
             {!d && <p className="mt-3 max-w-[58ch] text-base text-muted-foreground">{r.sub}</p>}
           </div>
 
@@ -177,7 +181,7 @@ function Detail({ r, d, decide, undo, back, next, goNext }: { r: Request; d?: De
             <div data-film="hint" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-care-soft max-[480px]:items-start px-5 py-4">
               <LightbulbIcon className="size-5 shrink-0 text-care" />
               <div className="min-w-0 flex-1 basis-56 text-sm"><p className="font-medium">{r.hint.title}</p><p className="text-foreground/75">{r.hint.body}</p></div>
-              <Button data-act="hint" variant="outline" onClick={() => setDialog("limits")}>{r.hint.action}</Button>
+              <Button data-act="hint" variant="outline" onClick={() => open("limits")}>{r.hint.action}</Button>
             </div>
           )}
 
@@ -193,13 +197,13 @@ function Detail({ r, d, decide, undo, back, next, goNext }: { r: Request; d?: De
         <footer data-film="actions" className="border-t bg-background py-3.5">
           <div className="mx-auto flex max-w-3xl flex-wrap gap-2 px-5 min-[900px]:px-10">
             <Button data-act="approve" size="lg" className="max-[480px]:px-3 max-[480px]:[&_svg]:hidden" onClick={() => decide(r, { kind: "approved" })}><CheckIcon weight="bold" /> Approve</Button>
-            <Button data-act="limits" size="lg" className="max-[480px]:px-3 max-[480px]:[&_svg]:hidden" variant="outline" onClick={() => setDialog("limits")}><SlidersHorizontalIcon /> <span><span className="max-[480px]:hidden">Approve with limits</span><span className="min-[481px]:hidden">With limits</span></span></Button>
-            <Button data-act="back" size="lg" className="max-[480px]:px-2.5 max-[480px]:[&_svg]:hidden" variant="ghost" onClick={() => setDialog("back")}><ArrowUUpLeftIcon /> Send back</Button>
+            <Button data-act="limits" size="lg" className="max-[480px]:px-3 max-[480px]:[&_svg]:hidden" variant="outline" onClick={() => open("limits")}><SlidersHorizontalIcon /> <span><span className="max-[480px]:hidden">Approve with limits</span><span className="min-[481px]:hidden">With limits</span></span></Button>
+            <Button data-act="back" size="lg" className="max-[480px]:px-2.5 max-[480px]:[&_svg]:hidden" variant="ghost" onClick={() => open("back")}><ArrowUUpLeftIcon /> Send back</Button>
           </div>
         </footer>
       )}
-      <LimitsDialog r={r} open={dialog === "limits"} close={() => setDialog(null)} save={(limits) => { setDialog(null); decide(r, { kind: "limited", limits }) }} />
-      <BackDialog r={r} open={dialog === "back"} close={() => setDialog(null)} save={(note) => { setDialog(null); decide(r, { kind: "back", note }) }} />
+      <LimitsDialog r={r} refocus={refocus} open={dialog === "limits"} close={() => setDialog(null)} save={(limits) => { setDialog(null); decide(r, { kind: "limited", limits }) }} />
+      <BackDialog r={r} refocus={refocus} open={dialog === "back"} close={() => setDialog(null)} save={(note) => { setDialog(null); decide(r, { kind: "back", note }) }} />
     </section>
   )
 }
@@ -226,7 +230,7 @@ function Settled({ r, d, undo, next, goNext }: { r: Request; d: Decision; undo: 
     <div data-film="settled" className={cn("mt-6 flex animate-in flex-wrap items-start gap-x-4 gap-y-3 rounded-xl px-5 py-4 fade-in-0 slide-in-from-bottom-2 duration-300", d.kind === "back" ? "bg-muted" : "bg-go-soft")}>
       <CheckCircleIcon weight="fill" className={cn("mt-0.5 size-5 shrink-0", d.kind === "back" ? "text-muted-foreground" : "text-go")} />
       <div className="min-w-0 flex-1 basis-56 text-sm">
-        <p className="text-foreground/75">{d.kind === "limited" ? `${limitText(r, d.limits!)} ${dropped(d.limits)}` : d.kind === "back" ? `“${d.note}”` : "The update is going live now."}</p>
+        <p className="text-foreground/75">{d.kind === "limited" ? `${limitText(r, d.limits!)} ${dropped(d.limits)}` : d.kind === "back" ? `“${d.note}”` : r.kind === "listing" ? "The app is going live now." : "The update is going live now."}</p>
       </div>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => undo(r)}>Undo</Button>
@@ -236,13 +240,13 @@ function Settled({ r, d, undo, next, goNext }: { r: Request; d: Decision; undo: 
   )
 }
 
-function LimitsDialog({ r, open, close, save }: { r: Request; open: boolean; close: () => void; save: (l: Limits) => void }) {
+function LimitsDialog({ r, open, close, save, refocus }: { r: Request; refocus: (e: Event) => void; open: boolean; close: () => void; save: (l: Limits) => void }) {
   const [l, setL] = useState<Limits>({ drop: r.hintLimits.drop ?? [], people: r.hintLimits.people ?? "all", end: "none" })
   const none = l.drop.length === r.fields.length
   const any = l.drop.length > 0 || l.people !== "all" || l.end !== "none"
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent data-film="limits" className="max-h-[92dvh] gap-5 overflow-y-auto sm:max-w-lg">
+      <DialogContent onCloseAutoFocus={refocus} data-film="limits" className="max-h-[92dvh] gap-5 overflow-y-auto sm:max-w-lg">
         <DialogHeader><DialogTitle>Approve with limits</DialogTitle><DialogDescription>{r.app} gets only what you leave on.</DialogDescription></DialogHeader>
         <fieldset>
           <legend className="mb-2 text-sm font-medium">{r.source} it can {r.verb}</legend>
@@ -288,7 +292,7 @@ function Pick({ label, value, set, options, name }: { label: string; value: stri
   )
 }
 
-function BackDialog({ r, open, close, save }: { r: Request; open: boolean; close: () => void; save: (n: string) => void }) {
+function BackDialog({ r, open, close, save, refocus }: { r: Request; refocus: (e: Event) => void; open: boolean; close: () => void; save: (n: string) => void }) {
   const field = r.fields.find((f) => f.care)!.name.toLowerCase()
   const starts = [
     { t: "Ask for less", v: `Please take ${field} out of the request. The app should work without it.` },
@@ -298,7 +302,7 @@ function BackDialog({ r, open, close, save }: { r: Request; open: boolean; close
   const [note, setNote] = useState(starts[0].v)
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent data-film="back" className="max-h-[92dvh] gap-5 overflow-y-auto sm:max-w-lg">
+      <DialogContent onCloseAutoFocus={refocus} data-film="back" className="max-h-[92dvh] gap-5 overflow-y-auto sm:max-w-lg">
         <DialogHeader><DialogTitle>Send back to {r.first}</DialogTitle><DialogDescription>{r.first} gets this note, plus a version to paste into a coding agent.</DialogDescription></DialogHeader>
         <div className="flex flex-wrap gap-2">
           {starts.map((s) => <Button key={s.t} size="sm" variant={note === s.v ? "secondary" : "outline"} aria-pressed={note === s.v} onClick={() => setNote(s.v)}>{s.t}</Button>)}
@@ -391,7 +395,11 @@ function BuilderCard({ r, d }: { r: Request; d?: Decision }) {
   const [copied, setCopied] = useState(false)
   const Icon = appIcon[r.icon]
   const prompt = useMemo(() => {
-    if (d?.kind === "limited" && d.limits!.drop.length) return `${r.app} cannot use ${d.limits!.drop.map((x) => x.toLowerCase()).join(", ")}. Do not add ${d.limits!.drop.length > 1 ? "them" : "it"} to any screen or query, and check that everything still works without ${d.limits!.drop.length > 1 ? "them" : "it"}.`
+    if (d?.kind === "limited" && d.limits!.drop.length) {
+      const list = d.limits!.drop.map((x) => x.toLowerCase()).join(", "), it = d.limits!.drop.length > 1 ? "them" : "it"
+      if (r.kind === "model") return `${r.app} cannot send ${list} to the AI model. Take ${it} out of every model request. If the text needs ${it}, add ${it} in the app afterwards, then check a draft.`
+      return `${r.app} cannot use ${list}. Do not add ${it} to any screen or query, and check that everything still works without ${it}.`
+    }
     if (d?.kind === "back") return `Update ${r.app} based on this note from IT: "${d.note}" Then list what you changed in plain words.`
     return ""
   }, [r, d])
@@ -402,8 +410,8 @@ function BuilderCard({ r, d }: { r: Request; d?: Decision }) {
         <Icon className="mt-0.5 size-5 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground"><span className="font-medium text-foreground">{r.app}</span> · {r.first}</p>
-          <p className="mt-1 text-base font-medium">{!d ? "Waiting for Anil in IT" : d.kind === "back" ? "Anil needs one thing before this can go live" : "Your update is live"}</p>
-          <p className="mt-0.5 text-muted-foreground">{!d ? "The version people use now keeps running." : d.kind === "back" ? `“${d.note}”` : d.kind === "limited" ? `${limitText(r, d.limits!)} ${dropped(d.limits)}` : "Approved as you asked."}</p>
+          <p className="mt-1 text-base font-medium">{!d ? "Waiting for Anil in IT" : d.kind === "back" ? "Anil needs one thing before this can go live" : r.kind === "listing" ? "Your app is live" : "Your update is live"}</p>
+          <p className="mt-0.5 text-muted-foreground">{!d ? (r.kind === "listing" ? "Nobody else can open it yet." : "The version people use now keeps running.") : d.kind === "back" ? `“${d.note}”` : d.kind === "limited" ? `${limitText(r, d.limits!)} ${dropped(d.limits)}` : "Approved as you asked."}</p>
         </div>
         {!d ? <HourglassMediumIcon className="size-5 shrink-0 text-muted-foreground" /> : d.kind === "back" ? <ArrowUUpLeftIcon className="size-5 shrink-0 text-care" /> : <CheckCircleIcon weight="fill" className="size-5 shrink-0 text-go" />}
       </div>

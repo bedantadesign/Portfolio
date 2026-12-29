@@ -24,7 +24,7 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  // ── storyboard ──
  say(.3,'3 apps want to reach something new',3.5);
  go(1.1,'[data-film=queue] ul',1.5,tall?20:70); mv(1.3,'[data-req=quote]',.9,.62,.5); mv(2.4,'[data-req=freight]',.9,.62,.55); click(3.6);
- go(3.8,tall?'[data-film=headline] h2':'[data-film=headline]',1.4,tall?30:60); mv(4.0,'[data-film=headline]',1.2,.8,.95); say(4.3,'It opens with what would change',7.0);
+ go(3.8,'[data-film=headline]',1.4,tall?14:60); mv(4.0,'[data-film=headline]',1.2,.8,.95); say(4.3,'It opens with what would change',7.0);
  go(6.6,tall?['[data-film=changes]']:['[data-film=changes]','[data-film=hint]'],1.3,tall?14:50); mv(6.9,'[data-film=same]',1,.45,.6); say(7.5,'What stays the same is one quiet line',9.7);
  say(10.0,'It points out what the app doesn’t need',12.0); go(9.8,'[data-film=hint]',1.2,tall?14:90); mv(10.1,'[data-act=hint]',1.3); click(12.0);
  go(12.2,'[data-film=limits]',1.2,tall?16:16); say(12.7,'So you approve with limits',14.7); mv(12.9,'[data-pick=end]',1.2,.6,.5); click(14.4);
@@ -32,7 +32,7 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  go(16.0,['[data-pick=end]','[data-film=summary]','[data-act=save-limits]'],1.2,tall?26:60); say(16.3,'And read them back in one sentence',18.6); mv(17.2,'[data-act=save-limits]',1,.5,.5); click(18.7);
  go(18.9,tall?['[data-film=settled]','[data-film=headline]']:WIN,1.3,16); go(20.5,['[data-film=headline]','[data-film=settled]'],1.1,tall?16:60); say(20.3,'Approved, minus the bank details',22.2);
  mv(20.6,'[data-nav=builder]',1.7,.5,.5); go(21.7,tall?'nav':WIN,1.1,tall?60:0); click(22.8);
- go(23.0,'[data-film=builder] article',1.3,tall?14:70); mv(23.4,'[data-film=builder] article button',1.3); say(23.4,'The builder gets the fix, ready to paste',25.7); click(25.1);
+ go(23.0,'[data-film=builder] article',1.3,tall?14:70); mv(23.4,'[data-film=builder] article button',1.3); say(23.4,'The builder gets a note, ready to paste',25.7); click(25.1);
  mv(25.6,'[data-nav=shipped]',1.1,.5,.5); go(25.6,tall?'nav':WIN,1.1,tall?60:0); click(26.9);
  go(27.0,WIN,1.3); mv(27.3,'[data-film=shipped] table',1.4,.6,.7); say(27.3,'Everything else ships without asking',29.6);
  E.sort((a,b)=>a.t-b.t);

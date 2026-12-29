@@ -18,7 +18,7 @@ The earlier "blueprint / drafting sheet" design (grid paper, caliper nav, crossh
 - `site.js` — zero-dep runtime. Every feature guards on its own DOM hook, so a page only gets what its markup asks for.
 - `assets/<slug>/` — project images (WebP), each case study's `og.jpg` share card, and any prototype (`assets/wheres-my-money/prototype.html`). `assets/thumbs/` holds the 800px project thumbnails used on the landing page. `assets/og-portrait.jpg` is the landing page's share card (1200×630: name and role on paper beside the portrait). Share images are cached by URL, so give a new card a new filename rather than overwriting.
 - `api/chat.js` — Vercel Edge Function from the old chat widget (Groq, needs `GROQ_API_KEY`). **No page calls it any more**, but the owner wants it kept; keep its persona facts in sync with the landing page. Don't wire a widget back in without being asked.
-- `src/` — unrelated React/TypeScript `CameraControlCard` prototype. No build tooling, no connection to the site. Ignore unless asked.
+- `src/` — `src/isomorph-review/` is the source of the Isomorph prototype and its film script (Vite; not part of the site build). Everything else there is an unrelated React/TypeScript `CameraControlCard` prototype with no connection to the site. Ignore unless asked.
 
 ## Running
 

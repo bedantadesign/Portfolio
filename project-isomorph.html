@@ -84,7 +84,7 @@
 
     <div class="cs-tldr" data-reveal>
       <div><p class="label">The problem</p><p>IT has to approve apps that colleagues built with AI. A name and one line of description is little to decide on.</p></div>
-      <div><p class="label">What I did</p><p>Designed and built a review screen that states the change in plain words, suggests a limit and answers the builder.</p></div>
+      <div><p class="label">What I did</p><p>Directed, with AI, the design and build of a review screen that states the change in plain words, suggests a limit and answers the builder.</p></div>
       <div><p class="label">Outcome</p><p>A working prototype with three requests to decide. Not shipped. <span class="todo" data-todo="Add usability test results">Not yet user-tested.</span></p></div>
     </div>
   </section>
@@ -110,7 +110,7 @@
         <h2 class="cs-h2" id="h-role">Role and <em>constraints</em></h2>
       </div>
       <div class="cs-body" data-reveal="1">
-        <p>A self-directed project, made from public pages only. I covered research, flow, copy, screens and a coded prototype.</p>
+        <p>A self-directed project, made from public pages only. I directed it and Claude did much of the research, drafting and code. The split is in <a class="link" href="#tools">How I used AI</a>.</p>
         <h3 class="cs-h3">Constraints I designed inside</h3>
         <ol class="cs-list">
           <li><span class="n">C1</span><div><b>Admins are not reading code</b><p>Every line has to make sense to someone who will never open the source.</p></div></li>
@@ -127,16 +127,16 @@
       </div>
       <div class="cs-body" data-reveal="1">
         <h3 class="cs-h3"><span class="n">01</span>Say the consequence first</h3>
-        <p>The heading finishes one sentence: "If you approve, this app can…". The new item sits below it, next to what the app already had. Everything unchanged folds into a single grey line.</p>
+        <p>The heading finishes one sentence that starts "If you approve". The new item sits below it, next to what the app already had. Everything unchanged folds into a single grey line.</p>
         <figure class="cs-figure">
           <div class="frame"><picture>
             <source media="screen and (max-width: 820px)" srcset="assets/isomorph/change-m.webp" width="780" height="1440" />
             <img src="assets/isomorph/change.webp" alt="Freight Audit request. Heading: If you approve, this app can read vendor payments. Carrier invoices plus vendor payments, marked New." width="1994" height="1251" loading="lazy" decoding="async" />
           </picture></div>
-          <figcaption><span class="n">01</span><b>One new thing.</b> The rest is there to open, but it doesn’t compete.</figcaption>
+          <figcaption><span class="n">01</span><b>One new thing.</b> The rest is there to open, but it doesn't compete.</figcaption>
         </figure>
         <h3 class="cs-h3"><span class="n">02</span>Offer an answer between yes and no</h3>
-        <p>With only two buttons, a request that is mostly fine gets approved whole. Here the screen points out a field the app never uses and offers to leave it out. The admin can also choose who gets it and when it ends. One sentence repeats the result before anything is saved.</p>
+        <p>With only two buttons, a request that is mostly fine can end up approved whole. Here the screen points out a field the app never uses and offers to leave it out. The admin can also choose who gets it and when it ends. One sentence repeats the result before anything is saved.</p>
         <figure class="cs-figure">
           <div class="frame"><picture>
             <source media="screen and (max-width: 820px)" srcset="assets/isomorph/limits-m.webp" width="780" height="1688" />
@@ -164,12 +164,13 @@
         </figure>
         <h3 class="cs-h3"><span class="n">05</span>Keep quiet when nothing is new</h3>
         <p>An update that passes the scan and reaches nothing new ships without waiting. It stays in a list, and the admin can ask to see the next one from any app.</p>
+        <p>This one asks Isomorph to change something. Its <a class="link" href="https://isomorph.ai/" target="_blank" rel="noopener">homepage</a> says every release is reviewed before it goes live. I'd test it with cautious IT teams first and let each company turn it off.</p>
         <figure class="cs-figure">
           <div class="frame"><picture>
             <source media="screen and (max-width: 820px)" srcset="assets/isomorph/shipped-m.webp" width="780" height="1440" />
             <img src="assets/isomorph/shipped.webp" alt="Shipped on its own: six updates with a plain description, the time and an Ask me switch" width="1994" height="1251" loading="lazy" decoding="async" />
           </picture></div>
-          <figcaption><span class="n">05</span><b>Out of the queue.</b> Fewer requests, so each one gets read.</figcaption>
+          <figcaption><span class="n">05</span><b>Out of the queue.</b> Fewer requests, so each one has a better chance of being read.</figcaption>
         </figure>
       </div>
     </section>
